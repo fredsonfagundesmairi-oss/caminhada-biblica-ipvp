@@ -489,3 +489,71 @@ body.player-flutuando .voltar-topo,body.player-flutuando .atalho-leitura{
 .salvo-acoes,.salvos-acoes{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.55rem}
 .salvo-acoes button,.salvo-acoes .botao,.salvos-acoes button,.salvos-acoes .botao{
   min-height:48px;padding:.55em .95em}
+
+/* Efeito VIDRO (glass) — pedido de Fredson 2026-12-24, como a barra do
+   Bible App, no nosso padrão claro: translúcido com blur do fundo, borda
+   fina clara, brilho interno no topo e sombra suave. Aplicado na barra
+   inferior, no player flutuante, no compartilhar, no menu lateral, nos
+   botões flutuantes e no aviso de atualização.
+   O fundo é IMAGEM PNG translúcida (fundo-vidro*.png) de propósito, igual
+   aos fundo-*.png: o navegador interno em modo escuro não inverte imagem,
+   então o vidro continua claro e o texto escuro legível (público simples/
+   idoso). Sem suporte a backdrop-filter, cai para o fundo claro sólido. */
+.nav-inferior,.player.flutuante,.barra,.aviso-atualizacao,.atalho-leitura{
+  background:rgba(255,255,255,.30) url('fundo-vidro.png') 0 0/48px 48px repeat;
+  border:1px solid rgba(255,255,255,.78);
+  box-shadow:0 14px 36px rgba(20,40,60,.30),0 3px 10px rgba(20,40,60,.14),
+    inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.22);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);
+  backdrop-filter:blur(18px) saturate(1.5)}
+/* barra inferior um pouco mais translúcida, para o vidro aparecer ao rolar */
+.nav-inferior{background:rgba(255,255,255,.20) url('fundo-vidro-leve.png') 0 0/48px 48px repeat}
+.nav-inferior button.ativo{
+  box-shadow:0 5px 14px rgba(20,40,60,.30),inset 0 1px 0 rgba(255,255,255,.45)}
+/* player flutuante mantém o filete dourado da identidade, agora em vidro */
+.player.flutuante{border-color:rgba(227,172,74,.70)}
+.player.flutuante .player-voz select{
+  background:rgba(255,255,255,.45) url('fundo-vidro-leve.png') 0 0/48px 48px repeat;
+  border-color:rgba(255,255,255,.85)}
+/* menu lateral: vidro escuro leve, texto branco continua bem legível */
+.menu-lateral{
+  background:rgba(13,44,74,.35) url('fundo-vidro-escuro.png') 0 0/48px 48px repeat;
+  border-left:1px solid rgba(255,255,255,.28);
+  box-shadow:-14px 0 40px rgba(0,0,0,.35),inset 1px 0 0 rgba(255,255,255,.18);
+  -webkit-backdrop-filter:blur(20px) saturate(1.4);
+  backdrop-filter:blur(20px) saturate(1.4)}
+.menu-fundo{background:rgba(16,30,44,.42);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+/* voltar ao topo vira um disco de vidro atrás da seta de Fredson */
+.voltar-topo{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.30) url('fundo-vidro.png') 0 0/48px 48px repeat;
+  border:1px solid rgba(255,255,255,.78);filter:none;
+  box-shadow:0 10px 26px rgba(20,40,60,.30),inset 0 1px 0 rgba(255,255,255,.95);
+  -webkit-backdrop-filter:blur(14px) saturate(1.5);
+  backdrop-filter:blur(14px) saturate(1.5)}
+.voltar-topo img{width:44px;height:44px}
+/* barra de controles da leitura aberta, vidro discreto dentro do cartão */
+.barra-leitura{
+  background:rgba(255,255,255,.35) url('fundo-vidro-leve.png') 0 0/48px 48px repeat;
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 14px rgba(20,40,60,.10);
+  -webkit-backdrop-filter:blur(10px) saturate(1.4);
+  backdrop-filter:blur(10px) saturate(1.4)}
+/* fechar da foto ampliada em vidro sobre a foto */
+.foto-ampliada .foto-fechar{background:rgba(255,255,255,.14);
+  border-color:rgba(255,255,255,.55);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+/* sem backdrop-filter: volta ao fundo claro sólido de antes (legível igual) */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .nav-inferior,.player.flutuante,.barra,.aviso-atualizacao,.atalho-leitura,
+  .voltar-topo,.barra-leitura{
+    background:#ffffff url('fundo-cartao.png') 0 0/48px 48px repeat}
+}
+/* quem pede menos transparência no aparelho recebe o fundo sólido */
+@media(prefers-reduced-transparency:reduce){
+  .nav-inferior,.player.flutuante,.barra,.aviso-atualizacao,.atalho-leitura,
+  .voltar-topo,.barra-leitura{
+    background:#ffffff url('fundo-cartao.png') 0 0/48px 48px repeat;
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .menu-lateral,.menu-fundo{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
