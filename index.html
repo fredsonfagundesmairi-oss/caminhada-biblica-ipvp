@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Caminhada Bíblica IPVP 2027</title>
 <meta name="description" content="Ler a Bíblia inteira em 2027 com a Igreja Presbiteriana de Várzea do Poço-BA: leitura diária, planos, Bíblia livre e Hinário Novo Cântico.">
-<meta name="theme-color" content="#e8f2fb">
-<meta name="supported-color-schemes" content="light">
-<meta name="color-scheme" content="light only">
-<script>try{localStorage.removeItem("tema");document.documentElement.style.colorScheme="light";}catch(e){}</script>
+<meta id="meta-theme-color" name="theme-color" content="#e8f2fb">
+<meta name="supported-color-schemes" content="light dark">
+<meta id="meta-color-scheme" name="color-scheme" content="light">
+<script>try{var t=localStorage.getItem("tema")==="escuro"?"escuro":"claro";document.documentElement.dataset.tema=t;document.documentElement.style.colorScheme=t==="escuro"?"dark":"light";var mc=document.getElementById("meta-color-scheme");if(mc)mc.content=t==="escuro"?"dark":"light";var mt=document.getElementById("meta-theme-color");if(mt)mt.content=t==="escuro"?"#000000":"#e8f2fb";}catch(e){document.documentElement.dataset.tema="claro";}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="app-icon-180.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,11 +16,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Caminhada IPVP">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=20261224-barra-vidro">
+<link rel="stylesheet" href="styles.css?v=20261224-tema-glass">
 </head>
 <body>
 <div class="faixa-logo">
   <img class="logo" src="logo-ipvp-branca.png" alt="Igreja Presbiteriana em Várzea do Poço">
+  <button id="alternar-tema" class="alternar-tema" type="button" aria-label="Alternar entre modo claro e modo escuro" aria-pressed="false"><span class="tema-icone tema-sol" aria-hidden="true">☀</span><span class="tema-icone tema-lua" aria-hidden="true">☾</span><span class="tema-bolinha" aria-hidden="true"></span></button>
   <button id="abrir-menu" class="hamburguer" type="button" aria-label="Abrir menu"><img src="icone-menu.png" alt=""></button>
 </div>
 
@@ -365,8 +366,8 @@
   <button type="button" data-nav="hinario" aria-label="Hinário Novo Cântico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5V5l11-2v13.2a3.8 3.8 0 1 1-2-3.4V6.2L11 7.8v10.7a3.8 3.8 0 1 1-2-3.4z"/></svg><small>Hinário</small></button>
   <button type="button" data-nav="busca" aria-label="Busca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 1 0 4.6 13.3l4.7 4.7 1.4-1.4-4.7-4.7A7.5 7.5 0 0 0 10.5 3zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z"/></svg><small>Busca</small></button>
 </nav>
-<script src="data.js?v=20261224-barra-vidro"></script>
-<script src="series-expositivas.js?v=20261224-barra-vidro"></script>
-<script src="app.js?v=20261224-barra-vidro"></script>
+<script src="data.js?v=20261224-tema-glass"></script>
+<script src="series-expositivas.js?v=20261224-tema-glass"></script>
+<script src="app.js?v=20261224-tema-glass"></script>
 </body>
 </html>

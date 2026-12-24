@@ -834,7 +834,25 @@ $('#baixar-lembrete').onclick=()=>{
   'SUMMARY:Ler a Bíblia — Caminhada Bíblica IPVP','DESCRIPTION:Leitura do dia: https://is.gd/ipvp2027app','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='lembrete-caminhada-biblica.ics';a.click();
 };
-document.body.classList.remove('escuro'); try{localStorage.removeItem('tema');}catch(e){} document.documentElement.style.colorScheme='light';
+// Tema claro/escuro: padrão sempre claro, escolha salva no aparelho,
+// sem seguir o modo do celular sozinho. O script no <head> já aplicou o
+// tema salvo antes da primeira pintura (sem piscar o tema errado).
+const TEMA_CLARO='#e8f2fb';
+function aplicarTema(tema,salvar){
+  const escuro=tema==='escuro';
+  document.documentElement.dataset.tema=escuro?'escuro':'claro';
+  document.documentElement.style.colorScheme=escuro?'dark':'light';
+  const mc=document.getElementById('meta-color-scheme'); if(mc)mc.content=escuro?'dark':'light';
+  const mt=document.getElementById('meta-theme-color'); if(mt)mt.content=escuro?'#000000':TEMA_CLARO;
+  const btn=document.getElementById('alternar-tema');
+  if(btn){btn.setAttribute('aria-pressed',escuro?'true':'false');
+    btn.setAttribute('aria-label',escuro?'Voltar ao modo claro':'Usar o modo escuro');}
+  if(salvar){try{localStorage.setItem('tema',escuro?'escuro':'claro');}catch(e){}}
+}
+aplicarTema(document.documentElement.dataset.tema==='escuro'?'escuro':'claro',false);
+const _btnTema=document.getElementById('alternar-tema');
+if(_btnTema)_btnTema.onclick=()=>aplicarTema(
+  document.documentElement.dataset.tema==='escuro'?'claro':'escuro',true);
 let fonte=Math.max(15,Math.min(26,+store.get('fonte',18)||18));
 const aplicarFonte=()=>{document.documentElement.style.setProperty('--fonte',fonte+'px');store.set('fonte',fonte);};
 $('#fonte-maior').onclick=()=>{fonte=Math.min(fonte+2,26);aplicarFonte();};
@@ -1016,7 +1034,7 @@ function carregarHinos(){
   if(typeof HYMNS!=='undefined'){preencherTemasHino();return Promise.resolve();}
   if(!_hinosCarregando)_hinosCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='hymns.js?v=20261224-barra-vidro';
+    s.src='hymns.js?v=20261224-tema-glass';
     s.onload=()=>{preencherTemasHino();res();};
     s.onerror=()=>{_hinosCarregando=null;rej(new Error('Não foi possível carregar o hinário. Confira a internet e tente de novo.'));};
     document.head.appendChild(s);
@@ -1370,7 +1388,7 @@ function carregarConfessionais(){
   if(window.CONFESSIONAIS)return Promise.resolve(window.CONFESSIONAIS);
   if(!_confCarregando)_confCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='confessionais.js?v=20261224-barra-vidro';
+    s.src='confessionais.js?v=20261224-tema-glass';
     s.onload=()=>res(window.CONFESSIONAIS);
     s.onerror=()=>rej(new Error('Não foi possível carregar os documentos. Confira a internet e tente de novo.'));
     document.head.appendChild(s);

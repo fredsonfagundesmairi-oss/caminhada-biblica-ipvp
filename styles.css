@@ -560,3 +560,232 @@ body.player-flutuando .voltar-topo,body.player-flutuando .atalho-leitura{
     -webkit-backdrop-filter:none;backdrop-filter:none}
   .menu-lateral,.menu-fundo{-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+
+/* ===== Claro v3 + modo escuro preto (aprovados por Fredson 2026-12-24) =====
+   Claro: perto do atual (marinho/dourado/petróleo; verde em Caruaru), cantos
+   bem arredondados e vidro líquido em cartões/botões/agenda/blocos fechados/
+   busca/controles; texto longo sempre em fundo sólido.
+   Escuro: preto/grafite #1c1c1e em vidro, como o app Muse; padrão sempre
+   claro, botão ☀/☾ no topo, escolha salva no aparelho (chave "tema"),
+   sem seguir o celular sozinho. Fundos dos dois modos em imagem PNG
+   (anti-escurecimento preservado). */
+/* --- botão ☀/☾ --- */
+.alternar-tema{position:relative;margin-left:auto;flex:0 0 auto;width:68px;height:48px;min-height:48px;
+  border-radius:999px;cursor:pointer;padding:0;
+  background:rgba(255,255,255,.14) url('fundo-vidro-leve.png') 0 0/48px 48px repeat;
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 4px 14px rgba(0,0,0,.25);
+  -webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
+.alternar-tema .tema-icone{position:absolute;top:50%;transform:translateY(-50%);
+  font-size:1rem;line-height:1;color:#fff;pointer-events:none}
+.alternar-tema .tema-sol{left:11px;color:#f0c268}
+.alternar-tema .tema-lua{right:12px;color:#dbeafe}
+.alternar-tema .tema-bolinha{position:absolute;top:5px;left:5px;width:36px;height:36px;border-radius:50%;
+  background:#ffffff url('fundo-cartao.png') 0 0/48px 48px repeat;
+  box-shadow:0 3px 9px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.95);
+  transition:left .28s ease;pointer-events:none}
+html[data-tema="escuro"] .alternar-tema .tema-bolinha{left:25px;background:#3a3a3c url('fundo-escuro-interno.png') 0 0/48px 48px repeat}
+.faixa-logo .logo{max-width:56%}
+.faixa-logo .hamburguer{margin-left:.35rem}
+/* --- claro v3: cantos e vidro --- */
+.secao{border-radius:22px;box-shadow:0 6px 20px rgba(20,40,60,.08)}
+#leitura-aberta{border-radius:22px}
+.comece-leitura{border-radius:26px;box-shadow:0 12px 30px rgba(13,44,74,.38),inset 0 1px 0 rgba(255,255,255,.35)}
+.secao.agenda-destaque{border-radius:26px;box-shadow:0 12px 30px rgba(13,44,74,.35),inset 0 1px 0 rgba(255,255,255,.30)}
+.comeca,.proximo,.semana{border-radius:24px;
+  background:rgba(255,255,255,.20) url('fundo-vidro.png') 0 0/48px 48px repeat;
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:0 10px 26px rgba(20,40,60,.20),inset 0 1px 0 rgba(255,255,255,.95);
+  -webkit-backdrop-filter:blur(16px) saturate(1.55);backdrop-filter:blur(16px) saturate(1.55)}
+.acoes .grande:not(.primario){color:var(--navy-escuro);
+  background:rgba(255,255,255,.20) url('fundo-vidro.png') 0 0/48px 48px repeat;
+  border:1px solid rgba(255,255,255,.88);
+  box-shadow:0 8px 22px rgba(20,40,60,.20),inset 0 1px 0 rgba(255,255,255,.95);
+  -webkit-backdrop-filter:blur(16px) saturate(1.55);backdrop-filter:blur(16px) saturate(1.55)}
+.acoes .grande:not(.primario) span{color:var(--petroleo)}
+.acoes .grande.primario{box-shadow:0 8px 22px rgba(20,40,60,.24),inset 0 1px 0 rgba(255,255,255,.9)}
+.secao.bloco{border-radius:22px;
+  background:rgba(255,255,255,.22) url('fundo-vidro-leve.png') 0 0/48px 48px repeat;
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:0 8px 22px rgba(20,40,60,.14),inset 0 1px 0 rgba(255,255,255,.95);
+  -webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
+.bloco-cabeca{background:transparent;border-radius:22px;min-height:60px}
+.bloco-cabeca:hover{background:rgba(255,255,255,.28) url('fundo-vidro-leve.png') 0 0/48px 48px repeat}
+.bloco-corpo{background:#ffffff url('fundo-cartao.png') 0 0/48px 48px repeat;border-radius:0 0 22px 22px}
+.busca-unica,.versiculo-mes{
+  background:rgba(255,255,255,.22) url('fundo-vidro-leve.png') 0 0/48px 48px repeat;
+  border:1px solid rgba(255,255,255,.85);
+  -webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
+.busca input,.busca-rapida input{border-radius:999px}
+.player{border-radius:24px;
+  background:rgba(255,255,255,.24) url('fundo-vidro.png') 0 0/48px 48px repeat;
+  border:1px solid rgba(255,255,255,.88);
+  box-shadow:0 10px 26px rgba(20,40,60,.18),inset 0 1px 0 rgba(255,255,255,.95);
+  -webkit-backdrop-filter:blur(16px) saturate(1.55);backdrop-filter:blur(16px) saturate(1.55)}
+.player-voz select{background:rgba(255,255,255,.30) url('fundo-vidro-leve.png') 0 0/48px 48px repeat;border-color:rgba(255,255,255,.9)}
+.nav-inferior{border-radius:28px}
+.nav-inferior button{border-radius:22px}
+input,select{border-radius:16px}
+.explicacao,.motivos,.especial,.plano,.salvo,.video-card{border-radius:18px}
+.contatos-icones a,.canal-youtube{border-radius:18px}
+/* --- modo escuro preto/grafite --- */
+html[data-tema="escuro"]{color-scheme:dark;background:#000000 url('fundo-escuro-pagina.png') 0 0/48px 48px repeat}
+html[data-tema="escuro"] body{color:#f5f1e8;background:#000000 url('fundo-escuro-pagina.png') 0 0/48px 48px repeat}
+html[data-tema="escuro"] main,html[data-tema="escuro"] footer,html[data-tema="escuro"] .hero{
+  color:#f5f1e8;background:#000000 url('fundo-escuro-pagina.png') 0 0/48px 48px repeat}
+html[data-tema="escuro"] .faixa-logo{background:rgba(0,0,0,.35) url('fundo-vidro-preto.png') 0 0/48px 48px repeat;
+  border-bottom:1px solid rgba(255,255,255,.14);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
+
+html[data-tema="escuro"] .hero-foto{filter:brightness(.84) saturate(1.02)}
+html[data-tema="escuro"] .hero-inner{background:linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(0,0,0,.55) 3.2rem,rgba(0,0,0,.96) 6.2rem,#000000 8.5rem)}
+html[data-tema="escuro"] .secao,html[data-tema="escuro"] #leitura-aberta{
+  color:#f5f1e8;background:#1c1c1e url('fundo-escuro-cartao.png') 0 0/48px 48px repeat;
+  border-color:#3a3a3c;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+html[data-tema="escuro"] .secao.bloco,html[data-tema="escuro"] .busca-unica,html[data-tema="escuro"] .versiculo-mes{
+  background:rgba(28,28,30,.35) url('fundo-vidro-preto.png') 0 0/48px 48px repeat;
+  border:1px solid rgba(255,255,255,.20);
+  box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16);
+  -webkit-backdrop-filter:blur(18px) saturate(1.45);backdrop-filter:blur(18px) saturate(1.45)}
+html[data-tema="escuro"] .bloco-corpo{background:#1c1c1e url('fundo-escuro-cartao.png') 0 0/48px 48px repeat;border-top-color:#3a3a3c}
+html[data-tema="escuro"] .bloco-cabeca{color:#ffffff}
+html[data-tema="escuro"] .bloco-cabeca:hover{background:rgba(255,255,255,.06)}
+html[data-tema="escuro"] .bloco-titulo{color:#ffffff}
+html[data-tema="escuro"] .bloco-seta{color:#4fc3d9}
+html[data-tema="escuro"] h2,html[data-tema="escuro"] h3,html[data-tema="escuro"] .cartao-titulo,
+html[data-tema="escuro"] .reflexao-pergunta,html[data-tema="escuro"] .celebracao-msg,
+html[data-tema="escuro"] .salvo-ref,html[data-tema="escuro"] .video-texto strong,
+html[data-tema="escuro"] .canal-texto strong,html[data-tema="escuro"] .caminhada-numero strong{color:#ffffff}
+html[data-tema="escuro"] .cartao-rotulo,html[data-tema="escuro"] .versiculo-ref,
+html[data-tema="escuro"] .semana-data,html[data-tema="escuro"] .comeca .detalhe,
+html[data-tema="escuro"] .cartao-detalhe{color:#f0c268}
+html[data-tema="escuro"] .comece-leitura,html[data-tema="escuro"] .secao.agenda-destaque{
+  background:rgba(28,28,30,.30) url('fundo-vidro-preto.png') 0 0/48px 48px repeat;
+  border:1.5px solid rgba(227,172,74,.75);
+  box-shadow:0 12px 30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.20);
+  -webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5)}
+html[data-tema="escuro"] .comece-eyebrow,html[data-tema="escuro"] .agenda-destaque .agenda-titulo{color:#f0c268}
+html[data-tema="escuro"] .comece-leitura small,html[data-tema="escuro"] .agenda-destaque .agenda-nota{color:#e5e5ea}
+html[data-tema="escuro"] .comeca,html[data-tema="escuro"] .proximo,html[data-tema="escuro"] .semana{
+  color:#f5f1e8;background:rgba(28,28,30,.32) url('fundo-vidro-preto.png') 0 0/48px 48px repeat;
+  border:1px solid rgba(255,255,255,.20);
+  box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16);
+  -webkit-backdrop-filter:blur(18px) saturate(1.45);backdrop-filter:blur(18px) saturate(1.45)}
+html[data-tema="escuro"] .semana-lista li{color:#f5f1e8;border-top-color:#3a3a3c}
+html[data-tema="escuro"] .semana-hoje{color:#4fc3d9}
+html[data-tema="escuro"] .acoes .grande:not(.primario){color:#ffffff;
+  background:rgba(28,28,30,.32) url('fundo-vidro-preto.png') 0 0/48px 48px repeat;
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18);
+  -webkit-backdrop-filter:blur(18px) saturate(1.45);backdrop-filter:blur(18px) saturate(1.45)}
+html[data-tema="escuro"] .acoes .grande:not(.primario) span{color:#f0c268}
+html[data-tema="escuro"] .acoes .grande.primario{color:#1c1c1e;
+  background:linear-gradient(180deg,#f0c268,#e3ac4a);border-color:#f0c268}
+html[data-tema="escuro"] .acoes .grande.primario span{color:#1c1c1e}
+html[data-tema="escuro"] button,html[data-tema="escuro"] .botao,
+html[data-tema="escuro"] input,html[data-tema="escuro"] select{
+  color:#f5f1e8;background:#2c2c2e url('fundo-escuro-interno.png') 0 0/48px 48px repeat;border-color:#48484a}
+html[data-tema="escuro"] button:hover,html[data-tema="escuro"] .botao:hover{border-color:#f0c268}
+html[data-tema="escuro"] .primario{color:#ffffff;background:linear-gradient(180deg,#17707f,#0f5563);border-color:#0f5563}
+html[data-tema="escuro"] .explicacao,html[data-tema="escuro"] .motivos,html[data-tema="escuro"] .especial,
+html[data-tema="escuro"] .plano,html[data-tema="escuro"] .salvo,html[data-tema="escuro"] .video-card,
+html[data-tema="escuro"] .contatos-icones a,html[data-tema="escuro"] .canal-youtube,
+html[data-tema="escuro"] .caminhada-numero,html[data-tema="escuro"] .instalar-passos,
+html[data-tema="escuro"] .conf-resultado{
+  color:#f5f1e8;background:#2c2c2e url('fundo-escuro-interno.png') 0 0/48px 48px repeat;border-color:#48484a}
+html[data-tema="escuro"] .especial strong,html[data-tema="escuro"] .motivos strong{color:#ffffff}
+html[data-tema="escuro"] .versiculo{color:#f5f1e8}
+html[data-tema="escuro"] .versiculo:hover{background:#2c2c2e url('fundo-escuro-interno.png') 0 0/48px 48px repeat}
+html[data-tema="escuro"] .versiculo.selecionado,html[data-tema="escuro"] .versiculo.lendo-agora,
+html[data-tema="escuro"] .porcao h3.lendo-agora,html[data-tema="escuro"] .porcao h4.lendo-agora,
+html[data-tema="escuro"] .hoje-destaque{background:#3a2f14 url('fundo-escuro-destaque.png') 0 0/48px 48px repeat}
+html[data-tema="escuro"] .versiculo .n{color:#f0c268}
+html[data-tema="escuro"] .progresso{color:#4fc3d9}
+html[data-tema="escuro"] .video-texto small,html[data-tema="escuro"] .galeria-dica,
+html[data-tema="escuro"] .galeria-grade figcaption,html[data-tema="escuro"] .canal-texto small,
+html[data-tema="escuro"] .memorizar-ref{color:#c7c7cc}
+html[data-tema="escuro"] .galeria-grade img{border-color:#48484a}
+html[data-tema="escuro"] .agenda li{border-bottom-color:#3a3a3c}
+html[data-tema="escuro"] .agenda strong{color:#f0c268}
+html[data-tema="escuro"] #lista-semana li,html[data-tema="escuro"] #lista-aniversariantes li{color:#e5e5ea}
+html[data-tema="escuro"] #lista-semana li strong,html[data-tema="escuro"] #lista-aniversariantes li strong{color:#4fc3d9}
+html[data-tema="escuro"] .parabens{color:#4fc3d9;background:#2c2c2e url('fundo-escuro-interno.png') 0 0/48px 48px repeat;border-color:#48484a}
+html[data-tema="escuro"] .palavra{color:#f5f1e8}
+html[data-tema="escuro"] .palavra.oculta{color:#f0c268;background:#2c2c2e url('fundo-escuro-interno.png') 0 0/48px 48px repeat}
+html[data-tema="escuro"] .celebracao,html[data-tema="escuro"] .retomada{
+  color:#f5f1e8;background:#1c1c1e url('fundo-escuro-cartao.png') 0 0/48px 48px repeat;border-color:rgba(227,172,74,.75)}
+html[data-tema="escuro"] .celebracao-progresso{color:#4fc3d9}
+html[data-tema="escuro"] .busca-unica-msg{color:#f0c268}
+html[data-tema="escuro"] .plano-anual{background:#1c1c1e url('fundo-escuro-cartao.png') 0 0/48px 48px repeat;border-color:rgba(227,172,74,.75)}
+html[data-tema="escuro"] .plano-andamento{color:#4fc3d9;background:#2c2c2e url('fundo-escuro-interno.png') 0 0/48px 48px repeat}
+html[data-tema="escuro"] .barra-leitura{
+  background:rgba(28,28,30,.35) url('fundo-vidro-preto.png') 0 0/48px 48px repeat;
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 6px 18px rgba(0,0,0,.5);
+  -webkit-backdrop-filter:blur(16px) saturate(1.45);backdrop-filter:blur(16px) saturate(1.45)}
+html[data-tema="escuro"] .barra-leitura button{color:#ffffff;background:transparent}
+html[data-tema="escuro"] .barra-leitura button:hover{background:rgba(255,255,255,.10)}
+html[data-tema="escuro"] .barra-data,html[data-tema="escuro"] .barra-fechar{color:#f0c268!important}
+html[data-tema="escuro"] .player{
+  background:rgba(28,28,30,.35) url('fundo-vidro-preto.png') 0 0/48px 48px repeat;
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:0 12px 30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.16);
+  -webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5)}
+html[data-tema="escuro"] .player-tempo{color:#d1d1d6}
+html[data-tema="escuro"] .player-trilha::before{background:#48484a}
+html[data-tema="escuro"] .player-bolinha{background:#f0c268}
+html[data-tema="escuro"] .player-botoes button{color:#ffffff;background:transparent}
+html[data-tema="escuro"] .player-botoes button:hover{background:rgba(255,255,255,.10)}
+html[data-tema="escuro"] .player-play{background:linear-gradient(180deg,#f0c268,#e3ac4a)!important;color:#1c1c1e!important;
+  box-shadow:0 8px 20px rgba(227,172,74,.35)!important}
+html[data-tema="escuro"] .player-lado{color:#f0c268!important}
+html[data-tema="escuro"] .player-voz{color:#ffffff}
+html[data-tema="escuro"] .player-voz select{color:#f5f1e8;
+  background:rgba(44,44,46,.45) url('fundo-vidro-preto-leve.png') 0 0/48px 48px repeat;border-color:rgba(255,255,255,.28)}
+html[data-tema="escuro"] .nav-inferior,html[data-tema="escuro"] .barra,
+html[data-tema="escuro"] .aviso-atualizacao,html[data-tema="escuro"] .atalho-leitura,
+html[data-tema="escuro"] .voltar-topo{
+  color:#ffffff;background:rgba(28,28,30,.30) url('fundo-vidro-preto.png') 0 0/48px 48px repeat;
+  border:1px solid rgba(255,255,255,.24);
+  box-shadow:0 14px 36px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.20);
+  -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}
+html[data-tema="escuro"] .nav-inferior button{color:#e5e5ea;background:transparent}
+html[data-tema="escuro"] .nav-inferior button.ativo{color:#ffffff;
+  background:#3a3a3c url('fundo-escuro-interno.png') 0 0/48px 48px repeat;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 5px 14px rgba(0,0,0,.5)}
+html[data-tema="escuro"] .menu-lateral{
+  background:rgba(0,0,0,.30) url('fundo-vidro-preto.png') 0 0/48px 48px repeat;
+  border-left:1px solid rgba(255,255,255,.20);
+  -webkit-backdrop-filter:blur(24px) saturate(1.45);backdrop-filter:blur(24px) saturate(1.45)}
+html[data-tema="escuro"] .busca-rapida input{color:#ffffff;background:#2c2c2e url('fundo-escuro-interno.png') 0 0/48px 48px repeat;border-color:#48484a}
+html[data-tema="escuro"] footer{color:#d1d1d6}
+html[data-tema="escuro"] footer a{color:#f0c268}
+html[data-tema="escuro"] .credito-desenvolvedor{color:#aeaeb2}
+html[data-tema="escuro"] .contatos-icones a{color:#f5f1e8}
+/* sem backdrop-filter / menos transparência: sólido nos dois modos */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .comeca,.proximo,.semana,.acoes .grande:not(.primario),.secao.bloco,.busca-unica,.versiculo-mes,.player{
+    background:#ffffff url('fundo-cartao.png') 0 0/48px 48px repeat}
+  html[data-tema="escuro"] .comeca,html[data-tema="escuro"] .proximo,html[data-tema="escuro"] .semana,
+  html[data-tema="escuro"] .acoes .grande:not(.primario),html[data-tema="escuro"] .secao.bloco,
+  html[data-tema="escuro"] .busca-unica,html[data-tema="escuro"] .versiculo-mes,html[data-tema="escuro"] .player,
+  html[data-tema="escuro"] .comece-leitura,html[data-tema="escuro"] .secao.agenda-destaque,
+  html[data-tema="escuro"] .nav-inferior,html[data-tema="escuro"] .barra,
+  html[data-tema="escuro"] .aviso-atualizacao,html[data-tema="escuro"] .atalho-leitura,
+  html[data-tema="escuro"] .voltar-topo,html[data-tema="escuro"] .barra-leitura{
+    background:#1c1c1e url('fundo-escuro-cartao.png') 0 0/48px 48px repeat}
+}
+@media(prefers-reduced-transparency:reduce){
+  .comeca,.proximo,.semana,.acoes .grande:not(.primario),.secao.bloco,.busca-unica,.versiculo-mes,.player{
+    background:#ffffff url('fundo-cartao.png') 0 0/48px 48px repeat;
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  html[data-tema="escuro"] .comeca,html[data-tema="escuro"] .proximo,html[data-tema="escuro"] .semana,
+  html[data-tema="escuro"] .acoes .grande:not(.primario),html[data-tema="escuro"] .secao.bloco,
+  html[data-tema="escuro"] .busca-unica,html[data-tema="escuro"] .versiculo-mes,html[data-tema="escuro"] .player,
+  html[data-tema="escuro"] .comece-leitura,html[data-tema="escuro"] .secao.agenda-destaque,
+  html[data-tema="escuro"] .nav-inferior,html[data-tema="escuro"] .barra,
+  html[data-tema="escuro"] .aviso-atualizacao,html[data-tema="escuro"] .atalho-leitura,
+  html[data-tema="escuro"] .voltar-topo,html[data-tema="escuro"] .barra-leitura{
+    background:#1c1c1e url('fundo-escuro-cartao.png') 0 0/48px 48px repeat;
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+}
