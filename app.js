@@ -593,6 +593,7 @@ const BLOCOS=[
   ['livre','📖','Bíblia para leitura'],
   ['planos','🗓️','Outros planos'],
   ['hinario','🎵','Hinário Novo Cântico'],
+  ['confessionais','📜','Documentos confessionais'],
   ['memorizar','🧠','Versículo para memorizar'],
   ['reflexao','💬','Reflexão do dia'],
   ['aniversariantes','🎂','Aniversariantes do mês'],
@@ -847,3 +848,92 @@ window.addEventListener('scroll',()=>{
 renderMemorizar();
 renderReflexao();
 atualizarSequencia();
+
+// ---------- Documentos confessionais (carregamento leve, sob demanda) ----------
+let _confCarregando=null, _confFonte=1;
+function carregarConfessionais(){
+  if(window.CONFESSIONAIS)return Promise.resolve(window.CONFESSIONAIS);
+  if(!_confCarregando)_confCarregando=new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src='confessionais.js?v=20261224-confessionais';
+    s.onload=()=>res(window.CONFESSIONAIS);
+    s.onerror=()=>rej(new Error('Não foi possível carregar os documentos. Confira a internet e tente de novo.'));
+    document.head.appendChild(s);
+  });
+  return _confCarregando;
+}
+function confTrecho(texto,termos){
+  const n=norm(texto); let i=-1;
+  for(const t of termos){i=n.indexOf(t); if(i>=0)break;}
+  if(i<0)return esc(texto.slice(0,180))+'…';
+  const ini=Math.max(0,i-70), fim=Math.min(texto.length,i+150);
+  return (ini>0?'…':'')+esc(texto.slice(ini,fim))+(fim<texto.length?'…':'');
+}
+async function buscarConfessionais(q){
+  const box=$('#resultados-conf'); if(!box)return;
+  const termos=norm(q).split(/\s+/).filter(t=>t.length>1);
+  if(!termos.length){box.innerHTML='';return;}
+  box.innerHTML='<p>Buscando…</p>';
+  let docs; try{docs=await carregarConfessionais();}catch(e){box.innerHTML='<p>'+esc(e.message)+'</p>';return;}
+  const achados=[];
+  docs.forEach((d,di)=>d.unidades.forEach((u,ui)=>{
+    const alvo=norm(u[0]+' '+u[1]);
+    if(termos.every(t=>alvo.includes(t)))achados.push({di,ui,score:termos.reduce((a,t)=>a+(norm(u[0]).includes(t)?3:0)+(norm(d.titulo).includes(t)?2:0),0)});
+  }));
+  achados.sort((a,b)=>b.score-a.score);
+  if(!achados.length){box.innerHTML='<p>Nenhum resultado para “'+esc(q)+'”. Tente outra palavra, ex.: batismo, disciplina, sábado.</p>';return;}
+  box.innerHTML='<p><strong>'+achados.length+' resultado(s)</strong> — toque para abrir no ponto:</p>'+achados.slice(0,60).map(a=>{
+    const d=docs[a.di],u=d.unidades[a.ui];
+    return '<button class="conf-resultado" type="button" data-conf-doc="'+a.di+'" data-conf-unidade="'+a.ui+'"><strong>'+esc(d.titulo)+'</strong><span>'+esc(u[0])+'</span><small>'+confTrecho(u[1],termos)+'</small></button>';
+  }).join('')+(achados.length>60?'<p>Mostrando os 60 primeiros. Refine a busca com outra palavra.</p>':'');
+  $$('#resultados-conf [data-conf-doc]').forEach(b=>b.onclick=()=>mostrarConf(+b.dataset.confDoc,+b.dataset.confUnidade));
+}
+async function mostrarListaConf(){
+  const box=$('#lista-conf'); if(!box||box.dataset.pronto)return;
+  let docs; try{docs=await carregarConfessionais();}catch(e){box.innerHTML='<p>'+esc(e.message)+'</p>';return;}
+  box.dataset.pronto='1';
+  box.innerHTML=docs.map((d,i)=>'<button class="conf-doc" type="button" data-conf-lista="'+i+'"><span>'+esc(d.titulo)+'</span><span>⟶</span></button>').join('');
+  $$('#lista-conf [data-conf-lista]').forEach(b=>b.onclick=()=>mostrarConf(+b.dataset.confLista,0));
+}
+async function mostrarConf(di,ui){
+  const docs=await carregarConfessionais();
+  const d=docs[di]; if(!d)return;
+  $('#resultados-conf').innerHTML='';
+  const box=$('#conteudo-conf');
+  const opcoes=d.unidades.map((u,i)=>'<option value="'+i+'"'+(i===ui?' selected':'')+'>'+esc(u[0].slice(0,90))+'</option>').join('');
+  box.innerHTML='<div class="controles"><button type="button" data-conf-voltar>← Voltar à busca</button>'
+    +'<button type="button" data-conf-fonte="-1" aria-label="Diminuir a fonte">A−</button>'
+    +'<button type="button" data-conf-fonte="1" aria-label="Aumentar a fonte">A+</button>'
+    +'<button type="button" data-conf-fechar>Fechar</button></div>'
+    +'<h3>'+esc(d.titulo)+'</h3><p class="credito">'+esc(d.fonte)+'</p>'
+    +'<div class="controles"><select id="conf-unidade" aria-label="Capítulo, pergunta ou artigo">'+opcoes+'</select></div>'
+    +'<div id="conf-texto" style="font-size:'+_confFonte+'rem"></div>'
+    +'<div class="controles"><button type="button" data-conf-nav="-1">← Anterior</button>'
+    +'<button type="button" data-conf-copiar>Copiar trecho</button>'
+    +'<button type="button" data-conf-nav="1">Seguinte →</button></div>';
+  const render=i=>{
+    ui=Math.max(0,Math.min(d.unidades.length-1,i));
+    $('#conf-unidade').value=ui;
+    $('#conf-texto').innerHTML='<h4>'+esc(d.unidades[ui][0])+'</h4>'+d.unidades[ui][1].split('\n\n').map(p=>'<p>'+esc(p)+'</p>').join('');
+  };
+  render(ui);
+  $('#conf-unidade').onchange=e=>render(+e.target.value);
+  box.querySelector('[data-conf-voltar]').onclick=()=>{box.innerHTML='';$('#confessionais').scrollIntoView({behavior:'smooth'});};
+  box.querySelector('[data-conf-fechar]').onclick=()=>{box.innerHTML='';fecharBlocos(null);$('#confessionais').scrollIntoView({behavior:'smooth'});};
+  box.querySelectorAll('[data-conf-nav]').forEach(b=>b.onclick=()=>{render(ui+ +b.dataset.confNav);box.scrollIntoView({behavior:'smooth'});});
+  box.querySelectorAll('[data-conf-fonte]').forEach(b=>b.onclick=()=>{_confFonte=Math.max(.85,Math.min(1.4,_confFonte+ +b.dataset.confFonte*.1));$('#conf-texto').style.fontSize=_confFonte+'rem';});
+  box.querySelector('[data-conf-copiar]').onclick=async e=>{
+    const txt=d.titulo+' — '+d.unidades[ui][0]+'\n\n'+d.unidades[ui][1];
+    try{await navigator.clipboard.writeText(txt);e.target.textContent='Copiado!';}catch(_){e.target.textContent='Não foi possível copiar';}
+    setTimeout(()=>e.target.textContent='Copiar trecho',2000);
+  };
+  box.scrollIntoView({behavior:'smooth'});
+}
+(function(){
+  const form=$('#busca-conf-form'); if(!form)return;
+  form.onsubmit=e=>{e.preventDefault();buscarConfessionais($('#busca-conf').value);};
+  const sec=$('#confessionais');
+  const cabeca=sec&&sec.querySelector('.bloco-cabeca');
+  if(cabeca)cabeca.addEventListener('click',()=>mostrarListaConf());
+  $$('[data-ir="confessionais"]').forEach(b=>b.addEventListener('click',()=>mostrarListaConf()));
+})();

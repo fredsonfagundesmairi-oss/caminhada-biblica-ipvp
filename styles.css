@@ -304,3 +304,10 @@ button,.botao{transition:transform .12s ease,border-color .15s ease,background-c
 
 .conselho-whatsapp{background:none!important;box-shadow:none!important;padding:0!important;display:inline-flex}
 .conselho-whatsapp img{width:44px;height:44px;display:block}
+
+.conf-doc{display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;text-align:left;margin:.35rem 0;padding:.7rem .9rem;border-radius:999px}
+.conf-resultado{display:block;width:100%;text-align:left;margin:.4rem 0;padding:.7rem .9rem;border-radius:14px;background:#ffffff url('fundo-cartao.png') 0 0/48px 48px repeat}
+.conf-resultado strong,.conf-resultado span,.conf-resultado small{display:block}
+.conf-resultado span{font-weight:600;margin:.15rem 0}
+.conf-resultado small{opacity:.85}
+#conf-texto p{line-height:1.55}
