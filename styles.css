@@ -224,3 +224,36 @@ footer{background-color:#e8f2fb;padding:.9rem 1rem 5rem;text-align:center}
 .bloco-corpo{padding:.2rem .95rem 1rem;border-top:1px solid var(--borda)}
 .bloco-corpo>h2:first-child{display:none}
 .bloco-fechar{margin-top:.8rem;font-size:.85rem}
+
+/* Interatividade: celebração, sequência, busca única, memorizar, reflexão */
+button:active,.botao:active{transform:scale(.98)}
+button,.botao{transition:transform .12s ease,border-color .15s ease,background-color .15s ease}
+@keyframes surgir{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes celebrar{0%{opacity:0;transform:scale(.96)}60%{transform:scale(1.015)}100%{opacity:1;transform:none}}
+.bloco-corpo{animation:surgir .28s ease}
+#leitura-aberta{animation:surgir .28s ease}
+.comece-sequencia{color:#ffe9b8!important;font-weight:600}
+.celebracao{margin-top:.7rem;background:linear-gradient(180deg,#fffaf0,#fdf1d7);
+  border:2px solid var(--dourado-vivo);border-radius:16px;padding:.9rem 1rem;text-align:center;
+  box-shadow:0 6px 18px rgba(181,127,20,.22)}
+.celebracao.pop{animation:celebrar .45s ease}
+.celebracao-msg{font-family:var(--serif);font-size:1.08rem;color:var(--navy);font-weight:bold;margin:.1em 0}
+.celebracao-progresso{font-family:var(--sans);font-size:.88rem;color:var(--petroleo);font-weight:700}
+.celebracao-acoes{justify-content:center}
+.retomada{margin-top:.7rem;background-color:#ffffff;border:1px solid var(--borda);
+  border-left:5px solid var(--dourado-vivo);border-radius:14px;padding:.8rem .95rem;text-align:center}
+.busca-unica{padding:.8rem .95rem}
+.busca-unica-msg{font-family:var(--sans);font-size:.88rem;color:var(--dourado);margin:.5rem 0 0}
+.parabens{display:inline-block;font-family:var(--sans);font-size:.8rem;font-weight:700;
+  color:var(--petroleo);background:#e6f4f1;border:1px solid #bfe0d8;border-radius:999px;
+  padding:.18em .8em;margin-left:.35rem;text-decoration:none;white-space:nowrap}
+.parabens:hover{background:#d3ece6}
+.memorizar-ref{font-family:var(--sans);font-size:.88rem;color:#54687c}
+.memorizar-texto{font-size:1.12rem;line-height:2}
+.palavra{border:none;background:transparent;padding:.05em .12em;font-family:var(--serif);
+  font-size:1.12rem;color:var(--texto);border-radius:6px}
+.palavra.oculta{background:#eef6fd;color:var(--azul);font-weight:bold;min-width:2.2em}
+.reflexao-pergunta{font-family:var(--serif);font-size:1.15rem;color:var(--navy);font-weight:bold;line-height:1.45}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}

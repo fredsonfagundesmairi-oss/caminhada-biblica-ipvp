@@ -11,7 +11,7 @@
 <script>try{localStorage.removeItem("tema");document.documentElement.style.colorScheme="light";}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=20261224-destaque">
+<link rel="stylesheet" href="styles.css?v=20261224-interativo">
 </head>
 <body>
 <div class="faixa-logo">
@@ -80,7 +80,10 @@
         <strong>COMECE AGORA SUA LEITURA DIÁRIA AQUI</strong>
         <small id="leitura-resumo">Leitura do dia</small>
         <small id="leitura-progresso-resumo" class="comece-progresso"></small>
+        <small id="leitura-sequencia" class="comece-sequencia"></small>
       </button>
+      <div id="retomada" class="retomada" hidden></div>
+      <div id="celebracao" class="celebracao" hidden></div>
     </div>
     <div id="leitura-aberta" hidden>
       <h2 id="titulo-dia">Leitura do dia</h2>
@@ -96,6 +99,24 @@
       <button id="li-hoje" class="grande primario" type="button">✓ Li hoje</button>
       <button class="fechar-bloco" data-fechar="leitura" type="button">Fechar leitura</button>
     </div>
+  </section>
+
+  <section id="busca-unica" class="secao busca-unica">
+    <form id="busca-unica-form" class="busca">
+      <input id="busca-unica-input" type="search" placeholder="🔍 João 3.16 · hino 243 · aniversariante…" aria-label="Busca rápida: referência, hino ou aniversariante">
+      <button class="primario" type="submit">Buscar</button>
+    </form>
+    <p id="busca-unica-msg" class="busca-unica-msg" hidden></p>
+  </section>
+
+  <section id="memorizar" class="secao">
+    <h2>Versículo para memorizar</h2>
+    <div id="conteudo-memorizar"><p>Carregando o versículo da semana…</p></div>
+  </section>
+
+  <section id="reflexao" class="secao">
+    <h2>Pergunta de reflexão do dia</h2>
+    <div id="conteudo-reflexao"></div>
   </section>
 
   <section id="hinario" class="secao">
@@ -266,14 +287,14 @@
 </div>
 
 <footer>
-  <p>Este é um projeto da IPVP de leitura bíblica anual. <a href="https://is.gd/ipvp2027">is.gd/ipvp2027</a></p>
+  <p>Este é um projeto da IPVP de leitura bíblica anual. <a href="https://is.gd/ipvp2027app">is.gd/ipvp2027app</a></p>
   <p class="credito">Texto bíblico: Bíblia Livre (BLIVRE), Copyright © Diego Santos, Mario Sérgio e Marco Teles, fevereiro de 2018. Licença Creative Commons Atribuição 4.0 Brasil (CC BY 4.0). Fonte do texto: getBible (api.getbible.net), a partir do projeto Bíblia Livre.</p>
   <p class="credito">Hinário Novo Cântico: direitos de publicação da editora Cultura Cristã; letras conforme a edição em e-book de novocantico.com.br, publicada com permissão do Conselho de Hinologia, Hinódia e Música da IPB.</p>
   <p class="credito">Vídeos de introdução dos livros: Projeto Bíblico (BibleProject em português), apenas por link para o YouTube.</p>
 </footer>
 
-<script src="data.js?v=20261224-destaque"></script>
-<script src="hymns.js?v=20261224-destaque"></script>
-<script src="app.js?v=20261224-destaque"></script>
+<script src="data.js?v=20261224-interativo"></script>
+<script src="hymns.js?v=20261224-interativo"></script>
+<script src="app.js?v=20261224-interativo"></script>
 </body>
 </html>

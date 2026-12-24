@@ -1,7 +1,7 @@
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const API='https://api.getbible.net/v2/livre';
-const ASSINATURA='Este é um projeto da IPVP de leitura bíblica anual.\nhttps://is.gd/ipvp2027';
+const ASSINATURA='Este é um projeto da IPVP de leitura bíblica anual.\nhttps://is.gd/ipvp2027app';
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const bookByName=n=>BOOKS.find(b=>b.name===n);
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
@@ -131,6 +131,8 @@ async function showDay(dateStr){
     $('#conteudo-dia').innerHTML=at+nt+explanation(day.bookNames)+prayerHtml(dateStr,day.bookNames)+videosHtml(novos);
   }catch(e){$('#conteudo-dia').innerHTML=`<p>${esc(e.message)}</p>`;}
   updateAnnualProgress(); bindVerses(); atualizarResumoLeitura();
+  if(typeof renderReflexao==='function')renderReflexao();
+  if(typeof renderMemorizar==='function')renderMemorizar();
 }
 function atualizarResumoLeitura(){
   const d=ANNUAL.find(x=>x.date===currentDate); if(!d)return;
@@ -140,6 +142,7 @@ function atualizarResumoLeitura(){
   $('#leitura-resumo').textContent=`${semana}, ${dia} de ${MESES[mes-1]} · ${d.atReference} · ${d.ntReference}${lido?' · ✓ lido':''}`;
   const lidos=store.get('lidos:anual',[]).length;
   $('#leitura-progresso-resumo').textContent=`${lidos} de 365 dias lidos (${Math.round(lidos/365*100)}%)`;
+  if(typeof atualizarSequencia==='function')atualizarSequencia();
 }
 function abrirLeitura(){$('#leitura-aberta').hidden=false;$('#leitura-fechada').hidden=true;}
 function recolherLeitura(){$('#leitura-aberta').hidden=true;$('#leitura-fechada').hidden=false;atualizarResumoLeitura();}
@@ -154,8 +157,8 @@ $('#li-hoje').onclick=()=>{
   const marcando=!read.includes(currentDate);
   read=marcando?[...read,currentDate]:read.filter(d=>d!==currentDate);
   store.set('lidos:anual',read); updateAnnualProgress();
-  if(marcando){recolherLeitura();$('#hoje').scrollIntoView({behavior:'smooth'});}
-  else atualizarResumoLeitura();
+  if(marcando){recolherLeitura();celebrarLeitura(read);$('#hoje').scrollIntoView({behavior:'smooth'});}
+  else{$('#celebracao').hidden=true;atualizarResumoLeitura();}
 };
 function shiftDay(n){
   const d=new Date(currentDate+'T12:00:00'); d.setDate(d.getDate()+n);
@@ -338,7 +341,7 @@ $('#cartao').onclick=()=>{
   let y=wrap('Caminhada Bíblica IPVP 2027',160,44,'bold');
   y=wrap(sel.map(el=>`“${el.dataset.texto}”`).join(' '),y+60,46);
   y=wrap('— '+sel.map(el=>el.dataset.ref).join('; ')+' (Bíblia Livre)',y+50,38,'italic');
-  wrap('Este é um projeto da IPVP de leitura bíblica anual. is.gd/ipvp2027',1210,34);
+  wrap('Este é um projeto da IPVP de leitura bíblica anual. is.gd/ipvp2027app',1210,34);
   const a=document.createElement('a');a.download='versiculo-ipvp.png';a.href=c.toDataURL('image/png');a.click();
 };
 
@@ -348,14 +351,23 @@ function aniversariantesDaSemana(){
   const dias=Array.from({length:7},(_,i)=>{const d=new Date(ini);d.setDate(ini.getDate()+i);return d;});
   return dias.flatMap(d=>BIRTHDAYS.filter(a=>a.day===d.getDate()&&a.month===d.getMonth()+1).map(a=>({...a,data:d})));
 }
+function parabensLink(a){
+  const primeiro=a.name.replace(/^Pr\.\s*/,'').split(' ')[0];
+  const texto=`🎂 Feliz aniversário, ${primeiro}! Que Deus abençoe ricamente a sua vida, com saúde, paz e alegria. Parabéns pelo seu dia! 🙏\n\n${ASSINATURA}`;
+  return `<a class="parabens" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(texto)}">🎂 Mandar parabéns</a>`;
+}
 function linhaAniversariante(a){
   const hoje=new Date(); const isHoje=hoje.getMonth()+1===a.month&&hoje.getDate()===a.day;
-  return `<li class="${isHoje?'hoje-destaque':''}"><strong>${a.day} de ${MESES[a.month-1]}</strong> — ${esc(a.name)}${a.pastor?' (pastor da igreja)':''}${isHoje?' 🎂 hoje! Mande os parabéns.':''}</li>`;
+  return `<li class="${isHoje?'hoje-destaque':''}"><strong>${a.day} de ${MESES[a.month-1]}</strong> — ${esc(a.name)}${a.pastor?' (pastor da igreja)':''}${isHoje?' 🎂 hoje!':''} ${parabensLink(a)}</li>`;
 }
 function renderBirthdays(){
   const semana=aniversariantesDaSemana();
   $('#lista-semana').innerHTML=semana.length?'<ul>'+semana.map(linhaAniversariante).join('')+'</ul>':'<p>Nenhum aniversariante nesta semana.</p>';
-  $('#aniversariantes-semana').innerHTML=semana.length?'<strong>🎂 Aniversariantes da semana:</strong> '+semana.map(a=>`${esc(a.name)} (${a.day}/${a.month})`).join(' · '):'';
+  const hojeB=new Date();
+  $('#aniversariantes-semana').innerHTML=semana.length?'<strong>🎂 Aniversariantes da semana:</strong> '+semana.map(a=>{
+    const isHoje=hojeB.getMonth()+1===a.month&&hojeB.getDate()===a.day;
+    return `${esc(a.name)} (${a.day}/${a.month})${isHoje?' 🎂 hoje! '+parabensLink(a):''}`;
+  }).join(' · '):'';
   const mes=+$('#mes-aniversariantes').value;
   const lista=BIRTHDAYS.filter(a=>a.month===mes);
   $('#lista-aniversariantes').innerHTML=lista.length?'<ul>'+lista.map(linhaAniversariante).join('')+'</ul>':'<p>Nenhum aniversariante neste mês.</p>';
@@ -372,14 +384,14 @@ $('#ver-mes').onclick=()=>{
 function reminderLinks(){
   const hora=$('#hora-lembrete').value||'06:00', [h,m]=hora.split(':');
   const ini=`20270101T${h}${m}00`, fim=`20270101T${h}${String(+m+15).padStart(2,'0')}00`;
-  $('#google-lembrete').href=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('Ler a Bíblia — Caminhada Bíblica IPVP')}&dates=${ini}/${fim}&recur=${encodeURIComponent('RRULE:FREQ=DAILY')}&details=${encodeURIComponent('Leitura do dia: https://is.gd/ipvp2027')}`;
+  $('#google-lembrete').href=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('Ler a Bíblia — Caminhada Bíblica IPVP')}&dates=${ini}/${fim}&recur=${encodeURIComponent('RRULE:FREQ=DAILY')}&details=${encodeURIComponent('Leitura do dia: https://is.gd/ipvp2027app')}`;
 }
 $('#hora-lembrete').onchange=reminderLinks; reminderLinks();
 $('#baixar-lembrete').onclick=()=>{
   const hora=$('#hora-lembrete').value||'06:00', [h,m]=hora.split(':');
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//IPVP//Caminhada Biblica//PT-BR','BEGIN:VEVENT','UID:caminhada-ipvp@ipvp','DTSTAMP:20270101T000000Z',
   `DTSTART:20270101T${h}${m}00`,`DTEND:20270101T${h}${String(+m+15).padStart(2,'0')}00`,'RRULE:FREQ=DAILY',
-  'SUMMARY:Ler a Bíblia — Caminhada Bíblica IPVP','DESCRIPTION:Leitura do dia: https://is.gd/ipvp2027','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  'SUMMARY:Ler a Bíblia — Caminhada Bíblica IPVP','DESCRIPTION:Leitura do dia: https://is.gd/ipvp2027app','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='lembrete-caminhada-biblica.ics';a.click();
 };
 document.body.classList.remove('escuro'); try{localStorage.removeItem('tema');}catch(e){} document.documentElement.style.colorScheme='light';
@@ -580,6 +592,8 @@ const BLOCOS=[
   ['livre','📖','Bíblia para leitura'],
   ['planos','🗓️','Outros planos'],
   ['hinario','🎵','Hinário Novo Cântico'],
+  ['memorizar','🧠','Versículo para memorizar'],
+  ['reflexao','💬','Reflexão do dia'],
   ['aniversariantes','🎂','Aniversariantes do mês'],
   ['agenda','📅','Agenda da semana'],
   ['como-fazer','❓','Como fazer a leitura'],
@@ -613,7 +627,7 @@ function abrirBloco(id,rolar){
   // ordem enxuta: versículo do mês (visível compacto), leitura recolhida, blocos;
   // galerias (conselho, pastores, fotos) ficam VISÍVEIS, sem recolher, antes dos contatos
   const ids=BLOCOS.map(b=>b[0]);
-  const ordem=['hoje','versiculo-mes',...ids.slice(0,-1),'conselho','pastores','fotos',ids[ids.length-1]];
+  const ordem=['hoje','versiculo-mes','busca-unica',...ids.slice(0,-1),'conselho','pastores','fotos',ids[ids.length-1]];
   ordem.forEach(id=>{const s=document.getElementById(id);if(s)main.appendChild(s);});
   const CORES=['petroleo','dourado','azul'];
   BLOCOS.forEach(([id,icone,titulo],i)=>{
@@ -652,3 +666,184 @@ $$('[data-ir]').forEach(b=>b.onclick=()=>{
 $$('[data-fechar="hinario"]').forEach(b=>b.onclick=()=>{fecharBlocos(null);$('#hinario').scrollIntoView({behavior:'smooth'});});
 const _buscaRapida=$('#busca-rapida-form').onsubmit;
 $('#busca-rapida-form').onsubmit=e=>{abrirBloco('hinario',false);_buscaRapida(e);};
+
+// ---------- Interatividade: celebração, sequência, marcos, retomada ----------
+const ENCORAJAMENTOS=[
+  'Muito bem! Um dia de cada vez, caminhando na Palavra. 📖',
+  'Glória a Deus! A leitura de hoje está feita. Continue firme!',
+  'Parabéns pela constância! “A tua palavra é lâmpada para os meus pés.”',
+  'Que alegria! Mais um dia alimentado pela Escritura.',
+  'Firmes na caminhada! Deus abençoe o seu dia.',
+  'Leitura feita! Guarde no coração o que o Senhor falou hoje.',
+  'Muito bem! Pequenos passos diários, grande caminhada.'
+];
+const MARCOS=[7,30,100,200,365];
+function sequenciaAtual(read){
+  const set=new Set(read); let n=0;
+  const d=new Date(todayStr()+'T12:00:00');
+  if(!set.has(d.toISOString().slice(0,10)))d.setDate(d.getDate()-1);
+  while(set.has(d.toISOString().slice(0,10))){n++;d.setDate(d.getDate()-1);}
+  return n;
+}
+function atualizarSequencia(){
+  const read=store.get('lidos:anual',[]);
+  const seq=sequenciaAtual(read);
+  const prox=MARCOS.find(m=>read.length<m);
+  let txt='';
+  if(seq>=2)txt=`🔥 ${seq} dias seguidos de leitura`;
+  else if(seq===1)txt='🔥 Sequência começando: 1 dia';
+  if(prox&&read.length>0)txt+=(txt?' · ':'')+`faltam ${prox-read.length} dia(s) para o marco de ${prox} dias 🏅`;
+  const el=$('#leitura-sequencia'); if(el)el.textContent=txt;
+  // Retomada sem culpa: só em 2027, se houver dias passados não lidos
+  const box=$('#retomada'); if(!box)return;
+  const agora=new Date();
+  if(agora.getFullYear()!==2027){box.hidden=true;return;}
+  const hoje=todayStr();
+  const pendentes=ANNUAL.filter(d=>d.date<hoje&&!read.includes(d.date));
+  if(!pendentes.length||read.includes(hoje)&&pendentes.length===0){box.hidden=true;return;}
+  if(!pendentes.length){box.hidden=true;return;}
+  box.hidden=false;
+  box.innerHTML=`<p>💛 Sem culpa e sem pressa: você pode retomar de onde parou, um dia de cada vez. ${pendentes.length} dia(s) esperando por você.</p>
+    <button id="continuar-onde-parei" class="primario" type="button">Continuar de onde parei</button>`;
+  $('#continuar-onde-parei').onclick=()=>{abrirLeitura();showDay(pendentes[0].date);$('#hoje').scrollIntoView({behavior:'smooth'});};
+}
+function celebrarLeitura(read){
+  const seq=sequenciaAtual(read);
+  const marco=MARCOS.includes(read.length)?read.length:null;
+  const msg=marco?`🏅 Marco alcançado: ${marco} dias de leitura! Glória a Deus pela sua constância!`
+                 :ENCORAJAMENTOS[read.length%ENCORAJAMENTOS.length];
+  const texto=`✅ Fiz a leitura bíblica de hoje na Caminhada Bíblica IPVP 2027! Já são ${read.length} dia(s) de leitura${seq>=2?` e ${seq} dias seguidos`:''}. Venha caminhar conosco!\n\n${ASSINATURA}`;
+  const box=$('#celebracao');
+  box.hidden=false;
+  box.innerHTML=`<p class="celebracao-msg">${esc(msg)}</p>
+    <p class="celebracao-progresso">${read.length} de 365 dias lidos (${Math.round(read.length/365*100)}%)${seq>=2?` · 🔥 ${seq} dias seguidos`:''}</p>
+    <div class="controles celebracao-acoes">
+      <a class="botao primario" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(texto)}">Compartilhar conquista no WhatsApp</a>
+      <button id="celebracao-fechar" type="button">Fechar</button>
+    </div>`;
+  box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
+  $('#celebracao-fechar').onclick=()=>{box.hidden=true;};
+  atualizarSequencia();
+}
+
+// ---------- Versículo para memorizar da semana ----------
+async function renderMemorizar(){
+  const box=$('#conteudo-memorizar'); if(!box)return;
+  const base=new Date((currentDate||todayStr())+'T12:00:00');
+  const segunda=new Date(base); segunda.setDate(base.getDate()-((base.getDay()+6)%7));
+  const chave=segunda.toISOString().slice(0,10);
+  const diaSemana=ANNUAL.find(d=>d.date===chave)||ANNUAL[0];
+  const p=parseRef(diaSemana.ntReference);
+  if(!p){box.innerHTML='<p>Versículo da semana em breve.</p>';return;}
+  let texto='';
+  try{const vs=await chapter(p.book.nr,p.c1);const v=vs.find(x=>x.verse===p.v1);texto=v?v.text.trim():'';}catch(e){}
+  const ref=`${p.book.name} ${p.c1}.${p.v1}`;
+  if(!texto){box.innerHTML=`<p>Leia e memorize <strong>${esc(ref)}</strong> (abra a Bíblia para leitura).</p>`;return;}
+  const palavras=texto.split(/\s+/);
+  box.innerHTML=`<p class="memorizar-ref">Semana de ${segunda.getDate()} de ${MESES[segunda.getMonth()]} · <strong>${esc(ref)}</strong> (Bíblia Livre)</p>
+    <p class="memorizar-texto">${palavras.map(w=>`<button type="button" class="palavra" data-palavra="${esc(w)}">${esc(w)}</button>`).join(' ')}</p>
+    <p class="galeria-dica">Toque em “Esconder palavras” e tente recitar. Toque numa palavra escondida para revelá-la.</p>
+    <div class="controles">
+      <button id="mem-esconder" class="primario" type="button">Esconder palavras</button>
+      <button id="mem-mostrar" type="button">Mostrar tudo</button>
+      <a class="botao" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`🧠 Versículo para memorizar esta semana:\n“${texto}” — ${ref}\n\n${ASSINATURA}`)}">Compartilhar no WhatsApp</a>
+    </div>`;
+  const botoes=$$('#conteudo-memorizar .palavra');
+  botoes.forEach(b=>b.onclick=()=>{if(b.classList.contains('oculta')){b.classList.remove('oculta');b.textContent=b.dataset.palavra;}});
+  let nivel=0;
+  $('#mem-esconder').onclick=()=>{
+    nivel=Math.min(nivel+1,3);
+    botoes.forEach((b,i)=>{
+      const esconder=nivel===3||(nivel===1&&i%3===2)||(nivel===2&&i%2===1);
+      if(esconder){b.classList.add('oculta');b.textContent='•••';}
+    });
+    $('#mem-esconder').textContent=nivel>=3?'Tudo escondido — tente recitar!':'Esconder mais palavras';
+  };
+  $('#mem-mostrar').onclick=()=>{nivel=0;botoes.forEach(b=>{b.classList.remove('oculta');b.textContent=b.dataset.palavra;});$('#mem-esconder').textContent='Esconder palavras';};
+}
+
+// ---------- Pergunta de reflexão do dia ----------
+const REFLEXOES=[
+  'O que esta leitura mostra sobre quem Deus é?',
+  'Onde você vê Jesus apontado nesta leitura?',
+  'Que verdade de hoje você quer guardar no coração?',
+  'O que esta leitura pede para você mudar ou praticar hoje?',
+  'Por quem você pode orar a partir do que leu hoje?',
+  'Que motivo de gratidão esta leitura despertou em você?',
+  'Com quem você pode compartilhar uma palavra desta leitura hoje?'
+];
+function renderReflexao(){
+  const box=$('#conteudo-reflexao'); if(!box)return;
+  const dia=ANNUAL.find(d=>d.date===(currentDate||todayStr()))||ANNUAL[0];
+  const pergunta=REFLEXOES[(dia.day-1)%REFLEXOES.length];
+  const b=bookByName(dia.bookNames[0]);
+  const texto=`💬 Reflexão da leitura de hoje (${dia.atReference} · ${dia.ntReference}):\n${pergunta}\n\nConverse em família e ore juntos. 🙏\n\n${ASSINATURA}`;
+  box.innerHTML=`<p class="reflexao-pergunta">${esc(pergunta)}</p>
+    ${b?`<p>Lembre-se: <strong>${esc(b.name)}</strong> fala de ${esc(b.theme)}.</p>`:''}
+    <div class="controles">
+      <a class="botao primario" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(texto)}">Compartilhar em família no WhatsApp</a>
+      <button id="reflexao-copiar" type="button">Copiar pergunta</button>
+    </div>`;
+  $('#reflexao-copiar').onclick=async()=>{
+    await navigator.clipboard.writeText(texto);
+    $('#reflexao-copiar').textContent='Copiado ✓';
+    setTimeout(()=>$('#reflexao-copiar').textContent='Copiar pergunta',2000);
+  };
+}
+
+// ---------- Busca rápida única: referência, hino ou aniversariante ----------
+$('#busca-unica-form').onsubmit=e=>{
+  e.preventDefault();
+  const q=$('#busca-unica-input').value.trim();
+  const msg=$('#busca-unica-msg');
+  const mostrarMsg=t=>{msg.hidden=!t;msg.textContent=t||'';};
+  if(!q){mostrarMsg('Digite uma referência (João 3.16), um hino (243 ou Noite de Paz) ou o nome de um aniversariante.');return;}
+  // 1) Referência bíblica
+  const p=parseRef(q);
+  if(p&&p.c1<=p.book.chapters){
+    mostrarMsg('');
+    abrirBloco('livre',true);
+    showChapter(p.book.nr,p.c1,p.singleVerse?p.v1:null);
+    return;
+  }
+  // 2) Hino por número ou nome exato
+  const qn=norm(q);
+  const hinoExato=HYMNS.find(h=>h.number.toLowerCase()===qn||norm(h.title)===qn);
+  if(hinoExato){
+    mostrarMsg('');
+    abrirBloco('hinario',true);
+    mostrarHino(hinoExato.number);
+    return;
+  }
+  // 3) Aniversariante pelo nome
+  const anivers=BIRTHDAYS.filter(a=>norm(a.name).includes(qn));
+  if(anivers.length){
+    mostrarMsg('');
+    abrirBloco('aniversariantes',true);
+    $('#mes-aniversariantes').value=anivers[0].month;
+    renderBirthdays();
+    $('#lista-aniversariantes').innerHTML='<ul>'+anivers.map(linhaAniversariante).join('')+'</ul>';
+    return;
+  }
+  // 4) Hino por palavra da letra/tema
+  const hinos=buscarHinos(q,'');
+  if(hinos.length){
+    mostrarMsg('');
+    abrirBloco('hinario',true);
+    $('#busca-hino').value=q;
+    mostrarResultadosHinos(hinos,q);
+    return;
+  }
+  mostrarMsg(`Não encontrei “${q}”. Tente: João 3.16 · 243 · Noite de Paz · nome do aniversariante.`);
+};
+
+// Atalho flutuante só quando útil: rolou, leitura fechada e ainda não leu hoje
+window.addEventListener('scroll',()=>{
+  const lidoHoje=store.get('lidos:anual',[]).includes(todayStr());
+  if(lidoHoje||!$('#leitura-aberta').hidden)$('#atalho-leitura').hidden=true;
+},{passive:true});
+
+// Preenche memorizar/reflexão e sequência ao abrir
+renderMemorizar();
+renderReflexao();
+atualizarSequencia();
