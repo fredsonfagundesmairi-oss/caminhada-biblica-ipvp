@@ -523,7 +523,7 @@ function mostrarHino(numero){
     </div>`;
   $('#hino-voltar').onclick=()=>{$('#conteudo-hino').innerHTML='';$('#busca-hino').focus();};
   $$('#conteudo-hino [data-hino-nav]').forEach(b=>b.onclick=()=>{mostrarHino(b.dataset.hinoNav);$('#hinario').scrollIntoView({behavior:'smooth'});});
-  $$('#conteudo-hino [data-fechar-hino]').forEach(b=>b.onclick=()=>{$('#hinario-aberto').hidden=true;$('#hinario-fechado').hidden=false;});
+  $$('#conteudo-hino [data-fechar-hino]').forEach(b=>b.onclick=()=>{fecharBlocos(null);$('#hinario').scrollIntoView({behavior:'smooth'});});
   $('#hino-fonte-maior').onclick=()=>{fonteHino=Math.min(fonteHino+2,32);aplicarFonteHino();};
   $('#hino-fonte-menor').onclick=()=>{fonteHino=Math.max(fonteHino-2,14);aplicarFonteHino();};
   $('#hino-copiar').onclick=async()=>{
@@ -557,3 +557,81 @@ $('#busca-rapida-form').onsubmit=e=>{
   else if(dias===0) el.textContent='Começa hoje, 1º de janeiro de 2027!';
   else el.textContent='Caminhada Bíblica 2027 · leitura de hoje';
 })();
+
+// ---------- Blocos recolhidos (ícone + texto curto) ----------
+const BLOCOS=[
+  ['livre','📖','Bíblia para leitura'],
+  ['planos','🗓️','Outros planos'],
+  ['hinario','🎵','Hinário Novo Cântico'],
+  ['aniversariantes','🎂','Aniversariantes do mês'],
+  ['agenda','📅','Agenda da semana'],
+  ['como-fazer','❓','Como fazer a leitura'],
+  ['lembrete','🔔','Lembrete de leitura'],
+  ['instalar-secao','📲','Baixar no celular'],
+  ['dizimos','💛','Dízimos e ofertas'],
+  ['historia','📜','Nossa história'],
+  ['conselho','👥','Nosso conselho'],
+  ['pastores','⛪','Galeria dos pastores'],
+  ['fotos','🖼️','Fotos da igreja'],
+  ['contato','✉️','Contatos']
+];
+function fecharBlocos(exceto){
+  $$('.secao.bloco.aberto').forEach(s=>{
+    if(s===exceto)return;
+    s.classList.remove('aberto');
+    s.querySelector('.bloco-corpo').hidden=true;
+    s.querySelector('.bloco-cabeca').setAttribute('aria-expanded','false');
+  });
+}
+function abrirBloco(id,rolar){
+  const s=document.getElementById(id);
+  if(!s||!s.classList.contains('bloco'))return false;
+  fecharBlocos(s);
+  s.classList.add('aberto');
+  s.querySelector('.bloco-corpo').hidden=false;
+  s.querySelector('.bloco-cabeca').setAttribute('aria-expanded','true');
+  if(id==='hinario'){$('#hinario-aberto').hidden=false;$('#hinario-fechado').hidden=true;}
+  if(rolar)s.scrollIntoView({behavior:'smooth'});
+  return true;
+}
+(function montarBlocos(){
+  const main=document.querySelector('main');
+  // ordem enxuta: versículo do mês (visível compacto), leitura recolhida, blocos
+  const ordem=['versiculo-mes','hoje',...BLOCOS.map(b=>b[0])];
+  ordem.forEach(id=>{const s=document.getElementById(id);if(s)main.appendChild(s);});
+  for(const [id,icone,titulo] of BLOCOS){
+    const s=document.getElementById(id); if(!s)continue;
+    s.classList.add('bloco');
+    const corpo=document.createElement('div');
+    corpo.className='bloco-corpo'; corpo.hidden=true;
+    while(s.firstChild)corpo.appendChild(s.firstChild);
+    const cabeca=document.createElement('button');
+    cabeca.type='button'; cabeca.className='bloco-cabeca';
+    cabeca.setAttribute('aria-expanded','false');
+    cabeca.innerHTML=`<span class="bloco-icone">${icone}</span><span class="bloco-titulo">${titulo}</span><span class="bloco-seta">⌄</span>`;
+    const fechar=document.createElement('button');
+    fechar.type='button'; fechar.className='bloco-fechar'; fechar.textContent='Fechar';
+    fechar.onclick=()=>{fecharBlocos(null);s.scrollIntoView({behavior:'smooth'});};
+    corpo.appendChild(fechar);
+    cabeca.onclick=()=>{
+      if(s.classList.contains('aberto'))fecharBlocos(null);
+      else abrirBloco(id,false);
+    };
+    s.appendChild(cabeca); s.appendChild(corpo);
+  }
+  // aniversariantes: dentro do bloco já mostra o mês todo
+  const mesTodo=$('#mes-todo'), verMes=$('#ver-mes');
+  if(mesTodo){mesTodo.hidden=false;}
+  if(verMes)verMes.hidden=true;
+})();
+// Botões da abertura e menu lateral abrem o bloco já expandido
+$$('[data-ir]').forEach(b=>b.onclick=()=>{
+  fecharMenu();
+  const id=b.dataset.ir;
+  if(id==='hoje'){abrirLeitura();$('#hoje').scrollIntoView({behavior:'smooth'});return;}
+  if(!abrirBloco(id,true))document.getElementById(id).scrollIntoView({behavior:'smooth'});
+});
+// Fechar hinário recolhe o bloco inteiro
+$$('[data-fechar="hinario"]').forEach(b=>b.onclick=()=>{fecharBlocos(null);$('#hinario').scrollIntoView({behavior:'smooth'});});
+const _buscaRapida=$('#busca-rapida-form').onsubmit;
+$('#busca-rapida-form').onsubmit=e=>{abrirBloco('hinario',false);_buscaRapida(e);};

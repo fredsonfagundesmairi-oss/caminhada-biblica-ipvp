@@ -183,3 +183,17 @@ footer{background:var(--fundo);padding:.9rem 1rem 5rem;text-align:center}
 #lista-semana ul,#lista-aniversariantes ul{list-style:none;padding:0;margin:.3rem 0}
 #lista-semana li,#lista-aniversariantes li{padding:.32rem .1rem;font-family:var(--sans);font-size:.95rem;color:#54687c}
 #lista-semana li strong,#lista-aniversariantes li strong{color:var(--azul)}
+
+/* Blocos recolhidos: ícone + texto curto + seta */
+.secao.bloco{padding:0;overflow:hidden}
+.bloco-cabeca{display:flex;align-items:center;gap:.75rem;width:100%;text-align:left;cursor:pointer;
+  background:#fff;border:none;border-radius:16px;padding:.8rem .95rem}
+.bloco-cabeca:hover{background:var(--destaque)}
+.bloco-icone{flex:0 0 40px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 32% 28%,#e8f1fa,#d3e4f4);font-size:1.05rem}
+.bloco-titulo{flex:1;font-family:var(--sans);font-weight:700;font-size:.98rem;color:var(--navy)}
+.bloco-seta{color:var(--azul);font-size:1rem;transition:transform .25s}
+.secao.bloco.aberto .bloco-seta{transform:rotate(180deg)}
+.bloco-corpo{padding:.2rem .95rem 1rem;border-top:1px solid var(--borda)}
+.bloco-corpo>h2:first-child{display:none}
+.bloco-fechar{margin-top:.8rem;font-size:.85rem}
