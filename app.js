@@ -882,30 +882,100 @@ $('#instalar').onclick=async()=>{
   });
   passos.scrollIntoView({behavior:'smooth',block:'nearest'});
 };
+// [atualizacao-pwa-inicio]
+// Atualização do programa instalado (pedido de Fredson 2026-12-24): quem
+// salvou como aplicativo não pode ficar preso na versão velha.
+// - Ao abrir e ao voltar ao app (visibilitychange/focus/pageshow), procura
+//   versão nova com registration.update().
+// - Versão nova achada durante o uso: só avisa, em vidro discreto, sem
+//   interromper leitura nem áudio. "Atualizar agora" aplica na hora;
+//   "Depois" deixa pendente.
+// - Fechou e reabriu com atualização pendente (versão esperando já na
+//   abertura): aplica automaticamente ao reiniciar, como ele sugeriu.
+// - Recarrega uma única vez (trava contra loop) e não mexe em nada salvo:
+//   leitura, progresso, tema e salvos ficam no aparelho (localStorage).
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  let registroSW=null,aplicandoAtualizacao=false,recarregando=false,ultimaVerificacao=0;
+  const tinhaControle=!!navigator.serviceWorker.controller;
+  const ouvindoAudio=()=>{try{return _playersAudio.some(p=>p.tocando());}catch(e){return false;}};
+  function recarregarUmaVez(){
+    if(recarregando)return; recarregando=true;
+    try{localStorage.removeItem('atualizacao-pendente');}catch(e){}
+    location.reload();
+  }
+  function aplicarAtualizacao(worker){
+    if(aplicandoAtualizacao||recarregando)return;
+    aplicandoAtualizacao=true;
+    const aviso=document.querySelector('.aviso-atualizacao');
+    if(aviso)aviso.remove();
+    if(worker){
+      try{worker.postMessage({type:'SKIP_WAITING'});}catch(e){recarregarUmaVez();return;}
+      // rede de segurança: se o controllerchange não vier, recarrega mesmo assim
+      setTimeout(recarregarUmaVez,4000);
+    }else recarregarUmaVez();
+  }
+  function mostrarAvisoAtualizacao(worker){
+    if(!tinhaControle||aplicandoAtualizacao||recarregando)return;
+    try{localStorage.setItem('atualizacao-pendente','1');}catch(e){}
+    if(document.querySelector('.aviso-atualizacao'))return;
+    const aviso=document.createElement('div');
+    aviso.className='aviso-atualizacao'; aviso.setAttribute('role','status');
+    aviso.innerHTML='<span>✨ Nova versão disponível.'+
+      (ouvindoAudio()?' Quando terminar de ouvir, toque em atualizar.':'')+'</span>';
+    const btn=document.createElement('button'); btn.type='button'; btn.className='primario';
+    btn.textContent='Atualizar agora';
+    btn.onclick=()=>aplicarAtualizacao(worker||(registroSW&&registroSW.waiting));
+    const fechar=document.createElement('button'); fechar.type='button';
+    fechar.textContent='Depois'; fechar.onclick=()=>aviso.remove();
+    aviso.append(btn,fechar); document.body.appendChild(aviso);
+  }
+  async function verificarAtualizacao(forcar){
+    if(!registroSW||aplicandoAtualizacao||recarregando)return;
+    const agora=Date.now();
+    if(!forcar&&agora-ultimaVerificacao<10000)return; // focus+visibility disparam juntos
+    ultimaVerificacao=agora;
+    try{await registroSW.update();}catch(e){/* sem internet: tenta na próxima volta */}
+    // versão que já ficou esperando sem passar pelo updatefound: só avisa
+    if(registroSW.waiting)mostrarAvisoAtualizacao(registroSW.waiting);
+  }
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(aplicandoAtualizacao){recarregarUmaVez();return;}
+    // outra aba/janela aplicou: avisa sem interromper quem está lendo/ouvindo
+    if(tinhaControle)mostrarAvisoAtualizacao(null);
+  });
   window.addEventListener('load',async()=>{
     try{
-      const tinhaControle=!!navigator.serviceWorker.controller;
-      const reg=await navigator.serviceWorker.register('sw.js');
-      reg.addEventListener('updatefound',()=>{
-        const novo=reg.installing; if(!novo)return;
+      registroSW=await navigator.serviceWorker.register('sw.js');
+      if(registroSW.waiting&&tinhaControle){
+        // já estava esperando quando o app abriu = fechou/reabriu com
+        // atualização pendente: força ao reiniciar (uma vez só, sem loop)
+        let forcouAgora=false;
+        try{
+          const ultima=+sessionStorage.getItem('atualizacao-forcada-em')||0;
+          forcouAgora=Date.now()-ultima<60000;
+          if(!forcouAgora)sessionStorage.setItem('atualizacao-forcada-em',String(Date.now()));
+        }catch(e){}
+        if(forcouAgora||ouvindoAudio())mostrarAvisoAtualizacao(registroSW.waiting);
+        else aplicarAtualizacao(registroSW.waiting);
+      }
+      registroSW.addEventListener('updatefound',()=>{
+        const novo=registroSW.installing; if(!novo)return;
         novo.addEventListener('statechange',()=>{
-          if(novo.state==='installed'&&tinhaControle){
-            const aviso=document.createElement('div');
-            aviso.className='aviso-atualizacao'; aviso.setAttribute('role','status');
-            aviso.innerHTML='<span>✨ Tem uma versão nova do programa.</span>';
-            const btn=document.createElement('button'); btn.type='button'; btn.className='primario';
-            btn.textContent='Atualizar agora';
-            btn.onclick=()=>location.reload();
-            const fechar=document.createElement('button'); fechar.type='button';
-            fechar.textContent='Depois'; fechar.onclick=()=>aviso.remove();
-            aviso.append(btn,fechar); document.body.appendChild(aviso);
-          }
+          // achada durante o uso: avisa em vidro, nunca interrompe
+          if(novo.state==='installed'&&tinhaControle)
+            mostrarAvisoAtualizacao(registroSW.waiting||novo);
         });
       });
+      verificarAtualizacao(true);
     }catch(e){/* sem service worker o site continua funcionando normalmente */}
   });
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='visible')verificarAtualizacao(false);
+  });
+  window.addEventListener('focus',()=>verificarAtualizacao(false));
+  window.addEventListener('pageshow',e=>{if(e.persisted)verificarAtualizacao(false);});
 }
+// [atualizacao-pwa-fim]
 $$('[data-ir]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.ir).scrollIntoView({behavior:'smooth'}));
 
 // ---------- Início ----------
@@ -1034,7 +1104,7 @@ function carregarHinos(){
   if(typeof HYMNS!=='undefined'){preencherTemasHino();return Promise.resolve();}
   if(!_hinosCarregando)_hinosCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='hymns.js?v=20261224-tema-glass';
+    s.src='hymns.js?v=20261224-atualizacao-pwa';
     s.onload=()=>{preencherTemasHino();res();};
     s.onerror=()=>{_hinosCarregando=null;rej(new Error('Não foi possível carregar o hinário. Confira a internet e tente de novo.'));};
     document.head.appendChild(s);
@@ -1388,7 +1458,7 @@ function carregarConfessionais(){
   if(window.CONFESSIONAIS)return Promise.resolve(window.CONFESSIONAIS);
   if(!_confCarregando)_confCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='confessionais.js?v=20261224-tema-glass';
+    s.src='confessionais.js?v=20261224-atualizacao-pwa';
     s.onload=()=>res(window.CONFESSIONAIS);
     s.onerror=()=>rej(new Error('Não foi possível carregar os documentos. Confira a internet e tente de novo.'));
     document.head.appendChild(s);

@@ -1,19 +1,28 @@
 'use strict';
-// Service worker da Caminhada Bíblica — versão 20261224-tema-glass
+// Service worker da Caminhada Bíblica — versão 20261224-atualizacao-pwa
 // Ao publicar uma versão nova: troque a quebra de cache (?v=) nos arquivos E
 // esta linha de versão. O navegador percebe o sw.js novo, instala em segundo
-// plano e o site avisa "versão nova" sem prender ninguém na versão velha.
-const VERSAO='20261224-tema-glass';
+// plano, fica esperando, e o app avisa "Nova versão disponível" — ou
+// aplica sozinho ao fechar/reabrir, sem prender ninguém na versão velha.
+const VERSAO='20261224-atualizacao-pwa';
 const CACHE='caminhada-'+VERSAO;
 const CACHE_CAPITULOS='caminhada-capitulos-v1'; // capítulos já lidos ficam guardados
-const ESSENCIAIS=["./", "index.html", "styles.css?v=20261224-tema-glass", "data.js?v=20261224-tema-glass", "series-expositivas.js?v=20261224-tema-glass", "app.js?v=20261224-tema-glass", "manifest.webmanifest", "app-icon-192.png", "app-icon-512.png", "app-icon-180.png", "foto-principal.jpg", "fundo-areia.png", "fundo-cartao.png", "fundo-creme.png", "fundo-interno.png", "fundo-pagina.png", "fundo-verde.png", "fundo-vidro.png", "fundo-vidro-leve.png", "fundo-vidro-escuro.png", "fundo-escuro-pagina.png", "fundo-escuro-cartao.png", "fundo-escuro-interno.png", "fundo-escuro-destaque.png", "fundo-vidro-preto.png", "fundo-vidro-preto-leve.png", "icone-ampulheta.png", "icone-gmail.png", "icone-hotmail.png", "icone-instagram.png", "icone-localizacao.png", "icone-menu.png", "icone-oracao.png", "icone-seta-topo.png", "icone-whatsapp.png", "logo-ipvp-branca.png"];
+const ESSENCIAIS=["./", "index.html", "styles.css?v=20261224-atualizacao-pwa", "data.js?v=20261224-atualizacao-pwa", "series-expositivas.js?v=20261224-atualizacao-pwa", "app.js?v=20261224-atualizacao-pwa", "manifest.webmanifest", "app-icon-192.png", "app-icon-512.png", "app-icon-180.png", "foto-principal.jpg", "fundo-areia.png", "fundo-cartao.png", "fundo-creme.png", "fundo-interno.png", "fundo-pagina.png", "fundo-verde.png", "fundo-vidro.png", "fundo-vidro-leve.png", "fundo-vidro-escuro.png", "fundo-escuro-pagina.png", "fundo-escuro-cartao.png", "fundo-escuro-interno.png", "fundo-escuro-destaque.png", "fundo-vidro-preto.png", "fundo-vidro-preto-leve.png", "icone-ampulheta.png", "icone-gmail.png", "icone-hotmail.png", "icone-instagram.png", "icone-localizacao.png", "icone-menu.png", "icone-oracao.png", "icone-seta-topo.png", "icone-whatsapp.png", "logo-ipvp-branca.png"];
 
 self.addEventListener('install',e=>{
   e.waitUntil((async()=>{
     const cache=await caches.open(CACHE);
     await Promise.allSettled(ESSENCIAIS.map(u=>cache.add(u)));
-    await self.skipWaiting();
+    // NÃO pula a espera sozinho: a versão nova fica "esperando" e o app
+    // decide — avisa quem está usando e força ao fechar/reabrir
+    // (pedido de Fredson 2026-12-24). Ver bloco atualizacao-pwa no app.js.
   })());
+});
+
+// o app pede para aplicar a versão nova (botão "Atualizar agora" ou
+// abertura com atualização pendente)
+self.addEventListener('message',e=>{
+  if(e.data&&e.data.type==='SKIP_WAITING')self.skipWaiting();
 });
 
 self.addEventListener('activate',e=>{

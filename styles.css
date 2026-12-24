@@ -349,7 +349,7 @@ button,.botao,input,select{min-height:48px}
 .instalar-passos [data-sistema].passos-destaque{opacity:1}
 .aviso-atualizacao{position:fixed;left:50%;transform:translateX(-50%);bottom:.7rem;z-index:60;
   width:min(460px,calc(100% - 1.2rem));display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;
-  padding:.8rem 1rem;border-radius:16px;font-family:var(--sans);font-weight:600;
+  padding:.8rem 1rem;border-radius:22px;font-family:var(--sans);font-weight:600;
   background:#ffffff url('fundo-cartao.png') 0 0/48px 48px repeat;
   box-shadow:0 10px 30px rgba(20,40,60,.35)}
 .aviso-atualizacao span{flex:1 1 100%}
@@ -452,6 +452,9 @@ body.player-flutuando .barra{bottom:calc(var(--altura-player,170px) + var(--altu
 body.player-flutuando .voltar-topo,body.player-flutuando .atalho-leitura{
   bottom:calc(var(--altura-player,170px) + var(--altura-nav) + 1.8rem)}
 .aviso-atualizacao{bottom:calc(var(--altura-nav) + .75rem)}
+/* aviso de versão nova nunca fica atrás do player flutuante */
+body.player-flutuando .aviso-atualizacao{
+  bottom:calc(var(--altura-player,170px) + var(--altura-nav) + 1.6rem)}
 /* Planos: anual em destaque, progresso em barrinha */
 .plano-anual{border:2px solid var(--dourado-vivo);border-radius:18px;padding:1rem 1.05rem;margin:.65rem 0;
   color:#fff;background:linear-gradient(135deg,var(--navy-escuro),var(--petroleo));
