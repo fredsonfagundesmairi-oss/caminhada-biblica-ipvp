@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Caminhada IPVP">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=20261224-player2">
+<link rel="stylesheet" href="styles.css?v=20261224-barra">
 </head>
 <body>
 <div class="faixa-logo">
@@ -91,7 +91,9 @@
     <button data-ir="livre" type="button"><span class="menu-icone">📖</span>Bíblia livre</button>
     <button data-ir="hinario" type="button"><span class="menu-icone">🎵</span>Hinário Novo Cântico</button>
     <button data-ir="confessionais" type="button"><span class="menu-icone">📜</span>Documentos confessionais</button>
-    <button data-ir="planos" type="button"><span class="menu-icone">🗂️</span>Outros planos</button>
+    <button data-ir="planos" type="button"><span class="menu-icone">🗂️</span>Planos de leitura</button>
+    <button data-ir="minha-caminhada" type="button"><span class="menu-icone">🏅</span>Minha caminhada</button>
+    <button data-ir="salvos" type="button"><span class="menu-icone">🔖</span>Textos salvos</button>
     <button data-ir="agenda" type="button"><span class="menu-icone">🗓️</span>Agenda</button>
     <button data-ir="aniversariantes" type="button"><span class="menu-icone">🎂</span>Aniversariantes</button>
     <button data-ir="lembrete" type="button"><span class="menu-icone">🔔</span>Lembrete</button>
@@ -168,8 +170,8 @@
   </section>
 
   <section id="planos" class="secao">
-    <h2>Outros planos de leitura</h2>
-    <p>A Caminhada anual continua sendo o plano principal. Se quiser, escolha um destes planos sequenciados, com leitura diária e progresso próprios.</p>
+    <h2>Planos de leitura</h2>
+    <p>O plano anual é o principal. Abaixo dele, outros planos sequenciados, cada um com leitura diária e progresso próprios.</p>
     <div id="lista-planos"></div>
     <div id="conteudo-plano"></div>
   </section>
@@ -321,6 +323,17 @@
       <a href="mailto:ipbvpoco@hotmail.com" aria-label="Hotmail da igreja"><img src="icone-hotmail.png" alt=""><small>Hotmail</small></a>
     </div>
   </section>
+  <section id="minha-caminhada" class="secao">
+    <h2>🏅 Minha caminhada</h2>
+    <div id="conteudo-minha-caminhada"><p>Carregando a sua caminhada…</p></div>
+  </section>
+
+  <section id="salvos" class="secao">
+    <h2>🔖 Textos salvos</h2>
+    <p>Versículos que você guardou neste aparelho, para copiar, compartilhar ou exportar.</p>
+    <div id="conteudo-salvos"></div>
+  </section>
+
 </main>
 
 <button id="voltar-topo" class="voltar-topo" type="button" aria-label="Voltar ao início" hidden><img src="icone-seta-topo.png" alt=""></button>
@@ -328,6 +341,8 @@
 
 <div id="barra-compartilhar" class="barra" hidden>
   <span id="selecionados"></span>
+  <button id="salvar" type="button">🔖 Salvar</button>
+  <button id="ver-salvos" type="button">Ver salvos</button>
   <button id="compartilhar" type="button">Compartilhar</button>
   <button id="copiar" type="button">Copiar texto</button>
   <a id="whatsapp" class="botao" target="_blank" rel="noopener" href="#">WhatsApp</a>
@@ -342,7 +357,14 @@
   <p class="credito">Vídeos de introdução dos livros: Projeto Bíblico (BibleProject em português), apenas por link para o YouTube.</p>
 </footer>
 
-<script src="data.js?v=20261224-player2"></script>
-<script src="app.js?v=20261224-player2"></script>
+<script src="data.js?v=20261224-barra"></script>
+<script src="app.js?v=20261224-barra"></script>
+<nav id="nav-inferior" class="nav-inferior" aria-label="Acesso rápido">
+  <button type="button" data-nav="inicio" class="ativo" aria-label="Início"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg><small>Início</small></button>
+  <button type="button" data-nav="plano" aria-label="Plano de leitura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm3.2 12.6 7.3-7.3-1.4-1.4-5.9 5.9-2.3-2.3-1.4 1.4z"/></svg><small>Plano</small></button>
+  <button type="button" data-nav="biblia" aria-label="Bíblia para leitura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.2C10.6 3.9 8.4 3.2 5.6 3.2c-.8 0-1.6.1-2.4.3v15.4c.8-.2 1.6-.3 2.4-.3 2.8 0 5 .7 6.4 2 1.4-1.3 3.6-2 6.4-2 .8 0 1.6.1 2.4.3V3.5c-.8-.2-1.6-.3-2.4-.3-2.8 0-5 .7-6.4 2zm0 13.6c-1.2-1-3-1.6-5.2-1.6-.5 0-1 0-1.6.1V5.2c.6-.1 1.1-.1 1.6-.1 2.2 0 4 .6 5.2 1.6zm6.4-1.6c-2.2 0-4 .6-5.2 1.6V6.7c1.2-1 3-1.6 5.2-1.6.5 0 1 0 1.6.1v12.1c-.6-.1-1.1-.1-1.6-.1z"/></svg><small>Bíblia</small></button>
+  <button type="button" data-nav="hinario" aria-label="Hinário Novo Cântico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5V5l11-2v13.2a3.8 3.8 0 1 1-2-3.4V6.2L11 7.8v10.7a3.8 3.8 0 1 1-2-3.4z"/></svg><small>Hinário</small></button>
+  <button type="button" data-nav="busca" aria-label="Busca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 1 0 4.6 13.3l4.7 4.7 1.4-1.4-4.7-4.7A7.5 7.5 0 0 0 10.5 3zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z"/></svg><small>Busca</small></button>
+</nav>
 </body>
 </html>

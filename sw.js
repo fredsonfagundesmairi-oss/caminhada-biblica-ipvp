@@ -1,12 +1,12 @@
 'use strict';
-// Service worker da Caminhada Bíblica — versão 20261224-player2
+// Service worker da Caminhada Bíblica — versão 20261224-barra
 // Ao publicar uma versão nova: troque a quebra de cache (?v=) nos arquivos E
 // esta linha de versão. O navegador percebe o sw.js novo, instala em segundo
 // plano e o site avisa "versão nova" sem prender ninguém na versão velha.
-const VERSAO='20261224-player2';
+const VERSAO='20261224-barra';
 const CACHE='caminhada-'+VERSAO;
 const CACHE_CAPITULOS='caminhada-capitulos-v1'; // capítulos já lidos ficam guardados
-const ESSENCIAIS=["./", "index.html", "styles.css?v=20261224-player2", "data.js?v=20261224-player2", "app.js?v=20261224-player2", "manifest.webmanifest", "app-icon-192.png", "app-icon-512.png", "app-icon-180.png", "foto-principal.jpg", "fundo-areia.png", "fundo-cartao.png", "fundo-creme.png", "fundo-interno.png", "fundo-pagina.png", "fundo-verde.png", "icone-ampulheta.png", "icone-gmail.png", "icone-hotmail.png", "icone-instagram.png", "icone-localizacao.png", "icone-menu.png", "icone-oracao.png", "icone-seta-topo.png", "icone-whatsapp.png", "logo-ipvp-branca.png"];
+const ESSENCIAIS=["./", "index.html", "styles.css?v=20261224-barra", "data.js?v=20261224-barra", "app.js?v=20261224-barra", "manifest.webmanifest", "app-icon-192.png", "app-icon-512.png", "app-icon-180.png", "foto-principal.jpg", "fundo-areia.png", "fundo-cartao.png", "fundo-creme.png", "fundo-interno.png", "fundo-pagina.png", "fundo-verde.png", "icone-ampulheta.png", "icone-gmail.png", "icone-hotmail.png", "icone-instagram.png", "icone-localizacao.png", "icone-menu.png", "icone-oracao.png", "icone-seta-topo.png", "icone-whatsapp.png", "logo-ipvp-branca.png"];
 
 self.addEventListener('install',e=>{
   e.waitUntil((async()=>{

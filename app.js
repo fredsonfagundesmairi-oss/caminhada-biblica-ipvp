@@ -603,13 +603,32 @@ async function planPortions(plan){
   planCache[plan.id]=portions; return portions;
 }
 function renderPlans(){
-  $('#lista-planos').innerHTML=ALTPLANS.map(p=>{
+  const lidosAnual=store.get('lidos:anual',[]).length;
+  const diaAtual=(ANNUAL.find(d=>d.date===currentDate)||ANNUAL[0]).day;
+  const anual=`<div class="plano-anual">
+    <span class="plano-rotulo">📖 Plano principal</span>
+    <h3>Leitura bíblica anual 2027</h3>
+    <p>Antigo e Novo Testamento todos os dias, do Gênesis ao Apocalipse.</p>
+    ${_barraProgresso(lidosAnual,365)}
+    <p class="plano-meta">Dia ${diaAtual} de 365 · ${lidosAnual} dias lidos (${Math.round(lidosAnual/365*100)}%)</p>
+    <button class="grande primario" id="abrir-plano-anual" type="button">Abrir a leitura de hoje</button></div>`;
+  // planos em andamento sobem na lista, os demais mantêm a ordem
+  const ordenados=[...ALTPLANS].sort((a,b)=>{
+    const la=store.get('lidos:'+a.id,[]).length, lb=store.get('lidos:'+b.id,[]).length;
+    const ea=la>0&&la<a.days?0:1, eb=lb>0&&lb<b.days?0:1;
+    return ea-eb;
+  });
+  $('#lista-planos').innerHTML=anual+ordenados.map(p=>{
     const read=store.get('lidos:'+p.id,[]);
-    return `<div class="plano"><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p>
-    <p><strong>${p.days} dias</strong> · ${esc(p.books[0])} a ${esc(p.books[p.books.length-1])} · ${read.length} dias lidos</p>
-    <button class="grande primario" data-plano="${p.id}" type="button">Abrir este plano</button></div>`;
+    const andamento=read.length>0&&read.length<p.days;
+    return `<div class="plano"><h3>${esc(p.title)} ${andamento?'<span class="plano-andamento">em andamento</span>':''}</h3><p>${esc(p.description)}</p>
+    ${_barraProgresso(read.length,p.days)}
+    <p class="plano-meta"><strong>${p.days} dias</strong> · ${esc(p.books[0])} a ${esc(p.books[p.books.length-1])} · ${read.length} dias lidos (${Math.round(read.length/p.days*100)}%)</p>
+    <button class="grande primario" data-plano="${p.id}" type="button">${andamento?'Continuar este plano':'Abrir este plano'}</button></div>`;
   }).join('');
   $$('#lista-planos [data-plano]').forEach(b=>b.onclick=()=>showPlanDay(b.dataset.plano,store.get('dia:'+b.dataset.plano,1)));
+  const btnAnual=$('#abrir-plano-anual');
+  if(btnAnual)btnAnual.onclick=()=>{abrirLeitura();$('#hoje').scrollIntoView({behavior:'smooth'});};
 }
 async function showPlanDay(id,dayNum,aberto){
   const plan=ALTPLANS.find(p=>p.id===id);
@@ -979,7 +998,7 @@ function carregarHinos(){
   if(typeof HYMNS!=='undefined'){preencherTemasHino();return Promise.resolve();}
   if(!_hinosCarregando)_hinosCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='hymns.js?v=20261224-player2';
+    s.src='hymns.js?v=20261224-barra';
     s.onload=()=>{preencherTemasHino();res();};
     s.onerror=()=>{_hinosCarregando=null;rej(new Error('Não foi possível carregar o hinário. Confira a internet e tente de novo.'));};
     document.head.appendChild(s);
@@ -1063,7 +1082,9 @@ $('#busca-rapida-form').onsubmit=async e=>{
 // A Agenda da semana NÃO é bloco recolhido: fica aberta, em cartão de destaque (ver .agenda-destaque no CSS).
 const BLOCOS=[
   ['livre','📖','Bíblia para leitura'],
-  ['planos','🗓️','Outros planos'],
+  ['planos','🗓️','Planos de leitura'],
+  ['minha-caminhada','🏅','Minha caminhada'],
+  ['salvos','🔖','Textos salvos'],
   ['hinario','🎵','Hinário Novo Cântico'],
   ['confessionais','📜','Documentos confessionais'],
   ['memorizar','🧠','Versículo para memorizar'],
@@ -1331,7 +1352,7 @@ function carregarConfessionais(){
   if(window.CONFESSIONAIS)return Promise.resolve(window.CONFESSIONAIS);
   if(!_confCarregando)_confCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='confessionais.js?v=20261224-player2';
+    s.src='confessionais.js?v=20261224-barra';
     s.onload=()=>res(window.CONFESSIONAIS);
     s.onerror=()=>rej(new Error('Não foi possível carregar os documentos. Confira a internet e tente de novo.'));
     document.head.appendChild(s);
@@ -1413,3 +1434,157 @@ async function mostrarConf(di,ui){
   if(cabeca)cabeca.addEventListener('click',()=>mostrarListaConf());
   $$('[data-ir="confessionais"]').forEach(b=>b.addEventListener('click',()=>mostrarListaConf()));
 })();
+
+// ---------- Barra inferior, planos, minha caminhada e textos salvos ----------
+// (pedido de Fredson 2026-12-24; tudo guardado no aparelho, sem conta)
+function _barraProgresso(lidos,total){
+  const pct=total?Math.min(100,Math.round(lidos/total*100)):0;
+  return `<div class="barra-progresso" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${lidos}"><i style="width:${pct}%"></i></div>`;
+}
+function _melhorSequencia(read){
+  const dias=[...new Set(read)].sort(); let melhor=0,atual=0,anterior=null;
+  for(const d of dias){
+    const t=new Date(d+'T12:00:00').getTime();
+    atual=(anterior!==null&&t-anterior===86400000)?atual+1:1;
+    if(atual>melhor)melhor=atual;
+    anterior=t;
+  }
+  return melhor;
+}
+function _planosEmAndamento(){
+  const lista=[];
+  const anual=store.get('lidos:anual',[]);
+  if(anual.length)lista.push({id:'anual',title:'Plano anual 2027',days:365,lidos:anual.length});
+  for(const p of ALTPLANS){
+    const lidos=store.get('lidos:'+p.id,[]).length;
+    if(lidos)lista.push({id:p.id,title:p.title,days:p.days,lidos});
+  }
+  return lista;
+}
+function renderMinhaCaminhada(){
+  const box=$('#conteudo-minha-caminhada'); if(!box)return;
+  const read=store.get('lidos:anual',[]);
+  const seq=sequenciaAtual(read), melhor=_melhorSequencia(read);
+  const salvos=store.get('salvos',[]);
+  const medalhas=MARCOS.map(m=>`<div class="medalha${read.length>=m?' conquistada':''}"><i>🏅</i>${m} dias</div>`).join('');
+  const andamento=_planosEmAndamento();
+  const planosHtml=andamento.length?andamento.map(p=>`
+    <div class="plano"><h3>${esc(p.title)}</h3>
+    ${_barraProgresso(p.lidos,p.days)}
+    <p class="plano-meta">${p.lidos} de ${p.days} dias lidos (${Math.round(p.lidos/p.days*100)}%)</p>
+    <button class="primario" data-abrir-plano="${p.id}" type="button">Continuar lendo</button></div>`).join('')
+    :'<p>Quando você marcar “Li hoje”, o seu progresso aparece aqui. Um dia de cada vez. 📖</p>';
+  box.innerHTML=`
+    <div class="caminhada-numeros">
+      <div class="caminhada-numero"><strong>${read.length}</strong><span>dias lidos no plano anual</span></div>
+      <div class="caminhada-numero"><strong>${seq} 🔥</strong><span>dias seguidos agora</span></div>
+      <div class="caminhada-numero"><strong>${melhor}</strong><span>melhor sequência</span></div>
+      <div class="caminhada-numero"><strong>${salvos.length} 🔖</strong><span>textos salvos</span></div>
+    </div>
+    <h3>Medalhas da caminhada</h3>
+    <div class="medalhas">${medalhas}</div>
+    <h3>Planos em andamento</h3>
+    ${planosHtml}`;
+  $$('#conteudo-minha-caminhada [data-abrir-plano]').forEach(b=>b.onclick=()=>{
+    if(b.dataset.abrirPlano==='anual'){abrirLeitura();$('#hoje').scrollIntoView({behavior:'smooth'});}
+    else{abrirBloco('planos',true);showPlanDay(b.dataset.abrirPlano,store.get('dia:'+b.dataset.abrirPlano,1));}
+  });
+}
+function _textoSalvo(s){return `“${s.texto}”\n— ${s.refs} (Bíblia Livre)`;}
+function _todosSalvosTexto(){
+  const salvos=store.get('salvos',[]);
+  return salvos.map(_textoSalvo).join('\n\n')+'\n\n'+ASSINATURA;
+}
+function renderSalvos(){
+  const box=$('#conteudo-salvos'); if(!box)return;
+  const salvos=store.get('salvos',[]);
+  if(!salvos.length){
+    box.innerHTML='<p>Nenhum texto salvo ainda. Toque num versículo para selecionar e depois em <strong>🔖 Salvar</strong>.</p>';
+    return;
+  }
+  box.innerHTML=`
+    <div class="salvos-acoes">
+      <button id="salvos-copiar-tudo" class="primario" type="button">Copiar tudo</button>
+      <a class="botao" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(_todosSalvosTexto())}">WhatsApp</a>
+      <button id="salvos-exportar" type="button">Exportar .txt</button>
+    </div>`+
+    salvos.map((s,i)=>{
+      const data=new Date(s.data).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
+      return `<div class="salvo">
+        <p class="salvo-ref">${esc(s.refs)}</p>
+        <p>“${esc(s.texto)}”</p>
+        <p class="salvo-data">Salvo em ${data}</p>
+        <div class="salvo-acoes">
+          <button type="button" data-salvo-copiar="${i}">Copiar</button>
+          <a class="botao" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(_textoSalvo(s)+'\n\n'+ASSINATURA)}">WhatsApp</a>
+          <button type="button" data-salvo-excluir="${i}">Excluir</button>
+        </div></div>`;
+    }).join('');
+  $('#salvos-copiar-tudo').onclick=async e=>{
+    await navigator.clipboard.writeText(_todosSalvosTexto());
+    e.target.textContent='Copiado ✓'; setTimeout(()=>e.target.textContent='Copiar tudo',2000);
+  };
+  $('#salvos-exportar').onclick=()=>{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([_todosSalvosTexto()],{type:'text/plain;charset=utf-8'}));
+    a.download='textos-salvos-caminhada-biblica.txt'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  };
+  $$('#conteudo-salvos [data-salvo-copiar]').forEach(b=>b.onclick=async()=>{
+    await navigator.clipboard.writeText(_textoSalvo(store.get('salvos',[])[+b.dataset.salvoCopiar])+'\n\n'+ASSINATURA);
+    b.textContent='Copiado ✓'; setTimeout(()=>b.textContent='Copiar',2000);
+  });
+  $$('#conteudo-salvos [data-salvo-excluir]').forEach(b=>b.onclick=()=>{
+    const lista=store.get('salvos',[]); lista.splice(+b.dataset.salvoExcluir,1);
+    store.set('salvos',lista); renderSalvos(); renderMinhaCaminhada();
+  });
+}
+const _btnSalvar=$('#salvar');
+if(_btnSalvar)_btnSalvar.onclick=()=>{
+  const sel=selected(); if(!sel.length)return;
+  const item={refs:sel.map(el=>el.dataset.ref).join('; '),
+              texto:sel.map(el=>el.dataset.texto).join(' '),
+              data:new Date().toISOString()};
+  const salvos=store.get('salvos',[]);
+  if(!salvos.some(s=>s.refs===item.refs&&s.texto===item.texto)){
+    salvos.unshift(item); store.set('salvos',salvos);
+  }
+  renderSalvos(); renderMinhaCaminhada();
+  _btnSalvar.textContent='Salvo ✓'; setTimeout(()=>_btnSalvar.textContent='🔖 Salvar',2000);
+};
+const _btnVerSalvos=$('#ver-salvos');
+if(_btnVerSalvos)_btnVerSalvos.onclick=()=>{renderSalvos();abrirBloco('salvos',true);};
+renderMinhaCaminhada(); renderSalvos();
+// progresso muda ao marcar leitura: atualiza cartões sem recarregar
+const _liHoje=$('#li-hoje');
+if(_liHoje)_liHoje.addEventListener('click',()=>setTimeout(()=>{renderMinhaCaminhada();renderPlans();},60));
+document.addEventListener('click',e=>{
+  if(e.target.closest('#plano-li'))setTimeout(()=>{renderMinhaCaminhada();},60);
+  const cab=e.target.closest('#minha-caminhada .bloco-cabeca');
+  if(cab)renderMinhaCaminhada();
+  const cabSalvos=e.target.closest('#salvos .bloco-cabeca');
+  if(cabSalvos)renderSalvos();
+});
+// Barra flutuante inferior: Início · Plano · Bíblia · Hinário · Busca
+function _navAtivo(nome){
+  $$('#nav-inferior [data-nav]').forEach(b=>b.classList.toggle('ativo',b.dataset.nav===nome));
+}
+$$('#nav-inferior [data-nav]').forEach(b=>b.onclick=()=>{
+  const alvo=b.dataset.nav; _navAtivo(alvo);
+  if(alvo==='inicio')window.scrollTo({top:0,behavior:'smooth'});
+  else if(alvo==='plano'){renderPlans();abrirBloco('planos',true);}
+  else if(alvo==='biblia')abrirBloco('livre',true);
+  else if(alvo==='hinario')abrirBloco('hinario',true);
+  else if(alvo==='busca'){
+    $('#busca-unica').scrollIntoView({behavior:'smooth',block:'center'});
+    setTimeout(()=>{const i=$('#busca-unica-input'); if(i)i.focus({preventScroll:true});},650);
+  }
+});
+// item atual acompanha a rolagem
+if('IntersectionObserver' in window){
+  const mapa={hoje:'inicio',planos:'plano',livre:'biblia',hinario:'hinario','busca-unica':'busca'};
+  const obs=new IntersectionObserver(entradas=>{
+    for(const e of entradas)if(e.isIntersecting&&mapa[e.target.id])_navAtivo(mapa[e.target.id]);
+  },{rootMargin:'-35% 0px -55% 0px'});
+  Object.keys(mapa).forEach(id=>{const s=document.getElementById(id); if(s)obs.observe(s);});
+}

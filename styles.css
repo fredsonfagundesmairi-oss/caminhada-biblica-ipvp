@@ -421,3 +421,71 @@ button,.botao,input,select{min-height:48px}
 body.player-flutuando .barra{bottom:calc(var(--altura-player,170px) + 1.3rem)}
 body.player-flutuando .voltar-topo,body.player-flutuando .atalho-leitura{
   bottom:calc(var(--altura-player,170px) + 1.5rem)}
+
+/* Barra flutuante inferior + planos + minha caminhada + salvos
+   (pedido de Fredson 2026-12-24, inspirado em app de Bíblia, no nosso padrão claro) */
+:root{--altura-nav:calc(66px + env(safe-area-inset-bottom))}
+footer{padding-bottom:calc(7rem + env(safe-area-inset-bottom))}
+.nav-inferior{position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(.55rem + env(safe-area-inset-bottom));z-index:34;
+  width:min(460px,calc(100% - 1rem));display:flex;gap:.15rem;padding:.35rem .45rem;
+  border:1px solid var(--borda);border-radius:24px;
+  background:#ffffff url('fundo-cartao.png') 0 0/48px 48px repeat;
+  box-shadow:0 12px 32px rgba(20,40,60,.32)}
+.nav-inferior button{flex:1;min-width:0;min-height:54px;border:none;background:transparent;
+  box-shadow:none;cursor:pointer;border-radius:18px;padding:.3rem .1rem;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.12rem;
+  font-family:var(--sans);color:var(--texto)}
+.nav-inferior svg{width:23px;height:23px;fill:currentColor;display:block}
+.nav-inferior small{font-size:.68rem;font-weight:600;line-height:1}
+.nav-inferior button.ativo{color:#fff;background:linear-gradient(180deg,var(--petroleo-2),var(--petroleo));
+  box-shadow:0 5px 14px rgba(20,40,60,.3)}
+.nav-inferior button:active{transform:scale(.96)}
+/* player, compartilhar, atalhos e aviso sobem acima da barra inferior */
+.player.flutuante{bottom:calc(var(--altura-nav) + .75rem)}
+.barra{bottom:calc(var(--altura-nav) + .75rem)}
+body.player-flutuando .barra{bottom:calc(var(--altura-player,170px) + var(--altura-nav) + 1.6rem)}
+.voltar-topo,.atalho-leitura{bottom:calc(var(--altura-nav) + 1rem)}
+body.player-flutuando .voltar-topo,body.player-flutuando .atalho-leitura{
+  bottom:calc(var(--altura-player,170px) + var(--altura-nav) + 1.8rem)}
+.aviso-atualizacao{bottom:calc(var(--altura-nav) + .75rem)}
+/* Planos: anual em destaque, progresso em barrinha */
+.plano-anual{border:2px solid var(--dourado-vivo);border-radius:18px;padding:1rem 1.05rem;margin:.65rem 0;
+  color:#fff;background:linear-gradient(135deg,var(--navy-escuro),var(--petroleo));
+  box-shadow:0 8px 22px rgba(20,40,60,.3)}
+.plano-anual h3{margin:.1em 0 .25em;color:#fff}
+.plano-anual p{margin:.3em 0}
+.plano-rotulo{font-family:var(--sans);font-size:.72rem;font-weight:800;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--dourado-vivo)}
+.plano-andamento{font-family:var(--sans);font-size:.75rem;font-weight:800;color:var(--petroleo);
+  background:#e6f5ee url('fundo-verde.png') 0 0/48px 48px repeat;border-radius:999px;padding:.2em .7em}
+.barra-progresso{height:9px;border-radius:99px;margin:.55rem 0 .35rem;overflow:hidden;
+  background:rgba(120,150,175,.35)}
+.barra-progresso i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--dourado-vivo),var(--dourado))}
+.plano-anual .barra-progresso{background:rgba(255,255,255,.28)}
+.plano-meta{font-family:var(--sans);font-size:.88rem;font-weight:600}
+/* Minha caminhada */
+.caminhada-numeros{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.6rem 0}
+.caminhada-numero{border:1px solid var(--borda);border-radius:16px;padding:.8rem .9rem;text-align:center;
+  background:#ffffff url('fundo-cartao.png') 0 0/48px 48px repeat}
+.caminhada-numero strong{display:block;font-size:1.7rem;line-height:1.1;color:var(--navy-escuro)}
+.caminhada-numero span{font-family:var(--sans);font-size:.8rem;font-weight:600}
+.medalhas{display:flex;flex-wrap:wrap;gap:.55rem;margin:.6rem 0}
+.medalha{width:64px;text-align:center;font-family:var(--sans);font-size:.72rem;font-weight:700;
+  opacity:.45;filter:grayscale(1)}
+.medalha i{display:grid;place-items:center;width:52px;height:52px;margin:0 auto .25rem;border-radius:50%;
+  font-style:normal;font-size:1.25rem;color:#fff;
+  background:linear-gradient(180deg,#b9c6d2,#8fa3b5);box-shadow:inset 0 0 0 3px rgba(255,255,255,.55)}
+.medalha.conquistada{opacity:1;filter:none}
+.medalha.conquistada i{background:linear-gradient(180deg,var(--dourado-vivo),var(--dourado));
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.65),0 5px 14px rgba(181,127,20,.4)}
+/* Textos salvos */
+.salvo{border:1px solid var(--borda);border-radius:14px;padding:.8rem .95rem;margin:.6rem 0;
+  background:#ffffff url('fundo-cartao.png') 0 0/48px 48px repeat}
+.salvo p{margin:.25em 0}
+.salvo-ref{font-weight:700;color:var(--navy-escuro)}
+.salvo-data{font-family:var(--sans);font-size:.78rem;opacity:.8}
+.salvo-acoes,.salvos-acoes{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.55rem}
+.salvo-acoes button,.salvo-acoes .botao,.salvos-acoes button,.salvos-acoes .botao{
+  min-height:48px;padding:.55em .95em}
