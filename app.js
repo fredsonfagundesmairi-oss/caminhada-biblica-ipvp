@@ -588,6 +588,7 @@ $('#busca-rapida-form').onsubmit=e=>{
 })();
 
 // ---------- Blocos recolhidos (ícone + texto curto) ----------
+// A Agenda da semana NÃO é bloco recolhido: fica aberta, em cartão de destaque (ver .agenda-destaque no CSS).
 const BLOCOS=[
   ['livre','📖','Bíblia para leitura'],
   ['planos','🗓️','Outros planos'],
@@ -595,7 +596,6 @@ const BLOCOS=[
   ['memorizar','🧠','Versículo para memorizar'],
   ['reflexao','💬','Reflexão do dia'],
   ['aniversariantes','🎂','Aniversariantes do mês'],
-  ['agenda','📅','Agenda da semana'],
   ['como-fazer','❓','Como fazer a leitura'],
   ['lembrete','🔔','Lembrete de leitura'],
   ['instalar-secao','📲','Baixar no celular'],
@@ -627,7 +627,7 @@ function abrirBloco(id,rolar){
   // ordem enxuta: versículo do mês (visível compacto), leitura recolhida, blocos;
   // galerias (conselho, pastores, fotos) ficam VISÍVEIS, sem recolher, antes dos contatos
   const ids=BLOCOS.map(b=>b[0]);
-  const ordem=['hoje','versiculo-mes','busca-unica',...ids.slice(0,-1),'conselho','pastores','fotos',ids[ids.length-1]];
+  const ordem=['hoje','versiculo-mes','busca-unica',...ids.slice(0,ids.indexOf('aniversariantes')+1),'agenda',...ids.slice(ids.indexOf('aniversariantes')+1,-1),'conselho','pastores','fotos',ids[ids.length-1]];
   ordem.forEach(id=>{const s=document.getElementById(id);if(s)main.appendChild(s);});
   const CORES=['petroleo','dourado','azul'];
   BLOCOS.forEach(([id,icone,titulo],i)=>{

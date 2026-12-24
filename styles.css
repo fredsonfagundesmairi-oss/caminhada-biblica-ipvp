@@ -273,3 +273,24 @@ button,.botao{transition:transform .12s ease,border-color .15s ease,background-c
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* Agenda da semana ABERTA, no padrão do cartão de destaque da leitura anual */
+.secao.agenda-destaque{color:#ffffff;background:linear-gradient(135deg,#16324f 0%,#1d4e79 45%,#0f5563 100%);
+  border:2px solid var(--dourado-vivo);border-radius:18px;
+  padding:1.1rem .95rem 1rem;box-shadow:0 8px 22px rgba(13,44,74,.35);scroll-margin-top:1rem}
+.agenda-destaque .agenda-titulo{font-family:var(--sans);font-weight:800;color:#f0c268;
+  font-size:.95rem;letter-spacing:.14em;text-align:center;margin:0 0 .65rem}
+.agenda-destaque .agenda li{color:#ffffff;border-bottom:1px solid rgba(255,255,255,.22);padding:.55rem .1rem}
+.agenda-destaque .agenda li span:first-child{color:var(--areia)}
+.agenda-destaque .agenda strong{color:#f0c268}
+.agenda-destaque .agenda li span:last-child{color:#ffffff}
+.agenda-destaque .agenda-nota{color:#cfe6f5;opacity:1}
+.agenda-destaque .agenda-nota strong{color:#f0c268}
+
+/* Botão de WhatsApp embaixo do nome de cada membro do conselho */
+.conselho-whatsapp{display:block;width:fit-content;margin:.45rem auto 0;
+  font-family:var(--sans);font-weight:700;font-size:.8rem;line-height:1.2;
+  color:#ffffff;text-decoration:none;border-radius:999px;padding:.5em 1em;
+  background:linear-gradient(180deg,#25b65f,#128c4a);
+  border:1px solid #0e7a3e;box-shadow:0 3px 9px rgba(18,140,74,.35)}
+.conselho-whatsapp:hover{border-color:#0e7a3e;filter:brightness(1.06)}
