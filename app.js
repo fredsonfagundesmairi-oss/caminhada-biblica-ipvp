@@ -522,3 +522,15 @@ $('#busca-rapida-form').onsubmit=e=>{
   mostrarResultadosHinos(buscarHinos($('#busca-rapida').value,''),$('#busca-rapida').value);
   $('#hinario').scrollIntoView({behavior:'smooth'});
 };
+
+// Cartão da abertura: contagem para o início da Caminhada (frame-03 do vídeo)
+(function(){
+  var el=document.getElementById('comeca-titulo'); if(!el) return;
+  var hoje=new Date(); hoje.setHours(0,0,0,0);
+  var inicio=new Date(2027,0,1);
+  var dias=Math.round((inicio-hoje)/86400000);
+  if(dias>1) el.textContent='Começa em 1º de janeiro de 2027 · faltam '+dias+' dias';
+  else if(dias===1) el.textContent='Começa em 1º de janeiro de 2027 · falta 1 dia';
+  else if(dias===0) el.textContent='Começa hoje, 1º de janeiro de 2027!';
+  else el.textContent='Caminhada Bíblica 2027 · leitura de hoje';
+})();
