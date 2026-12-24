@@ -1,0 +1,501 @@
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const API='https://api.getbible.net/v2/livre';
+const ASSINATURA='Este é um projeto da IPVP de leitura bíblica anual.\nhttps://is.gd/ipvp2027';
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const bookByName=n=>BOOKS.find(b=>b.name===n);
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cache={};
+async function chapter(nr,ch){
+  const k=nr+'/'+ch;
+  if(cache[k])return cache[k];
+  const salvo=localStorage.getItem('cap:'+k);
+  if(salvo){cache[k]=JSON.parse(salvo);return cache[k];}
+  const r=await fetch(`${API}/${nr}/${ch}.json`);
+  if(!r.ok)throw new Error('Não foi possível carregar o texto. Confira a internet e tente de novo.');
+  const d=await r.json(); cache[k]=d.verses;
+  try{localStorage.setItem('cap:'+k,JSON.stringify(d.verses));}catch(e){}
+  return d.verses;
+}
+async function bookData(nr){
+  const k='livro:'+nr;
+  if(cache[k])return cache[k];
+  const r=await fetch(`${API}/${nr}.json`);
+  if(!r.ok)throw new Error('Não foi possível carregar o livro. Confira a internet.');
+  const d=await r.json(); cache[k]=d; return d;
+}
+// Analisa referências como "Gênesis 5.22–7", "Mateus 5.1–19", "João 3", "João 3.16"
+function parseRef(ref){
+  ref=ref.replace(/\s+/g,' ').trim();
+  const m=ref.match(/^(.+?)\s+(\d+)(?:[.:](\d+))?(?:\s*[–—-]\s*(?:(\d+)(?:[.:](\d+))?|(\d+)))?$/);
+  if(!m)return null;
+  const book=BOOKS.find(b=>norm(b.name)===norm(m[1]))||BOOKS.find(b=>norm(b.name).startsWith(norm(m[1])));
+  if(!book)return null;
+  const c1=+m[2], v1=m[3]?+m[3]:1;
+  let c2=c1, v2=null;
+  if(m[4]){ // depois do traço: capítulo[.versículo] ou só versículo
+    if(m[5]){c2=+m[4];v2=+m[5];}
+    else if(m[3]&&+m[4]>v1){v2=+m[4];} // "5.1–19": mesmo capítulo
+    else if(m[3]){c2=+m[4];}       // "5.22–7": até o capítulo 7
+    else{c2=+m[4];}                 // "1–2": capítulos
+  }
+  if(m[6])v2=+m[6];
+  return {book,c1,v1,c2,v2,singleVerse:!!(m[3]&&!m[4]&&!m[6])};
+}
+async function renderRange(book,c1,v1,c2,v2){
+  let html='';
+  for(let c=c1;c<=c2;c++){
+    const verses=await chapter(book.nr,c);
+    const ini=c===c1?v1:1;
+    const fim=c===c2&&v2?v2:verses.length;
+    if(c2>c1)html+=`<h4>${esc(book.name)} ${c}</h4>`;
+    for(const v of verses){
+      if(v.verse<ini||v.verse>fim)continue;
+      html+=`<p class="versiculo" data-ref="${esc(book.name)} ${c}.${v.verse}" data-texto="${esc(v.text.trim())}"><span class="n">${v.verse}</span>${esc(v.text.trim())}</p>`;
+    }
+  }
+  return html;
+}
+async function portionHtml(ref){
+  // referência que atravessa livros: "Gênesis 50.16 a Êxodo 2"
+  const partes=ref.split(' a ');
+  if(partes.length===2){
+    const a=parseRef(partes[0]), b=parseRef(partes[1]);
+    if(a&&b&&a.book.nr<b.book.nr){
+      let html=`<div class="porcao"><h3>${esc(ref)}</h3>`;
+      html+=await renderRange(a.book,a.c1,a.v1,a.book.chapters,null);
+      for(let nr=a.book.nr+1;nr<b.book.nr;nr++){
+        const livro=BOOKS.find(x=>x.nr===nr);
+        html+=`<h4>${esc(livro.name)}</h4>`+await renderRange(livro,1,1,livro.chapters,null);
+      }
+      html+=await renderRange(b.book,1,1,b.c2,b.v2);
+      return html+'</div>';
+    }
+  }
+  const p=parseRef(ref);
+  if(!p)return `<p>Referência não reconhecida: ${esc(ref)}</p>`;
+  return `<div class="porcao"><h3>${esc(ref)}</h3>`+await renderRange(p.book,p.c1,p.v1,p.c2,p.v2)+'</div>';
+}
+function explanation(bookNames){
+  const temas=[...new Set(bookNames)].map(n=>{const b=bookByName(n);return b?`<strong>${esc(n)}</strong> fala de ${esc(b.theme)}`:'';}).filter(Boolean).join('; ');
+  return `<div class="explicacao"><h3>Explicação breve</h3><p>${temas}. Toda a Escritura aponta para Cristo: é nele que Deus cumpre suas promessas e nos dá vida nova pela graça. Guarde uma verdade desta leitura no coração e viva-a hoje com alguém: perdoe, agradeça, sirva ou compartilhe uma palavra de esperança.</p></div>`;
+}
+function prayerHtml(dateStr,bookNames){
+  const b=bookByName(bookNames[0]);
+  let html=`<div class="motivos"><h3>3 motivos de oração</h3><ol>
+  <li>Agradeça a Deus pela sua Palavra e pelo que ela revela de Cristo nesta leitura.</li>
+  <li>Ore para viver hoje o que leu${b?`, lembrando de ${esc(b.theme)}`:''}.</li>
+  <li>Ore pela IPVP, pelas famílias da igreja e por quem ainda não conhece Jesus.</li></ol></div>`;
+  const [,mes,dia]=dateStr.split('-').map(Number);
+  for(const a of BIRTHDAYS.filter(x=>x.day===dia&&x.month===mes)){
+    html+=`<div class="especial"><p>🎂 Ore por <strong>${esc(a.name)}</strong>${a.pastor?', pastor da nossa igreja,':''} que faz aniversário hoje, agradeça a Deus pela vida ${a.pastor?'dele':'dessa pessoa'} e <strong>mande uma mensagem de parabéns</strong>.</p></div>`;
+  }
+  for(const s of SPECIAL.filter(x=>x.date===dateStr)){
+    html+=`<div class="especial"><p>📌 <strong>${esc(s.title)}</strong> — ${esc(s.text)}</p></div>`;
+  }
+  return html;
+}
+function videoId(url){const m=url.match(/[?&]v=([\w-]{6,})/);return m?m[1]:null;}
+function videoCard(v){
+  const id=videoId(v.url);
+  const thumb=id?`<span class="video-thumb"><img loading="lazy" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""><span class="play"><i>▶</i></span></span>`:'';
+  return `<a class="video-card" target="_blank" rel="noopener" href="${esc(v.url)}">${thumb}<span><strong>Conheça o livro: ${esc(v.title)}</strong><br><small>Projeto Bíblico · toque para assistir no YouTube</small></span></a>`;
+}
+function videosHtml(bookNames){
+  const cards=[];
+  for(const n of [...new Set(bookNames)]){
+    const b=bookByName(n);
+    if(b&&b.videos)for(const v of b.videos)cards.push(videoCard(v));
+  }
+  return cards.length?`<div class="explicacao"><h3>Conheça o livro</h3>${cards.join('')}</div>`:'';
+}
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d;}catch(e){return d;}},set(k,v){localStorage.setItem(k,JSON.stringify(v));}};
+
+// ---------- Plano anual ----------
+let currentDate=null;
+function todayStr(){
+  const t=new Date(); const y=t.getFullYear()===2027?t:new Date(2027,0,1);
+  return y.toISOString().slice(0,10);
+}
+async function showDay(dateStr){
+  currentDate=dateStr; $('#data').value=dateStr;
+  const day=ANNUAL.find(d=>d.date===dateStr)||ANNUAL[0];
+  const [ano,mes,dia]=dateStr.split('-').map(Number);
+  const semana=new Date(ano,mes-1,dia).toLocaleDateString('pt-BR',{weekday:'long'});
+  $('#titulo-dia').textContent=`${semana}, ${dia} de ${MESES[mes-1]} de 2027 — dia ${day.day} de 365`;
+  $('#conteudo-dia').innerHTML='<p>Carregando a leitura…</p>';
+  try{
+    const at=await portionHtml(day.atReference), nt=await portionHtml(day.ntReference);
+    $('#conteudo-dia').innerHTML=at+nt+explanation(day.bookNames)+prayerHtml(dateStr,day.bookNames)+videosHtml(day.bookNames);
+  }catch(e){$('#conteudo-dia').innerHTML=`<p>${esc(e.message)}</p>`;}
+  updateAnnualProgress(); bindVerses();
+}
+function updateAnnualProgress(){
+  const read=store.get('lidos:anual',[]);
+  $('#progresso-anual').textContent=`Progresso: ${read.length} de 365 dias lidos (${Math.round(read.length/365*100)}%)`;
+  const btn=$('#li-hoje'), done=read.includes(currentDate);
+  btn.textContent=done?'✓ Lido — tocar para desmarcar':'✓ Li hoje';
+}
+$('#li-hoje').onclick=()=>{
+  let read=store.get('lidos:anual',[]);
+  read=read.includes(currentDate)?read.filter(d=>d!==currentDate):[...read,currentDate];
+  store.set('lidos:anual',read); updateAnnualProgress();
+};
+function shiftDay(n){
+  const d=new Date(currentDate+'T12:00:00'); d.setDate(d.getDate()+n);
+  const s=d.toISOString().slice(0,10);
+  if(s>='2027-01-01'&&s<='2027-12-31')showDay(s);
+}
+$('#dia-anterior').onclick=()=>shiftDay(-1);
+$('#dia-seguinte').onclick=()=>shiftDay(1);
+$('#data').onchange=e=>{if(e.target.value)showDay(e.target.value);};
+
+// ---------- Outros planos ----------
+const planCache={};
+async function planPortions(plan){
+  if(planCache[plan.id])return planCache[plan.id];
+  // sequência de versículos dos livros do plano, dividida em dias de tamanho parecido
+  const seq=[];
+  for(const name of plan.books){
+    const b=bookByName(name), data=await bookData(b.nr);
+    for(const ch of data.chapters)for(const v of ch.verses)seq.push({book:b,chapter:ch.chapter,verse:v.verse});
+  }
+  const portions=[], per=seq.length/plan.days;
+  for(let d=0;d<plan.days;d++){
+    const slice=seq.slice(Math.round(d*per),Math.round((d+1)*per));
+    // agrupa em referências contínuas
+    const refs=[]; let start=slice[0], prev=slice[0];
+    const refOf=(a,z)=>{
+      if(a.book!==z.book)return `${a.book.name} ${a.chapter}.${a.verse} – ${z.book.name} ${z.chapter}.${z.verse}`;
+      if(a.chapter===z.chapter)return a.verse===z.verse?`${a.book.name} ${a.chapter}.${a.verse}`:`${a.book.name} ${a.chapter}.${a.verse}–${z.verse}`;
+      return `${a.book.name} ${a.chapter}.${a.verse}–${z.chapter}.${z.verse}`;
+    };
+    for(const item of slice.slice(1)){
+      const cont=item.book===prev.book&&((item.chapter===prev.chapter&&item.verse===prev.verse+1)||(item.chapter===prev.chapter+1&&item.verse===1));
+      if(!cont){refs.push(refOf(start,prev));start=item;}
+      prev=item;
+    }
+    if(slice.length)refs.push(refOf(start,prev));
+    portions.push({refs,books:[...new Set(slice.map(x=>x.book.name))]});
+  }
+  planCache[plan.id]=portions; return portions;
+}
+function renderPlans(){
+  $('#lista-planos').innerHTML=ALTPLANS.map(p=>{
+    const read=store.get('lidos:'+p.id,[]);
+    return `<div class="plano"><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p>
+    <p><strong>${p.days} dias</strong> · ${esc(p.books[0])} a ${esc(p.books[p.books.length-1])} · ${read.length} dias lidos</p>
+    <button class="grande primario" data-plano="${p.id}" type="button">Abrir este plano</button></div>`;
+  }).join('');
+  $$('#lista-planos [data-plano]').forEach(b=>b.onclick=()=>showPlanDay(b.dataset.plano,store.get('dia:'+b.dataset.plano,1)));
+}
+async function showPlanDay(id,dayNum){
+  const plan=ALTPLANS.find(p=>p.id===id);
+  dayNum=Math.min(Math.max(dayNum,1),plan.days);
+  store.set('dia:'+id,dayNum);
+  const box=$('#conteudo-plano');
+  box.innerHTML=`<h3>${esc(plan.title)} — dia ${dayNum} de ${plan.days}</h3><p>Carregando a leitura…</p>`;
+  box.scrollIntoView({behavior:'smooth'});
+  try{
+    const portions=await planPortions(plan), portion=portions[dayNum-1];
+    let html=`<h3>${esc(plan.title)} — dia ${dayNum} de ${plan.days}</h3>`;
+    for(const ref of portion.refs)html+=await portionHtml(ref);
+    // data correspondente em 2027 para aniversários e datas especiais
+    const date=new Date(2027,0,dayNum).toISOString().slice(0,10);
+    html+=explanation(portion.books)+prayerHtml(date,portion.books)+videosHtml(portion.books);
+    const read=store.get('lidos:'+id,[]), done=read.includes(dayNum);
+    html+=`<p class="progresso">Progresso: ${read.length} de ${plan.days} dias lidos (${Math.round(read.length/plan.days*100)}%)</p>
+    <div class="controles">
+      <button id="plano-anterior" type="button">← Dia anterior</button>
+      <button id="plano-li" class="primario" type="button">${done?'✓ Lido — desmarcar':'✓ Li hoje'}</button>
+      <button id="plano-seguinte" type="button">Dia seguinte →</button>
+      <button id="plano-voltar" type="button">Voltar ao plano anual</button>
+    </div>`;
+    box.innerHTML=html; bindVerses();
+    $('#plano-anterior').onclick=()=>showPlanDay(id,dayNum-1);
+    $('#plano-seguinte').onclick=()=>showPlanDay(id,dayNum+1);
+    $('#plano-voltar').onclick=()=>{$('#hoje').scrollIntoView({behavior:'smooth'});};
+    $('#plano-li').onclick=()=>{
+      let r=store.get('lidos:'+id,[]);
+      r=r.includes(dayNum)?r.filter(d=>d!==dayNum):[...r,dayNum];
+      store.set('lidos:'+id,r); renderPlans(); showPlanDay(id,dayNum);
+    };
+  }catch(e){box.innerHTML=`<p>${esc(e.message)}</p>`;}
+}
+
+// ---------- Bíblia livre ----------
+function fillBooks(){
+  $('#livro').innerHTML='<optgroup label="Antigo Testamento">'+BOOKS.filter(b=>b.testament==='AT').map(b=>`<option value="${b.nr}">${esc(b.name)}</option>`).join('')+'</optgroup>'+
+  '<optgroup label="Novo Testamento">'+BOOKS.filter(b=>b.testament==='NT').map(b=>`<option value="${b.nr}">${esc(b.name)}</option>`).join('')+'</optgroup>';
+  fillChapters();
+}
+function fillChapters(){
+  const b=BOOKS.find(x=>x.nr===+$('#livro').value);
+  $('#capitulo').innerHTML=Array.from({length:b.chapters},(_,i)=>`<option value="${i+1}">Capítulo ${i+1}</option>`).join('');
+}
+async function showChapter(nr,ch,highlightVerse){
+  const b=BOOKS.find(x=>x.nr===nr);
+  $('#livro').value=nr; fillChapters(); $('#capitulo').value=ch;
+  store.set('livre',{nr,ch});
+  $('#conteudo-livre').innerHTML='<p>Carregando…</p>';
+  try{
+    $('#conteudo-livre').innerHTML=await portionHtml(`${b.name} ${ch}`)+videosHtml([b.name]);
+    bindVerses();
+    if(highlightVerse){
+      const el=$(`.versiculo[data-ref="${b.name} ${ch}.${highlightVerse}"]`);
+      if(el){el.classList.add('selecionado');el.scrollIntoView({behavior:'smooth',block:'center'});updateShareBar();}
+    }
+  }catch(e){$('#conteudo-livre').innerHTML=`<p>${esc(e.message)}</p>`;}
+}
+$('#livro').onchange=()=>showChapter(+$('#livro').value,1);
+$('#capitulo').onchange=()=>showChapter(+$('#livro').value,+$('#capitulo').value);
+function shiftChapter(n){
+  let nr=+$('#livro').value, ch=+$('#capitulo').value+n;
+  const b=BOOKS.find(x=>x.nr===nr);
+  if(ch<1){if(nr===1)return;nr--;ch=BOOKS.find(x=>x.nr===nr).chapters;}
+  if(ch>b.chapters){if(nr===66)return;nr++;ch=1;}
+  showChapter(nr,ch);
+}
+$('#cap-anterior').onclick=()=>shiftChapter(-1);
+$('#cap-seguinte').onclick=()=>shiftChapter(1);
+$('#busca-form').onsubmit=e=>{
+  e.preventDefault();
+  const p=parseRef($('#busca').value);
+  if(!p){$('#conteudo-livre').innerHTML='<p>Não encontrei essa referência. Tente, por exemplo: João 3.16</p>';return;}
+  showChapter(p.book.nr,p.c1,p.singleVerse?p.v1:null);
+  $('#livre').scrollIntoView({behavior:'smooth'});
+};
+
+// ---------- Destaque e compartilhamento ----------
+function selected(){return $$('.versiculo.selecionado');}
+function shareText(){
+  const sel=selected();
+  const refs=sel.map(el=>el.dataset.ref).join('; ');
+  const texto=sel.map(el=>`“${el.dataset.texto}”`).join('\n');
+  return `${texto}\n— ${refs} (Bíblia Livre)\n\n${ASSINATURA}`;
+}
+function updateShareBar(){
+  const n=selected().length;
+  $('#barra-compartilhar').hidden=n===0;
+  $('#selecionados').textContent=n?`${n} versículo(s) selecionado(s)`:'';
+  if(n)$('#whatsapp').href='https://wa.me/?text='+encodeURIComponent(shareText());
+}
+function bindVerses(){
+  $$('.versiculo').forEach(el=>el.onclick=()=>{el.classList.toggle('selecionado');updateShareBar();});
+  updateShareBar();
+}
+$('#limpar').onclick=()=>{selected().forEach(el=>el.classList.remove('selecionado'));updateShareBar();};
+$('#copiar').onclick=async()=>{await navigator.clipboard.writeText(shareText());$('#copiar').textContent='Copiado ✓';setTimeout(()=>$('#copiar').textContent='Copiar texto',2000);};
+$('#compartilhar').onclick=async()=>{
+  if(navigator.share)await navigator.share({title:'Caminhada Bíblica IPVP 2027',text:shareText()});
+  else{await navigator.clipboard.writeText(shareText());alert('Texto copiado. Cole onde quiser compartilhar.');}
+};
+$('#cartao').onclick=()=>{
+  const sel=selected(); if(!sel.length)return;
+  const c=document.createElement('canvas');c.width=1080;c.height=1350;
+  const x=c.getContext('2d');
+  x.fillStyle='#1E3A5F';x.fillRect(0,0,1080,1350);
+  x.fillStyle='#F7F9FC';x.fillRect(50,50,980,1250);
+  x.fillStyle='#22303F';x.textAlign='center';
+  const wrap=(text,y,size,style)=>{x.font=`${style||''} ${size}px Georgia`;const words=text.split(' ');let line='';
+    for(const w of words){if(x.measureText(line+' '+w).width>880){x.fillText(line,540,y);y+=size*1.35;line=w;}else line=line?line+' '+w:w;}
+    if(line){x.fillText(line,540,y);y+=size*1.35;}return y;};
+  let y=wrap('Caminhada Bíblica IPVP 2027',160,44,'bold');
+  y=wrap(sel.map(el=>`“${el.dataset.texto}”`).join(' '),y+60,46);
+  y=wrap('— '+sel.map(el=>el.dataset.ref).join('; ')+' (Bíblia Livre)',y+50,38,'italic');
+  wrap('Este é um projeto da IPVP de leitura bíblica anual. is.gd/ipvp2027',1210,34);
+  const a=document.createElement('a');a.download='versiculo-ipvp.png';a.href=c.toDataURL('image/png');a.click();
+};
+
+// ---------- Aniversariantes ----------
+function aniversariantesDaSemana(){
+  const hoje=new Date(); const ini=new Date(hoje); ini.setDate(hoje.getDate()-hoje.getDay());
+  const dias=Array.from({length:7},(_,i)=>{const d=new Date(ini);d.setDate(ini.getDate()+i);return d;});
+  return dias.flatMap(d=>BIRTHDAYS.filter(a=>a.day===d.getDate()&&a.month===d.getMonth()+1).map(a=>({...a,data:d})));
+}
+function linhaAniversariante(a){
+  const hoje=new Date(); const isHoje=hoje.getMonth()+1===a.month&&hoje.getDate()===a.day;
+  return `<li class="${isHoje?'hoje-destaque':''}"><strong>${a.day} de ${MESES[a.month-1]}</strong> — ${esc(a.name)}${a.pastor?' (pastor da igreja)':''}${isHoje?' 🎂 hoje! Mande os parabéns.':''}</li>`;
+}
+function renderBirthdays(){
+  const semana=aniversariantesDaSemana();
+  $('#lista-semana').innerHTML=semana.length?'<ul>'+semana.map(linhaAniversariante).join('')+'</ul>':'<p>Nenhum aniversariante nesta semana.</p>';
+  $('#aniversariantes-semana').innerHTML=semana.length?'<strong>🎂 Aniversariantes da semana:</strong> '+semana.map(a=>`${esc(a.name)} (${a.day}/${a.month})`).join(' · '):'';
+  const mes=+$('#mes-aniversariantes').value;
+  const lista=BIRTHDAYS.filter(a=>a.month===mes);
+  $('#lista-aniversariantes').innerHTML=lista.length?'<ul>'+lista.map(linhaAniversariante).join('')+'</ul>':'<p>Nenhum aniversariante neste mês.</p>';
+}
+$('#mes-aniversariantes').innerHTML=MESES.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
+$('#mes-aniversariantes').value=new Date().getMonth()+1;
+$('#mes-aniversariantes').onchange=renderBirthdays;
+$('#ver-mes').onclick=()=>{
+  const box=$('#mes-todo'); box.hidden=!box.hidden;
+  $('#ver-mes').textContent=box.hidden?'Ver o mês todo':'Fechar o mês';
+};
+
+// ---------- Lembrete, tema, fonte, instalação, navegação ----------
+function reminderLinks(){
+  const hora=$('#hora-lembrete').value||'06:00', [h,m]=hora.split(':');
+  const ini=`20270101T${h}${m}00`, fim=`20270101T${h}${String(+m+15).padStart(2,'0')}00`;
+  $('#google-lembrete').href=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('Ler a Bíblia — Caminhada Bíblica IPVP')}&dates=${ini}/${fim}&recur=${encodeURIComponent('RRULE:FREQ=DAILY')}&details=${encodeURIComponent('Leitura do dia: https://is.gd/ipvp2027')}`;
+}
+$('#hora-lembrete').onchange=reminderLinks; reminderLinks();
+$('#baixar-lembrete').onclick=()=>{
+  const hora=$('#hora-lembrete').value||'06:00', [h,m]=hora.split(':');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//IPVP//Caminhada Biblica//PT-BR','BEGIN:VEVENT','UID:caminhada-ipvp@ipvp','DTSTAMP:20270101T000000Z',
+  `DTSTART:20270101T${h}${m}00`,`DTEND:20270101T${h}${String(+m+15).padStart(2,'0')}00`,'RRULE:FREQ=DAILY',
+  'SUMMARY:Ler a Bíblia — Caminhada Bíblica IPVP','DESCRIPTION:Leitura do dia: https://is.gd/ipvp2027','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='lembrete-caminhada-biblica.ics';a.click();
+};
+$('#tema').onclick=()=>{
+  const escuro=document.body.classList.toggle('escuro');
+  $('#tema').textContent=escuro?'☀️ Claro':'🌙 Escuro'; store.set('tema',escuro?'escuro':'claro');
+};
+if(store.get('tema','claro')==='escuro')$('#tema').click();
+let fonte=store.get('fonte',19);
+const aplicarFonte=()=>{document.documentElement.style.setProperty('--fonte',fonte+'px');store.set('fonte',fonte);};
+$('#fonte-maior').onclick=()=>{fonte=Math.min(fonte+2,30);aplicarFonte();};
+$('#fonte-menor').onclick=()=>{fonte=Math.max(fonte-2,15);aplicarFonte();};
+aplicarFonte();
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
+$('#instalar').onclick=async()=>{
+  if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;}
+  else alert('Para baixar como programa:\n\nAndroid: toque nos três pontinhos do navegador e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”.\n\niPhone: toque em Compartilhar e escolha “Adicionar à Tela de Início”.');
+};
+$$('[data-ir]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.ir).scrollIntoView({behavior:'smooth'}));
+
+// ---------- Início ----------
+fillBooks(); renderPlans(); renderBirthdays();
+showDay(todayStr());
+const livreSalvo=store.get('livre',{nr:43,ch:3});
+showChapter(livreSalvo.nr,livreSalvo.ch);
+
+// ---------- Menu lateral, fechar/abrir blocos, voltar ao topo ----------
+const menuLateral=$('#menu-lateral'), menuFundo=$('#menu-fundo');
+function abrirMenu(){menuLateral.classList.add('aberto');menuFundo.hidden=false;}
+function fecharMenu(){menuLateral.classList.remove('aberto');menuFundo.hidden=true;}
+$('#abrir-menu').onclick=abrirMenu;
+$('#fechar-menu').onclick=fecharMenu;
+menuFundo.onclick=fecharMenu;
+$$('[data-ir]').forEach(b=>b.onclick=()=>{fecharMenu();document.getElementById(b.dataset.ir).scrollIntoView({behavior:'smooth'});});
+$$('[data-fechar]').forEach(b=>b.onclick=()=>{
+  const alvo=b.dataset.fechar;
+  document.getElementById(alvo+'-aberto').hidden=true;
+  document.getElementById(alvo+'-fechado').hidden=false;
+  if(alvo==='leitura'){const d=ANNUAL.find(x=>x.date===currentDate);$('#leitura-resumo').textContent=d?`Leitura de ${currentDate.split('-').reverse().join('/')}: ${d.atReference} · ${d.ntReference}`:'Leitura do dia';}
+});
+$$('[data-abrir]').forEach(b=>b.onclick=()=>{
+  const alvo=b.dataset.abrir;
+  document.getElementById(alvo+'-aberto').hidden=false;
+  document.getElementById(alvo+'-fechado').hidden=true;
+});
+window.addEventListener('scroll',()=>{
+  const y=window.scrollY;
+  $('#voltar-topo').hidden=y<500;
+  $('#atalho-leitura').hidden=y<500;
+},{passive:true});
+$('#voltar-topo').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+
+// ---------- Próximo culto ----------
+(function proximoCulto(){
+  const programa=[{dia:2,hora:19,min:30,nome:'Reunião de intercessão'},{dia:4,hora:19,min:30,nome:'Estudo bíblico'},{dia:0,hora:10,min:0,nome:'Escola Bíblica'},{dia:0,hora:19,min:30,nome:'Culto de louvor'}];
+  const agora=new Date(); let melhor=null;
+  for(let i=0;i<8;i++)for(const p of programa){
+    const d=new Date(agora); d.setDate(agora.getDate()+i); d.setHours(p.hora,p.min,0,0);
+    if(d.getDay()===p.dia&&d>agora&&(!melhor||d<melhor.data))melhor={data:d,nome:p.nome};
+  }
+  if(!melhor)return;
+  const quando=melhor.data.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  const hora=`${melhor.data.getHours()}h${String(melhor.data.getMinutes()).padStart(2,'0')}`;
+  $('#proximo-culto').innerHTML=`<strong>Próximo culto:</strong> ${esc(melhor.nome)} — ${esc(quando)}, ${hora}<br>Av. Durval Gama, 17<br>
+  <a href="https://www.google.com/maps/search/?api=1&query=Av.+Durval+Gama%2C+17%2C+V%C3%A1rzea+do+Po%C3%A7o-BA" target="_blank" rel="noopener">Como chegar</a>
+  <a href="https://wa.me/5574999829797" target="_blank" rel="noopener">Falar no WhatsApp</a>
+  <a href="https://wa.me/5574999829797?text=${encodeURIComponent('Olá, gostaria de fazer um pedido de oração.')}" target="_blank" rel="noopener">Pedido de oração</a>`;
+})();
+
+// ---------- Versículo do mês, Pix, história ----------
+$('#copiar-versiculo').onclick=async()=>{
+  await navigator.clipboard.writeText('“E eis uma voz dos céus, dizendo: Este é o meu Filho amado, em quem me agrado.” — Mateus 3.17\n\n'+ASSINATURA);
+  $('#copiar-versiculo').textContent='Copiado ✓'; setTimeout(()=>$('#copiar-versiculo').textContent='Copiar versículo',2000);
+};
+$('#copiar-pix').onclick=async()=>{
+  await navigator.clipboard.writeText('03.507.028/0001-08');
+  $('#copiar-pix').textContent='Chave copiada ✓'; setTimeout(()=>$('#copiar-pix').textContent='Copiar chave Pix (CNPJ)',2000);
+};
+$('#ler-mais-historia').onclick=()=>{
+  const t=$('#historia-texto'); t.hidden=!t.hidden;
+  $('#ler-mais-historia').textContent=t.hidden?'Leia mais':'Fechar';
+};
+
+// ---------- Introduções ----------
+$('#lista-introducoes').innerHTML=BOOKS.map(b=>b.videos&&b.videos.length?b.videos.map(videoCard).join(''):'').join('');
+
+// ---------- Carrosséis ----------
+$$('[data-carrossel]').forEach(car=>{
+  let timer=setInterval(()=>{car.scrollBy({left:car.clientWidth*0.8,behavior:'smooth'});if(car.scrollLeft+car.clientWidth>=car.scrollWidth-10)car.scrollTo({left:0,behavior:'smooth'});},4000);
+  car.addEventListener('pointerdown',()=>clearInterval(timer),{once:true});
+  car.querySelectorAll('img').forEach(img=>{
+    let toques=0;
+    img.onclick=()=>{toques++;if(toques>=2){toques=0;window.open(img.src,'_blank');}setTimeout(()=>toques=0,600);};
+  });
+});
+
+// ---------- Hinário Novo Cântico ----------
+let fonteHino=store.get('fonte-hino',19);
+const aplicarFonteHino=()=>{document.documentElement.style.setProperty('--fonte-hino',fonteHino+'px');store.set('fonte-hino',fonteHino);};
+aplicarFonteHino();
+$('#tema-hino').innerHTML='<option value="">Todos os temas</option>'+HYMN_THEMES.map(t=>`<option>${esc(t)}</option>`).join('');
+const hinoTexto=h=>norm(h.number+' '+h.title+' '+h.theme+' '+h.blocks.flat().join(' '));
+function buscarHinos(q,tema){
+  q=norm(q||'');
+  return HYMNS.filter(h=>(!tema||h.theme===tema)&&(!q||hinoTexto(h).includes(q)||h.number.toLowerCase()===q));
+}
+function mostrarResultadosHinos(lista,q){
+  $('#conteudo-hino').innerHTML='';
+  $('#resultados-hinos').innerHTML=lista.length
+    ?`<p>${lista.length} hino(s) encontrado(s)${q?` para “${esc(q)}”`:''}:</p>`+lista.slice(0,60).map(h=>`<button class="resultado-hino" data-hino="${h.number}" type="button"><strong>${h.number} — ${esc(h.title)}</strong><small>${esc(h.theme)} · ${esc(h.blocks[0][0])}</small></button>`).join('')+(lista.length>60?'<p>Mostrando os 60 primeiros. Refine a busca.</p>':'')
+    :'<p>Nenhum hino encontrado. Tente o número, o nome ou uma palavra da letra.</p>';
+  $$('#resultados-hinos [data-hino]').forEach(b=>b.onclick=()=>mostrarHino(b.dataset.hino));
+}
+function mostrarHino(numero){
+  const i=HYMNS.findIndex(h=>h.number===numero); if(i<0)return;
+  const h=HYMNS[i], ant=HYMNS[i-1], prox=HYMNS[i+1];
+  $('#resultados-hinos').innerHTML='';
+  $('#conteudo-hino').innerHTML=`
+    <div class="controles"><button id="hino-voltar" type="button">← Voltar à busca</button>
+    <span class="fonte"><button id="hino-fonte-menor" type="button" aria-label="Diminuir a letra do hino">A−</button><button id="hino-fonte-maior" type="button" aria-label="Aumentar a letra do hino">A+</button></span>
+    <button data-fechar-hino type="button">Fechar hinário</button></div>
+    <h3>${h.number} — ${esc(h.title)}</h3><p><small>${esc(h.theme)}</small></p>
+    <div class="hino-letra">${h.blocks.map(b=>`<div class="hino-bloco">${b.map(l=>`<p>${esc(l)}</p>`).join('')}</div>`).join('')}</div>
+    <div class="controles">
+      ${ant?`<button data-hino-nav="${ant.number}" type="button">← ${ant.number} ${esc(ant.title)}</button>`:''}
+      <button id="hino-copiar" class="primario" type="button">Copiar a letra</button>
+      ${prox?`<button data-hino-nav="${prox.number}" type="button">${prox.number} ${esc(prox.title)} →</button>`:''}
+      <button data-fechar-hino type="button">Fechar hinário</button>
+    </div>`;
+  $('#hino-voltar').onclick=()=>{$('#conteudo-hino').innerHTML='';$('#busca-hino').focus();};
+  $$('#conteudo-hino [data-hino-nav]').forEach(b=>b.onclick=()=>{mostrarHino(b.dataset.hinoNav);$('#hinario').scrollIntoView({behavior:'smooth'});});
+  $$('#conteudo-hino [data-fechar-hino]').forEach(b=>b.onclick=()=>{$('#hinario-aberto').hidden=true;$('#hinario-fechado').hidden=false;});
+  $('#hino-fonte-maior').onclick=()=>{fonteHino=Math.min(fonteHino+2,32);aplicarFonteHino();};
+  $('#hino-fonte-menor').onclick=()=>{fonteHino=Math.max(fonteHino-2,14);aplicarFonteHino();};
+  $('#hino-copiar').onclick=async()=>{
+    await navigator.clipboard.writeText(`${h.number} — ${h.title}\n\n`+h.blocks.map(b=>b.join('\n')).join('\n\n')+`\n\n(Hinário Novo Cântico)\n${ASSINATURA}`);
+    $('#hino-copiar').textContent='Copiado ✓'; setTimeout(()=>$('#hino-copiar').textContent='Copiar a letra',2000);
+  };
+}
+$('#busca-hino-form').onsubmit=e=>{
+  e.preventDefault();
+  mostrarResultadosHinos(buscarHinos($('#busca-hino').value,$('#tema-hino').value),$('#busca-hino').value);
+};
+$('#tema-hino').onchange=()=>{
+  if($('#tema-hino').value)mostrarResultadosHinos(buscarHinos('', $('#tema-hino').value),'');
+};
+$('#busca-rapida-form').onsubmit=e=>{
+  e.preventDefault(); fecharMenu();
+  $('#hinario-aberto').hidden=false; $('#hinario-fechado').hidden=true;
+  $('#busca-hino').value=$('#busca-rapida').value;
+  mostrarResultadosHinos(buscarHinos($('#busca-rapida').value,''),$('#busca-rapida').value);
+  $('#hinario').scrollIntoView({behavior:'smooth'});
+};

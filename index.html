@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caminhada Bíblica IPVP 2027</title>
+<meta name="description" content="Ler a Bíblia inteira em 2027 com a Igreja Presbiteriana de Várzea do Poço-BA: leitura diária, planos, Bíblia livre e Hinário Novo Cântico.">
+<meta name="theme-color" content="#1E3A5F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="faixa-logo">
+  <img class="logo" src="logo-ipvp-branca.png" alt="Igreja Presbiteriana em Várzea do Poço">
+  <button id="abrir-menu" class="hamburguer" type="button" aria-label="Abrir menu">☰</button>
+</div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <button id="tema" class="tema" type="button">🌙 Escuro</button>
+    <p class="subtitulo">VAMOS CAMINHAR JUNTOS POR TODA A ESCRITURA ESTE ANO. COMECE SUA LEITURA AGORA!</p>
+    <nav class="acoes">
+      <button class="grande primario" data-ir="hoje" type="button">abra o seu plano anual aqui <span>›</span></button>
+      <div class="acoes-grade">
+        <button class="grande" data-ir="instalar-secao" type="button">veja como baixar no celular <span>›</span></button>
+        <button class="grande" data-ir="planos" type="button">teste outros planos de leitura <span>›</span></button>
+        <button class="grande" data-ir="livre" type="button">Bíblia para leitura <span>›</span></button>
+        <button class="grande" data-ir="hinario" type="button">Hinário Novo Cântico <span>›</span></button>
+        <button class="grande" data-ir="como-fazer" type="button">Como fazer a leitura diariamente <span>›</span></button>
+      </div>
+    </nav>
+    <div id="proximo-culto" class="proximo"></div>
+    <div id="aniversariantes-semana" class="semana"></div>
+  </div>
+</header>
+
+<aside id="menu-lateral" class="menu-lateral" aria-label="Menu">
+  <button id="fechar-menu" class="fechar-menu" type="button" aria-label="Fechar menu">✕</button>
+  <form id="busca-rapida-form" class="busca-rapida">
+    <input id="busca-rapida" type="search" placeholder="Buscar hino: número, nome ou palavra" aria-label="Busca rápida de hino">
+    <button class="primario" type="submit">Buscar</button>
+  </form>
+  <nav>
+    <button data-ir="hoje" type="button">📖 Hoje</button>
+    <button data-ir="livre" type="button">📚 Bíblia livre</button>
+    <button data-ir="hinario" type="button">🎵 Hinário Novo Cântico</button>
+    <button data-ir="planos" type="button">🗂️ Outros planos</button>
+    <button data-ir="agenda" type="button">🗓️ Agenda</button>
+    <button data-ir="aniversariantes" type="button">🎂 Aniversariantes</button>
+    <button data-ir="introducoes" type="button">▶️ Introduções</button>
+    <button data-ir="lembrete" type="button">🔔 Lembrete</button>
+    <button data-ir="dizimos" type="button">🤲 Dízimos e ofertas</button>
+    <button data-ir="historia" type="button">📜 Nossa história</button>
+    <button data-ir="conselho" type="button">👥 Nosso conselho</button>
+    <button data-ir="contato" type="button">📍 Contato</button>
+  </nav>
+</aside>
+<div id="menu-fundo" class="menu-fundo" hidden></div>
+
+<main>
+  <section id="versiculo-mes" class="secao versiculo-mes">
+    <p class="versiculo-texto">“E eis uma voz dos céus, dizendo: Este é o meu Filho amado, em quem me agrado.”</p>
+    <p class="versiculo-ref">Mateus 3.17</p>
+    <button id="copiar-versiculo" type="button">Copiar versículo</button>
+  </section>
+
+  <section id="hoje" class="secao">
+    <div id="leitura-aberta">
+      <h2 id="titulo-dia">Leitura do dia</h2>
+      <div class="controles">
+        <button id="dia-anterior" type="button">← Dia anterior</button>
+        <input id="data" type="date" min="2027-01-01" max="2027-12-31" aria-label="Escolher a data">
+        <button id="dia-seguinte" type="button">Dia seguinte →</button>
+        <span class="fonte"><button id="fonte-menor" type="button" aria-label="Diminuir a letra">A−</button><button id="fonte-maior" type="button" aria-label="Aumentar a letra">A+</button></span>
+        <button class="fechar-bloco" data-fechar="leitura" type="button">Fechar leitura</button>
+      </div>
+      <p id="progresso-anual" class="progresso"></p>
+      <div id="conteudo-dia"><p>Carregando a leitura…</p></div>
+      <button id="li-hoje" class="grande primario" type="button">✓ Li hoje</button>
+      <button class="fechar-bloco" data-fechar="leitura" type="button">Fechar leitura</button>
+    </div>
+    <div id="leitura-fechada" class="barrinha" hidden>
+      <span id="leitura-resumo">Leitura do dia</span>
+      <button class="primario" data-abrir="leitura" type="button">Abrir leitura</button>
+    </div>
+  </section>
+
+  <section id="hinario" class="secao">
+    <div id="hinario-aberto">
+      <h2>Hinário Novo Cântico</h2>
+      <form id="busca-hino-form" class="busca">
+        <input id="busca-hino" type="search" placeholder="Número, nome, tema ou palavra da letra" aria-label="Buscar hino">
+        <button class="primario" type="submit">Buscar</button>
+      </form>
+      <div class="controles">
+        <select id="tema-hino" aria-label="Escolher o tema"></select>
+        <button class="fechar-bloco" data-fechar="hinario" type="button">Fechar hinário</button>
+      </div>
+      <div id="resultados-hinos"></div>
+      <div id="conteudo-hino"></div>
+    </div>
+    <div id="hinario-fechado" class="barrinha" hidden>
+      <span>🎵 Hinário Novo Cântico</span>
+      <button class="primario" data-abrir="hinario" type="button">Abrir hinário</button>
+    </div>
+  </section>
+
+  <section id="planos" class="secao">
+    <h2>Outros planos de leitura</h2>
+    <p>A Caminhada anual continua sendo o plano principal. Se quiser, escolha um destes planos sequenciados, com leitura diária e progresso próprios.</p>
+    <div id="lista-planos"></div>
+    <div id="conteudo-plano"></div>
+  </section>
+
+  <section id="livre" class="secao">
+    <h2>Bíblia para leitura</h2>
+    <p>Leia qualquer livro e capítulo, independente dos planos.</p>
+    <form id="busca-form" class="busca">
+      <input id="busca" type="search" placeholder="Ex.: João 3.16" aria-label="Buscar por referência">
+      <button class="primario" type="submit">Buscar</button>
+    </form>
+    <div class="controles">
+      <select id="livro" aria-label="Escolher o livro"></select>
+      <select id="capitulo" aria-label="Escolher o capítulo"></select>
+    </div>
+    <div id="conteudo-livre"><p>Escolha um livro para começar.</p></div>
+    <div class="controles">
+      <button id="cap-anterior" type="button">← Capítulo anterior</button>
+      <button id="cap-seguinte" type="button">Capítulo seguinte →</button>
+    </div>
+  </section>
+
+  <section id="introducoes" class="secao">
+    <h2>Introduções dos livros</h2>
+    <p>Vídeos do Projeto Bíblico para conhecer cada livro antes de ler.</p>
+    <div id="lista-introducoes"></div>
+  </section>
+
+  <section id="agenda" class="secao agenda-secao">
+    <h2>Agenda da semana</h2>
+    <ul class="agenda">
+      <li><span>Terça</span><strong>19h30</strong><span>Reunião de intercessão</span></li>
+      <li><span>Quinta</span><strong>19h30</strong><span>Estudo bíblico</span></li>
+      <li><span>Domingo</span><strong>10h</strong><span>Escola Bíblica</span></li>
+      <li><span>Domingo</span><strong>19h30</strong><span>Culto de louvor</span></li>
+    </ul>
+    <p class="agenda-nota">Av. Durval Gama, 17 — Várzea do Poço-BA</p>
+  </section>
+
+  <section id="aniversariantes" class="secao">
+    <h2>Aniversariantes da semana</h2>
+    <div id="lista-semana"></div>
+    <button id="ver-mes" type="button">Ver o mês todo</button>
+    <div id="mes-todo" hidden>
+      <div class="controles">
+        <select id="mes-aniversariantes" aria-label="Escolher o mês"></select>
+      </div>
+      <div id="lista-aniversariantes"></div>
+    </div>
+  </section>
+
+  <section id="como-fazer" class="secao">
+    <h2>Como fazer a leitura diariamente</h2>
+    <p>Abra o plano anual, leia a porção do Antigo e do Novo Testamento do dia, leia a explicação breve e ore pelos 3 motivos. Depois toque em “Li hoje”. Se atrasar, não desanime: continue de onde parou, um dia de cada vez.</p>
+  </section>
+
+  <section id="lembrete" class="secao">
+    <h2>Lembrete de leitura</h2>
+    <p>Escolha o horário e baixe o lembrete diário para a agenda do seu celular.</p>
+    <div class="controles">
+      <input id="hora-lembrete" type="time" value="06:00" aria-label="Horário do lembrete">
+      <button id="baixar-lembrete" class="primario" type="button">Baixar lembrete</button>
+      <a id="google-lembrete" class="botao" target="_blank" rel="noopener" href="#">Adicionar no Google Agenda</a>
+    </div>
+  </section>
+
+  <section id="instalar-secao" class="secao">
+    <h2>Baixar como programa no celular</h2>
+    <p>Toque no botão e instale na tela inicial para abrir como um aplicativo.</p>
+    <button class="grande primario" id="instalar" type="button">⬇️ Baixar como programa no celular</button>
+  </section>
+
+  <section id="dizimos" class="secao">
+    <h2>Dízimos e ofertas</h2>
+    <p>PIX (SICOOB) — CNPJ <strong>03.507.028/0001-08</strong></p>
+    <p>Agência 3289 · Conta 118524</p>
+    <button id="copiar-pix" class="primario" type="button">Copiar chave Pix (CNPJ)</button>
+  </section>
+
+  <section id="historia" class="secao">
+    <h2>Nossa história</h2>
+    <p><strong>31 anos da IPVP: uma história escrita pela graça de Deus.</strong></p>
+    <div id="historia-texto" hidden>
+      <p>As sementes da pregação reformada em Várzea do Poço começaram em 1941, com o Rev. Otacílio Pitombo Alcântara. O primeiro templo foi erguido em setembro de 1942, em terreno doado por Tibúrcio Sobrinho Rios. Em 1959 a obra se ligou à Congregação Presbiterial de Jacobina e, em 24 de outubro de 1976, tornou-se Congregação Presbiterial de Várzea do Poço, sob o Rev. Edmundo Isidoro dos Santos.</p>
+      <p>A igreja foi organizada em 2 de novembro de 1995, com 84 membros, sob o Rev. Marcílio Domingos Gama e o primeiro Conselho: Carlito de Oliveira Cunha, Adevaldo Marques Rios, Ériton Marques Rios e José Filho dos Santos. A partir de 2003, sob o Rev. Daniel Alves da Costa, a igreja cresceu, com a congregação de Itapoã (2005), o Dia Municipal do Evangélico (2007), a emancipação de Serrolândia (2008) e os trabalhos de Nova Esperança e Barra Nova.</p>
+      <p>Depois de transições difíceis e da pandemia (2018–2020), veio a renovação a partir de 2021, sob o Rev. Rafael Brito dos Reis, a reconstrução e reinauguração do templo em 2025 e a celebração dos 31 anos em dezembro de 2026. A Deus, toda a glória.</p>
+    </div>
+    <button id="ler-mais-historia" type="button">Leia mais</button>
+  </section>
+
+  <section id="conselho" class="secao">
+    <h2>Nosso conselho</h2>
+    <div class="carrossel" data-carrossel>
+      <figure><img src="fotos/conselho-fredson.jpg" alt="Pr. Fredson Fagundes Cerqueira" loading="lazy"><figcaption>Pr. Fredson Fagundes Cerqueira</figcaption></figure>
+      <figure><img src="fotos/conselho-elique.jpg" alt="Pb. Elique Rios Filho" loading="lazy"><figcaption>Pb. Elique Rios Filho</figcaption></figure>
+      <figure><img src="fotos/conselho-adevaldo.jpg" alt="Pb. Adevaldo Marques Rios" loading="lazy"><figcaption>Pb. Adevaldo Marques Rios</figcaption></figure>
+    </div>
+    <h2>Galeria dos pastores da IPVP</h2>
+    <div class="carrossel" data-carrossel>
+      <figure><img src="fotos/pastor-rafael.jpg" alt="Pr. Rafael Brito dos Reis" loading="lazy"><figcaption>Pr. Rafael Brito dos Reis</figcaption></figure>
+      <figure><img src="fotos/pastor-angelo.jpg" alt="Pr. Ângelo Marcos Jesus de Araújo" loading="lazy"><figcaption>Pr. Ângelo Marcos Jesus de Araújo</figcaption></figure>
+      <figure><img src="fotos/pastor-luciano.jpg" alt="Pr. Luciano Nunes" loading="lazy"><figcaption>Pr. Luciano Nunes</figcaption></figure>
+      <figure><img src="fotos/pastor-dagoberto.jpg" alt="Pr. Dagoberto Soares" loading="lazy"><figcaption>Pr. Dagoberto Soares</figcaption></figure>
+      <figure><img src="fotos/pastor-nivaldo.jpg" alt="Pr. Nivaldo Cortes" loading="lazy"><figcaption>Pr. Nivaldo Cortes</figcaption></figure>
+      <figure><img src="fotos/pastor-daniel.jpg" alt="Pr. Daniel Alves da Costa" loading="lazy"><figcaption>Pr. Daniel Alves da Costa</figcaption></figure>
+      <figure><img src="fotos/pastor-silviano.jpg" alt="Pr. Silvânio Araújo Matias" loading="lazy"><figcaption>Pr. Silvânio Araújo Matias</figcaption></figure>
+      <figure><img src="fotos/pastor-edmundo.jpg" alt="Pr. Edmundo Isidoro dos Santos" loading="lazy"><figcaption>Pr. Edmundo Isidoro dos Santos</figcaption></figure>
+      <figure><img src="fotos/pastor-iraildo.jpg" alt="Pr. Iraildo Gomes Oliveira" loading="lazy"><figcaption>Pr. Iraildo Gomes Oliveira</figcaption></figure>
+      <figure><img src="fotos/pastor-sem-nome.jpg" alt="Pastor da história da IPVP" loading="lazy"><figcaption>Pastor da história da IPVP</figcaption></figure>
+    </div>
+    <h2>Galeria de fotos IPVP</h2>
+    <div class="carrossel" data-carrossel>
+      <figure><img src="foto-principal.jpg" alt="Congregação da IPVP no culto" loading="lazy"><figcaption>Culto na IPVP</figcaption></figure>
+      <figure><img src="igreja.jpg" alt="Congregação da IPVP reunida" loading="lazy"><figcaption>Nossa congregação</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="contato" class="secao">
+    <h2>Contato</h2>
+    <p><strong>Igreja Presbiteriana de Várzea do Poço-BA (IPVP)</strong><br>Av. Durval Gama, 17 — Várzea do Poço-BA</p>
+    <div class="contatos-icones">
+      <a href="https://wa.me/5574999829797" target="_blank" rel="noopener" aria-label="WhatsApp da igreja"><span>💬</span><small>WhatsApp</small></a>
+      <a href="https://www.instagram.com/ipbvarzeapoco" target="_blank" rel="noopener" aria-label="Instagram da igreja"><span>📷</span><small>Instagram</small></a>
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=Av.+Durval+Gama%2C+17%2C+V%C3%A1rzea+do+Po%C3%A7o-BA" target="_blank" rel="noopener" aria-label="Endereço da igreja"><span>📍</span><small>Endereço</small></a>
+      <a href="mailto:ipbvpoco@gmail.com" aria-label="Gmail da igreja"><span>✉️</span><small>Gmail</small></a>
+      <a href="mailto:ipbvpoco@hotmail.com" aria-label="Hotmail da igreja"><span>✉️</span><small>Hotmail</small></a>
+    </div>
+  </section>
+</main>
+
+<button id="voltar-topo" class="voltar-topo" type="button" aria-label="Voltar ao início" hidden>↑</button>
+<a id="atalho-leitura" class="atalho-leitura" href="#hoje" hidden>📖 Leitura de hoje</a>
+
+<div id="barra-compartilhar" class="barra" hidden>
+  <span id="selecionados"></span>
+  <button id="compartilhar" type="button">Compartilhar</button>
+  <button id="copiar" type="button">Copiar texto</button>
+  <a id="whatsapp" class="botao" target="_blank" rel="noopener" href="#">WhatsApp</a>
+  <button id="cartao" type="button">Baixar cartão</button>
+  <button id="limpar" type="button">Limpar</button>
+</div>
+
+<footer>
+  <p>Este é um projeto da IPVP de leitura bíblica anual. <a href="https://is.gd/ipvp2027">is.gd/ipvp2027</a></p>
+  <p class="credito">Texto bíblico: Bíblia Livre (BLIVRE), Copyright © Diego Santos, Mario Sérgio e Marco Teles, fevereiro de 2018. Licença Creative Commons Atribuição 4.0 Brasil (CC BY 4.0). Fonte do texto: getBible (api.getbible.net), a partir do projeto Bíblia Livre.</p>
+  <p class="credito">Hinário Novo Cântico: direitos de publicação da editora Cultura Cristã; letras conforme a edição em e-book de novocantico.com.br, publicada com permissão do Conselho de Hinologia, Hinódia e Música da IPB.</p>
+  <p class="credito">Vídeos de introdução dos livros: Projeto Bíblico (BibleProject em português), apenas por link para o YouTube.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="hymns.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
