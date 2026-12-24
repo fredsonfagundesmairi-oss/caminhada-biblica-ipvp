@@ -855,7 +855,7 @@ function carregarConfessionais(){
   if(window.CONFESSIONAIS)return Promise.resolve(window.CONFESSIONAIS);
   if(!_confCarregando)_confCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='confessionais.js?v=20261224-confessionais';
+    s.src='confessionais.js?v=20261224-icones-contatos';
     s.onload=()=>res(window.CONFESSIONAIS);
     s.onerror=()=>rej(new Error('Não foi possível carregar os documentos. Confira a internet e tente de novo.'));
     document.head.appendChild(s);

@@ -183,6 +183,7 @@ button:hover,.botao:hover{border-color:var(--dourado)}
 .contatos-icones a{display:grid;place-items:center;gap:.15rem;width:76px;padding:.65rem .15rem;
   border:1px solid var(--borda);border-radius:14px;text-decoration:none;color:var(--texto);background:#edf5fc url('fundo-interno.png') 0 0/48px 48px repeat}
 .contatos-icones span{font-size:1.3rem}
+.contatos-icones img{width:34px;height:34px;object-fit:contain}
 .contatos-icones small{font-size:.74rem;font-family:var(--sans)}
 .voltar-topo{position:fixed;right:max(.9rem,calc(50% - 228px));bottom:.9rem;z-index:30;width:50px;height:50px;
   background:none;border:none;padding:0;cursor:pointer;filter:drop-shadow(0 5px 12px rgba(30,40,50,.35))}
