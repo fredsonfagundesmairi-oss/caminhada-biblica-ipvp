@@ -276,8 +276,11 @@ function shareText(){
   return `${texto}\n— ${refs} (Bíblia Livre)\n\n${ASSINATURA}`;
 }
 function updateShareBar(){
-  const n=selected().length;
-  $('#barra-compartilhar').hidden=n===0;
+  const sel=selected(); const n=sel.length;
+  const barra=$('#barra-compartilhar');
+  // A barra fica dentro da seção onde o versículo foi selecionado, sem cobrir a tela
+  if(n){const secao=sel[0].closest('section'); if(secao&&barra.parentElement!==secao)secao.appendChild(barra);}
+  barra.hidden=n===0;
   $('#selecionados').textContent=n?`${n} versículo(s) selecionado(s)`:'';
   if(n)$('#whatsapp').href='https://wa.me/?text='+encodeURIComponent(shareText());
 }
@@ -401,19 +404,39 @@ $('#voltar-topo').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 // ---------- Próximo culto ----------
 (function proximoCulto(){
   const programa=[{dia:2,hora:19,min:30,nome:'Reunião de intercessão'},{dia:4,hora:19,min:30,nome:'Estudo bíblico'},{dia:0,hora:10,min:0,nome:'Escola Bíblica'},{dia:0,hora:19,min:30,nome:'Culto de louvor'}];
+  // Datas especiais confirmadas pelo pastor (substituem a programação regular do dia)
+  const especiais=[
+    {data:'2026-12-27T10:00:00',nome:'Reunião Ordinária'},
+    {data:'2026-12-27T19:30:00',nome:'Culto de Natal com cantata'},
+    {data:'2026-12-31T20:00:00',nome:'Culto de Gratidão'}
+  ];
+  // Dias sem programação regular: 24/12 não tem estudo, 25/12 fechado,
+  // 27/12 e 31/12 valem só os horários especiais acima
+  const semRegular=new Set(['2026-12-24','2026-12-25','2026-12-27','2026-12-31']);
+  const chave=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const agora=new Date(); let melhor=null;
-  for(let i=0;i<8;i++)for(const p of programa){
+  for(const e of especiais){
+    const d=new Date(e.data);
+    if(d>agora&&(!melhor||d<melhor.data))melhor={data:d,nome:e.nome};
+  }
+  for(let i=0;i<14;i++)for(const p of programa){
     const d=new Date(agora); d.setDate(agora.getDate()+i); d.setHours(p.hora,p.min,0,0);
+    if(semRegular.has(chave(d)))continue;
     if(d.getDay()===p.dia&&d>agora&&(!melhor||d<melhor.data))melhor={data:d,nome:p.nome};
   }
   if(!melhor)return;
   const quando=melhor.data.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
-  const hora=`${melhor.data.getHours()}h${String(melhor.data.getMinutes()).padStart(2,'0')}`;
-  $('#proximo-culto').innerHTML=`<strong>Próximo culto:</strong> ${esc(melhor.nome)} — ${esc(quando)}, ${hora}<br>Av. Durval Gama, 17<br>
+  const min=melhor.data.getMinutes();
+  const hora=min?`${melhor.data.getHours()}h${String(min).padStart(2,'0')}`:`${melhor.data.getHours()}h`;
+  const rotulo=/Reunião Ordinária/.test(melhor.nome)?'Próxima programação':'Próximo culto';
+  $('#proximo-culto').innerHTML=`<strong>${rotulo}:</strong> ${esc(melhor.nome)} — ${esc(quando)}, ${hora}<br>Av. Durval Gama, 17<br>
   <a href="https://www.google.com/maps/search/?api=1&query=Av.+Durval+Gama%2C+17%2C+V%C3%A1rzea+do+Po%C3%A7o-BA" target="_blank" rel="noopener">Como chegar</a>
   <a href="https://wa.me/5574999829797" target="_blank" rel="noopener">Falar no WhatsApp</a>
   <a href="https://wa.me/5574999829797?text=${encodeURIComponent('Olá, gostaria de fazer um pedido de oração.')}" target="_blank" rel="noopener">Pedido de oração</a>`;
 })();
+
+// Nota de fim de ano some depois de 31/12/2026
+if(new Date()>new Date('2026-12-31T23:59:59')){const n=$('#agenda-especial');if(n)n.hidden=true;}
 
 // ---------- Versículo do mês, Pix, história ----------
 $('#copiar-versiculo').onclick=async()=>{
