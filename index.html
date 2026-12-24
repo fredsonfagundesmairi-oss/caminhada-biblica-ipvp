@@ -11,7 +11,7 @@
 <script>try{localStorage.removeItem("tema");document.documentElement.style.colorScheme="light";}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=20261224-icones-contatos">
+<link rel="stylesheet" href="styles.css?v=20261224-usabilidade">
 </head>
 <body>
 <div class="faixa-logo">
@@ -22,15 +22,37 @@
 <header class="hero">
   <img class="hero-foto" src="foto-principal.jpg" alt="Culto na IPVP: pastor no púlpito e congregação">
   <div class="hero-inner">
+    <section id="hoje" class="secao leitura-destaque">
+      <div id="leitura-fechada">
+        <button class="comece-leitura" data-abrir="leitura" type="button">
+          <span class="comece-eyebrow">📖 LEITURA BÍBLICA ANUAL 2027</span>
+          <strong>COMECE AGORA SUA LEITURA DIÁRIA AQUI</strong>
+          <small id="leitura-resumo">Leitura do dia</small>
+          <small id="leitura-progresso-resumo" class="comece-progresso"></small>
+          <small id="leitura-sequencia" class="comece-sequencia"></small>
+        </button>
+        <div id="retomada" class="retomada" hidden></div>
+        <div id="celebracao" class="celebracao" hidden></div>
+      </div>
+      <div id="leitura-aberta" hidden>
+        <h2 id="titulo-dia">Leitura do dia</h2>
+        <div class="controles">
+          <button id="dia-anterior" type="button">← Dia anterior</button>
+          <input id="data" type="date" min="2027-01-01" max="2027-12-31" aria-label="Escolher a data">
+          <button id="dia-seguinte" type="button">Dia seguinte →</button>
+          <span class="fonte"><button id="fonte-menor" type="button" aria-label="Diminuir a letra">A−</button><button id="fonte-maior" type="button" aria-label="Aumentar a letra">A+</button></span>
+          <button class="fechar-bloco" data-fechar="leitura" type="button">Fechar leitura</button>
+        </div>
+        <p id="progresso-anual" class="progresso"></p>
+        <div id="conteudo-dia"><p>Carregando a leitura…</p></div>
+        <button id="li-hoje" class="grande primario" type="button">✓ Li hoje</button>
+        <button class="fechar-bloco" data-fechar="leitura" type="button">Fechar leitura</button>
+      </div>
+    </section>
     <nav class="acoes">
       <button class="grande primario" data-ir="hoje" type="button">Abra o seu plano anual aqui <span>⟶</span></button>
-      <div class="acoes-grade">
-        <button class="grande" data-ir="instalar-secao" type="button">Veja como baixar no celular <span>⟶</span></button>
-        <button class="grande" data-ir="planos" type="button">Teste outros planos de leitura <span>⟶</span></button>
-        <button class="grande" data-ir="livre" type="button">Bíblia para leitura <span>⟶</span></button>
-        <button class="grande" data-ir="hinario" type="button">Hinário Novo Cântico <span>⟶</span></button>
-        <button class="grande" data-ir="como-fazer" type="button">Como fazer a leitura diariamente <span>⟶</span></button>
-      </div>
+      <button class="grande" data-ir="hinario" type="button">Hinário Novo Cântico <span>⟶</span></button>
+      <button class="grande" data-ir="livre" type="button">Bíblia para leitura <span>⟶</span></button>
     </nav>
     <div class="comeca"><span class="cartao-rotulo">📖 Caminhada Bíblica 2027</span><strong class="cartao-titulo" id="comeca-titulo">Começa 1º de janeiro de 2027</strong><span class="detalhe">Dia 1: Gênesis 1–2 + Mateus 1</span></div>
     <div id="proximo-culto" class="proximo"></div>
@@ -74,33 +96,6 @@
     <button id="copiar-versiculo" type="button">Copiar versículo</button>
   </section>
 
-  <section id="hoje" class="secao leitura-destaque">
-    <div id="leitura-fechada">
-      <button class="comece-leitura" data-abrir="leitura" type="button">
-        <span class="comece-eyebrow">📖 LEITURA BÍBLICA ANUAL 2027</span>
-        <strong>COMECE AGORA SUA LEITURA DIÁRIA AQUI</strong>
-        <small id="leitura-resumo">Leitura do dia</small>
-        <small id="leitura-progresso-resumo" class="comece-progresso"></small>
-        <small id="leitura-sequencia" class="comece-sequencia"></small>
-      </button>
-      <div id="retomada" class="retomada" hidden></div>
-      <div id="celebracao" class="celebracao" hidden></div>
-    </div>
-    <div id="leitura-aberta" hidden>
-      <h2 id="titulo-dia">Leitura do dia</h2>
-      <div class="controles">
-        <button id="dia-anterior" type="button">← Dia anterior</button>
-        <input id="data" type="date" min="2027-01-01" max="2027-12-31" aria-label="Escolher a data">
-        <button id="dia-seguinte" type="button">Dia seguinte →</button>
-        <span class="fonte"><button id="fonte-menor" type="button" aria-label="Diminuir a letra">A−</button><button id="fonte-maior" type="button" aria-label="Aumentar a letra">A+</button></span>
-        <button class="fechar-bloco" data-fechar="leitura" type="button">Fechar leitura</button>
-      </div>
-      <p id="progresso-anual" class="progresso"></p>
-      <div id="conteudo-dia"><p>Carregando a leitura…</p></div>
-      <button id="li-hoje" class="grande primario" type="button">✓ Li hoje</button>
-      <button class="fechar-bloco" data-fechar="leitura" type="button">Fechar leitura</button>
-    </div>
-  </section>
 
   <section id="busca-unica" class="secao busca-unica">
     <form id="busca-unica-form" class="busca">
@@ -310,8 +305,7 @@
   <p class="credito">Vídeos de introdução dos livros: Projeto Bíblico (BibleProject em português), apenas por link para o YouTube.</p>
 </footer>
 
-<script src="data.js?v=20261224-icones-contatos"></script>
-<script src="hymns.js?v=20261224-icones-contatos"></script>
-<script src="app.js?v=20261224-icones-contatos"></script>
+<script src="data.js?v=20261224-usabilidade"></script>
+<script src="app.js?v=20261224-usabilidade"></script>
 </body>
 </html>

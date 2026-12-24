@@ -10,7 +10,7 @@
   --navy:#1d3a5f; --navy-escuro:#16324f; --azul:#2f6da3; --petroleo:#0f5563; --petroleo-2:#17707f;
   --verde-icone:#1d6a63; --areia:#f3e9d2; --dourado:#b57f14; --dourado-vivo:#e3ac4a; --creme:#f2f8fd;
   --fundo:#e8f2fb; --texto:#33465a; --cartao:#ffffff; --borda:#c9ddef; --destaque:#eef6fd;
-  --fonte:17px; --fonte-hino:17px;
+  --fonte:18px; --fonte-hino:18px;
   --serif:Georgia,'Times New Roman',Times,serif;
   --sans:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
   color-scheme:light only;
@@ -312,3 +312,22 @@ button,.botao{transition:transform .12s ease,border-color .15s ease,background-c
 .conf-resultado span{font-weight:600;margin:.15rem 0}
 .conf-resultado small{opacity:.85}
 #conf-texto p{line-height:1.55}
+
+/* Rodada de usabilidade 2026-12-24: leitura na primeira tela, barra fixa, toques 48px */
+.hero-inner .leitura-destaque{margin:0 0 .7rem}
+.hero-inner .acoes{margin-top:0}
+.barra{position:fixed;left:50%;transform:translateX(-50%);bottom:.7rem;z-index:45;
+  width:min(460px,calc(100% - 1.2rem));margin:0;box-shadow:0 10px 30px rgba(20,40,60,.35)}
+.barra #selecionados{flex:1 1 100%;font-family:var(--sans);font-weight:700}
+.barra button,.barra .botao{min-height:48px;padding:.6em 1em}
+button,.botao,input,select{min-height:48px}
+.fonte button,[data-conf-fonte]{width:48px;height:48px;padding:0;flex:0 0 48px}
+.menu-lateral nav button{min-height:48px}
+.hamburguer{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center}
+.fechar-menu{min-width:48px;min-height:48px}
+.atalho-leitura{min-height:48px;display:inline-flex;align-items:center}
+.parabens{display:inline-flex;align-items:center;min-height:48px;padding:.5em .95em;
+  font-size:.9rem;line-height:1.2}
+.palavra{min-height:40px;padding:.3em .25em}
+.conselho-whatsapp{min-height:48px;align-items:center}
+.conselho-whatsapp img{width:48px;height:48px}

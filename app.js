@@ -312,8 +312,7 @@ function shareText(){
 function updateShareBar(){
   const sel=selected(); const n=sel.length;
   const barra=$('#barra-compartilhar');
-  // A barra fica dentro da seção onde o versículo foi selecionado, sem cobrir a tela
-  if(n){const secao=sel[0].closest('section'); if(secao&&barra.parentElement!==secao)secao.appendChild(barra);}
+  // Barra fixa embaixo da tela (CSS .barra): aparece ao selecionar, some ao limpar
   barra.hidden=n===0;
   $('#selecionados').textContent=n?`${n} versículo(s) selecionado(s)`:'';
   if(n)$('#whatsapp').href='https://wa.me/?text='+encodeURIComponent(shareText());
@@ -354,7 +353,7 @@ function aniversariantesDaSemana(){
 function parabensLink(a){
   const primeiro=a.name.replace(/^Pr\.\s*/,'').split(' ')[0];
   const texto=`🎂 Feliz aniversário, ${primeiro}! Que Deus abençoe ricamente a sua vida, com saúde, paz e alegria. Parabéns pelo seu dia! 🙏\n\n${ASSINATURA}`;
-  return `<a class="parabens" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(texto)}" aria-label="Mandar parabéns" title="Mandar parabéns">🎂</a>`;
+  return `<a class="parabens" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(texto)}" aria-label="Mandar parabéns" title="Mandar parabéns">🎂 Parabéns</a>`;
 }
 function linhaAniversariante(a){
   const hoje=new Date(); const isHoje=hoje.getMonth()+1===a.month&&hoje.getDate()===a.day;
@@ -395,9 +394,9 @@ $('#baixar-lembrete').onclick=()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='lembrete-caminhada-biblica.ics';a.click();
 };
 document.body.classList.remove('escuro'); try{localStorage.removeItem('tema');}catch(e){} document.documentElement.style.colorScheme='light';
-let fonte=store.get('fonte',17); if(fonte>=19)fonte=17;
+let fonte=Math.max(15,Math.min(26,+store.get('fonte',18)||18));
 const aplicarFonte=()=>{document.documentElement.style.setProperty('--fonte',fonte+'px');store.set('fonte',fonte);};
-$('#fonte-maior').onclick=()=>{fonte=Math.min(fonte+2,30);aplicarFonte();};
+$('#fonte-maior').onclick=()=>{fonte=Math.min(fonte+2,26);aplicarFonte();};
 $('#fonte-menor').onclick=()=>{fonte=Math.max(fonte-2,15);aplicarFonte();};
 aplicarFonte();
 let installPrompt=null;
@@ -518,12 +517,31 @@ $('#ler-mais-historia').onclick=()=>{
 })();
 
 // ---------- Hinário Novo Cântico ----------
-let fonteHino=store.get('fonte-hino',17); if(fonteHino>=19)fonteHino=17;
+let fonteHino=Math.max(15,Math.min(26,+store.get('fonte-hino',18)||18));
 const aplicarFonteHino=()=>{document.documentElement.style.setProperty('--fonte-hino',fonteHino+'px');store.set('fonte-hino',fonteHino);};
 aplicarFonteHino();
-$('#tema-hino').innerHTML='<option value="">Todos os temas</option>'+HYMN_THEMES.map(t=>`<option>${esc(t)}</option>`).join('');
+$('#tema-hino').innerHTML='<option value="">Todos os temas</option>';
+// Hinário sob demanda (como os confessionais): só carrega ao abrir/buscar
+let _hinosCarregando=null;
+function preencherTemasHino(){
+  const sel=$('#tema-hino');
+  if(sel&&sel.options.length<=1&&typeof HYMN_THEMES!=='undefined')
+    sel.innerHTML='<option value="">Todos os temas</option>'+HYMN_THEMES.map(t=>`<option>${esc(t)}</option>`).join('');
+}
+function carregarHinos(){
+  if(typeof HYMNS!=='undefined'){preencherTemasHino();return Promise.resolve();}
+  if(!_hinosCarregando)_hinosCarregando=new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src='hymns.js?v=20261224-usabilidade';
+    s.onload=()=>{preencherTemasHino();res();};
+    s.onerror=()=>{_hinosCarregando=null;rej(new Error('Não foi possível carregar o hinário. Confira a internet e tente de novo.'));};
+    document.head.appendChild(s);
+  });
+  return _hinosCarregando;
+}
 const hinoTexto=h=>norm(h.number+' '+h.title+' '+h.theme+' '+h.blocks.flat().join(' '));
 function buscarHinos(q,tema){
+  if(typeof HYMNS==='undefined')return [];
   q=norm(q||'');
   return HYMNS.filter(h=>(!tema||h.theme===tema)&&(!q||hinoTexto(h).includes(q)||h.number.toLowerCase()===q));
 }
@@ -535,6 +553,7 @@ function mostrarResultadosHinos(lista,q){
   $$('#resultados-hinos [data-hino]').forEach(b=>b.onclick=()=>mostrarHino(b.dataset.hino));
 }
 function mostrarHino(numero){
+  if(typeof HYMNS==='undefined')return;
   const i=HYMNS.findIndex(h=>h.number===numero); if(i<0)return;
   const h=HYMNS[i], ant=HYMNS[i-1], prox=HYMNS[i+1];
   $('#resultados-hinos').innerHTML='';
@@ -553,26 +572,32 @@ function mostrarHino(numero){
   $('#hino-voltar').onclick=()=>{$('#conteudo-hino').innerHTML='';$('#busca-hino').focus();};
   $$('#conteudo-hino [data-hino-nav]').forEach(b=>b.onclick=()=>{mostrarHino(b.dataset.hinoNav);$('#hinario').scrollIntoView({behavior:'smooth'});});
   $$('#conteudo-hino [data-fechar-hino]').forEach(b=>b.onclick=()=>{fecharBlocos(null);$('#hinario').scrollIntoView({behavior:'smooth'});});
-  $('#hino-fonte-maior').onclick=()=>{fonteHino=Math.min(fonteHino+2,32);aplicarFonteHino();};
-  $('#hino-fonte-menor').onclick=()=>{fonteHino=Math.max(fonteHino-2,14);aplicarFonteHino();};
+  $('#hino-fonte-maior').onclick=()=>{fonteHino=Math.min(fonteHino+2,26);aplicarFonteHino();};
+  $('#hino-fonte-menor').onclick=()=>{fonteHino=Math.max(fonteHino-2,15);aplicarFonteHino();};
   $('#hino-copiar').onclick=async()=>{
     await navigator.clipboard.writeText(`${h.number} — ${h.title}\n\n`+h.blocks.map(b=>b.join('\n')).join('\n\n')+`\n\n(Hinário Novo Cântico)\n${ASSINATURA}`);
     $('#hino-copiar').textContent='Copiado ✓'; setTimeout(()=>$('#hino-copiar').textContent='Copiar a letra',2000);
   };
 }
-$('#busca-hino-form').onsubmit=e=>{
+$('#busca-hino-form').onsubmit=async e=>{
   e.preventDefault();
+  $('#resultados-hinos').innerHTML='<p>Carregando o hinário…</p>';
+  try{await carregarHinos();}catch(err){$('#resultados-hinos').innerHTML='<p>'+esc(err.message)+'</p>';return;}
   mostrarResultadosHinos(buscarHinos($('#busca-hino').value,$('#tema-hino').value),$('#busca-hino').value);
 };
-$('#tema-hino').onchange=()=>{
-  if($('#tema-hino').value)mostrarResultadosHinos(buscarHinos('', $('#tema-hino').value),'');
+$('#tema-hino').onchange=async ()=>{
+  if(!$('#tema-hino').value)return;
+  try{await carregarHinos();}catch(err){$('#resultados-hinos').innerHTML='<p>'+esc(err.message)+'</p>';return;}
+  mostrarResultadosHinos(buscarHinos('', $('#tema-hino').value),'');
 };
-$('#busca-rapida-form').onsubmit=e=>{
+$('#busca-rapida-form').onsubmit=async e=>{
   e.preventDefault(); fecharMenu();
   $('#hinario-aberto').hidden=false; $('#hinario-fechado').hidden=true;
   $('#busca-hino').value=$('#busca-rapida').value;
-  mostrarResultadosHinos(buscarHinos($('#busca-rapida').value,''),$('#busca-rapida').value);
+  $('#resultados-hinos').innerHTML='<p>Carregando o hinário…</p>';
   $('#hinario').scrollIntoView({behavior:'smooth'});
+  try{await carregarHinos();}catch(err){$('#resultados-hinos').innerHTML='<p>'+esc(err.message)+'</p>';return;}
+  mostrarResultadosHinos(buscarHinos($('#busca-rapida').value,''),$('#busca-rapida').value);
 };
 
 // Cartão da abertura: contagem para o início da Caminhada (frame-03 do vídeo)
@@ -619,7 +644,7 @@ function abrirBloco(id,rolar){
   s.classList.add('aberto');
   s.querySelector('.bloco-corpo').hidden=false;
   s.querySelector('.bloco-cabeca').setAttribute('aria-expanded','true');
-  if(id==='hinario'){$('#hinario-aberto').hidden=false;$('#hinario-fechado').hidden=true;}
+  if(id==='hinario'){$('#hinario-aberto').hidden=false;$('#hinario-fechado').hidden=true;carregarHinos().catch(()=>{});}
   if(rolar)s.scrollIntoView({behavior:'smooth'});
   return true;
 }
@@ -628,7 +653,7 @@ function abrirBloco(id,rolar){
   // ordem enxuta: versículo do mês (visível compacto), leitura recolhida, blocos;
   // galerias (conselho, pastores, fotos) ficam VISÍVEIS, sem recolher, antes dos contatos
   const ids=BLOCOS.map(b=>b[0]);
-  const ordem=['hoje','versiculo-mes','busca-unica',...ids.slice(0,ids.indexOf('aniversariantes')+1),'agenda',...ids.slice(ids.indexOf('aniversariantes')+1,-1),'conselho','pastores','fotos',ids[ids.length-1]];
+  const ordem=['versiculo-mes','busca-unica',...ids.slice(0,ids.indexOf('aniversariantes')+1),'agenda',...ids.slice(ids.indexOf('aniversariantes')+1,-1),'conselho','pastores','fotos',ids[ids.length-1]];
   ordem.forEach(id=>{const s=document.getElementById(id);if(s)main.appendChild(s);});
   const CORES=['petroleo','dourado','azul'];
   BLOCOS.forEach(([id,icone,titulo],i)=>{
@@ -793,7 +818,7 @@ function renderReflexao(){
 }
 
 // ---------- Busca rápida única: referência, hino ou aniversariante ----------
-$('#busca-unica-form').onsubmit=e=>{
+$('#busca-unica-form').onsubmit=async e=>{
   e.preventDefault();
   const q=$('#busca-unica-input').value.trim();
   const msg=$('#busca-unica-msg');
@@ -807,8 +832,11 @@ $('#busca-unica-form').onsubmit=e=>{
     showChapter(p.book.nr,p.c1,p.singleVerse?p.v1:null);
     return;
   }
-  // 2) Hino por número ou nome exato
+  // 2) Hino por número ou nome exato (carrega o hinário sob demanda)
   const qn=norm(q);
+  mostrarMsg('Buscando…');
+  try{await carregarHinos();}catch(err){mostrarMsg(err.message);return;}
+  mostrarMsg('');
   const hinoExato=HYMNS.find(h=>h.number.toLowerCase()===qn||norm(h.title)===qn);
   if(hinoExato){
     mostrarMsg('');
@@ -855,7 +883,7 @@ function carregarConfessionais(){
   if(window.CONFESSIONAIS)return Promise.resolve(window.CONFESSIONAIS);
   if(!_confCarregando)_confCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='confessionais.js?v=20261224-icones-contatos';
+    s.src='confessionais.js?v=20261224-usabilidade';
     s.onload=()=>res(window.CONFESSIONAIS);
     s.onerror=()=>rej(new Error('Não foi possível carregar os documentos. Confira a internet e tente de novo.'));
     document.head.appendChild(s);
