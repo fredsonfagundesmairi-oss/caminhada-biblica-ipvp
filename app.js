@@ -110,6 +110,24 @@ function videosHtml(bookNames){
   }
   return cards.length?`<div class="explicacao"><h3>Conheça o livro</h3>${cards.join('')}</div>`:'';
 }
+function exposicaoCard(livro,v){
+  const id=videoId(v.url);
+  // com vídeo: miniatura oficial do YouTube; só playlist: cartão com ▶
+  const thumb=id?`<span class="video-thumb"><img loading="lazy" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""><span class="play"><i>▶</i></span></span>`
+    :`<span class="video-thumb video-thumb-vazia" aria-hidden="true"><span class="play"><i>▶</i></span></span>`;
+  return `<a class="video-card exposicao-card" target="_blank" rel="noopener" href="${esc(v.url)}">${thumb}<span class="video-texto"><strong>${esc(v.pregador)} — ${esc(v.titulo)}</strong><small>${esc(livro)} · assistir no YouTube</small></span></a>`;
+}
+// Irmã de videosHtml: exposição do(s) livro(s) da leitura, todo dia (sem o
+// filtro de "livros novos" do Projeto Bíblico). Livro sem entrada: nada.
+function exposicoesHtml(bookNames){
+  if(typeof SERIES_EXPOSITIVAS==='undefined')return '';
+  const cards=[];
+  for(const n of [...new Set(bookNames)]){
+    const lista=SERIES_EXPOSITIVAS[n];
+    if(lista)for(const v of lista)cards.push(exposicaoCard(n,v));
+  }
+  return cards.length?`<div class="explicacao exposicoes"><h3>Exposição do livro</h3>${cards.join('')}</div>`:'';
+}
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d;}catch(e){return d;}},set(k,v){localStorage.setItem(k,JSON.stringify(v));}};
 
 // ---------- Botão voltar do celular dentro do site ----------
@@ -170,7 +188,7 @@ async function showDay(dateStr){
   try{
     const at=await portionHtml(day.atReference), nt=await portionHtml(day.ntReference);
     const prevDay=ANNUAL[day.day-2], novos=day.bookNames.filter(n=>!prevDay||!prevDay.bookNames.includes(n));
-    $('#conteudo-dia').innerHTML=at+nt+explanation(day.bookNames)+prayerHtml(dateStr,day.bookNames)+videosHtml(novos);
+    $('#conteudo-dia').innerHTML=at+nt+explanation(day.bookNames)+prayerHtml(dateStr,day.bookNames)+videosHtml(novos)+exposicoesHtml(day.bookNames);
   }catch(e){$('#conteudo-dia').innerHTML=`<p>${esc(e.message)}</p>`;}
   updateAnnualProgress(); bindVerses(); atualizarResumoLeitura();
   if(typeof renderReflexao==='function')renderReflexao();
@@ -655,7 +673,7 @@ async function showPlanDay(id,dayNum,aberto){
     // data correspondente em 2027 para aniversários e datas especiais
     const date=new Date(2027,0,dayNum).toISOString().slice(0,10);
     const prevPortion=portions[dayNum-2], novos=portion.books.filter(n=>!prevPortion||!prevPortion.books.includes(n));
-    html+=explanation(portion.books)+prayerHtml(date,portion.books)+videosHtml(novos);
+    html+=explanation(portion.books)+prayerHtml(date,portion.books)+videosHtml(novos)+exposicoesHtml(portion.books);
     const read=store.get('lidos:'+id,[]), done=read.includes(dayNum);
     html+=`<p class="progresso">Progresso: ${read.length} de ${plan.days} dias lidos (${Math.round(read.length/plan.days*100)}%)</p>
     <div class="controles">
@@ -697,7 +715,7 @@ async function showChapter(nr,ch,highlightVerse){
   store.set('livre',{nr,ch});
   $('#conteudo-livre').innerHTML='<p>Carregando…</p>';
   try{
-    $('#conteudo-livre').innerHTML=await portionHtml(`${b.name} ${ch}`)+videosHtml([b.name]);
+    $('#conteudo-livre').innerHTML=await portionHtml(`${b.name} ${ch}`)+videosHtml([b.name])+exposicoesHtml([b.name]);
     bindVerses();
     if(highlightVerse){
       const el=$(`.versiculo[data-ref="${b.name} ${ch}.${highlightVerse}"]`);
@@ -998,7 +1016,7 @@ function carregarHinos(){
   if(typeof HYMNS!=='undefined'){preencherTemasHino();return Promise.resolve();}
   if(!_hinosCarregando)_hinosCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='hymns.js?v=20261224-vidro';
+    s.src='hymns.js?v=20261224-exposicoes';
     s.onload=()=>{preencherTemasHino();res();};
     s.onerror=()=>{_hinosCarregando=null;rej(new Error('Não foi possível carregar o hinário. Confira a internet e tente de novo.'));};
     document.head.appendChild(s);
@@ -1352,7 +1370,7 @@ function carregarConfessionais(){
   if(window.CONFESSIONAIS)return Promise.resolve(window.CONFESSIONAIS);
   if(!_confCarregando)_confCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='confessionais.js?v=20261224-vidro';
+    s.src='confessionais.js?v=20261224-exposicoes';
     s.onload=()=>res(window.CONFESSIONAIS);
     s.onerror=()=>rej(new Error('Não foi possível carregar os documentos. Confira a internet e tente de novo.'));
     document.head.appendChild(s);

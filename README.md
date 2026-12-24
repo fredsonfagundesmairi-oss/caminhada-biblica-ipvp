@@ -68,6 +68,9 @@ Versão do site **fora do Muse, sem a barra do Muse**, pronta para publicar.
 - `fotos/` — conselho e galeria dos pastores
 - `app.js` — funcionamento do site
 - `data.js` — livros, plano anual, aniversariantes, datas especiais e planos
+- `series-expositivas.js` — exposições por livro (Augustus Nicodemus/PIPR e
+  Hernandes Dias Lopes/IPP), bloco "Exposição do livro" ao final do capítulo
+  e das leituras dos planos, só por link para o YouTube
 - `igreja.jpg` — foto da congregação
 - `manifest.webmanifest` e `icone.svg` — para instalar como programa no celular
 
