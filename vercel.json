@@ -1,0 +1,16 @@
+{
+  "headers": [
+    {
+      "source": "/(index.html|styles.css|app.js|data.js|hymns.js)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate" }
+      ]
+    }
+  ]
+}

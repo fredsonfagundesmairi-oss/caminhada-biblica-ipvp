@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Caminhada Bíblica IPVP 2027</title>
 <meta name="description" content="Ler a Bíblia inteira em 2027 com a Igreja Presbiteriana de Várzea do Poço-BA: leitura diária, planos, Bíblia livre e Hinário Novo Cântico.">
-<meta name="theme-color" content="#1E3A5F">
+<meta name="theme-color" content="#f4f7fb">
+<meta name="color-scheme" content="light only">
+<script>try{localStorage.removeItem("tema");document.documentElement.style.colorScheme="light";}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=20261224-claro">
+<link rel="stylesheet" href="styles.css?v=20261224-claro2">
 </head>
 <body>
 <div class="faixa-logo">
@@ -67,7 +69,13 @@
   </section>
 
   <section id="hoje" class="secao">
-    <div id="leitura-aberta">
+    <div id="leitura-fechada">
+      <button class="comece-leitura" data-abrir="leitura" type="button">
+        <strong>COMECE AGORA SUA LEITURA DIÁRIA AQUI</strong>
+        <small id="leitura-resumo">Leitura do dia</small>
+      </button>
+    </div>
+    <div id="leitura-aberta" hidden>
       <h2 id="titulo-dia">Leitura do dia</h2>
       <div class="controles">
         <button id="dia-anterior" type="button">← Dia anterior</button>
@@ -80,10 +88,6 @@
       <div id="conteudo-dia"><p>Carregando a leitura…</p></div>
       <button id="li-hoje" class="grande primario" type="button">✓ Li hoje</button>
       <button class="fechar-bloco" data-fechar="leitura" type="button">Fechar leitura</button>
-    </div>
-    <div id="leitura-fechada" class="barrinha" hidden>
-      <span id="leitura-resumo">Leitura do dia</span>
-      <button class="primario" data-abrir="leitura" type="button">Abrir leitura</button>
     </div>
   </section>
 
@@ -255,8 +259,8 @@
   <p class="credito">Vídeos de introdução dos livros: Projeto Bíblico (BibleProject em português), apenas por link para o YouTube.</p>
 </footer>
 
-<script src="data.js?v=20261224-claro"></script>
-<script src="hymns.js?v=20261224-claro"></script>
-<script src="app.js?v=20261224-claro"></script>
+<script src="data.js?v=20261224-claro2"></script>
+<script src="hymns.js?v=20261224-claro2"></script>
+<script src="app.js?v=20261224-claro2"></script>
 </body>
 </html>

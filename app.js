@@ -130,8 +130,17 @@ async function showDay(dateStr){
     const prevDay=ANNUAL[day.day-2], novos=day.bookNames.filter(n=>!prevDay||!prevDay.bookNames.includes(n));
     $('#conteudo-dia').innerHTML=at+nt+explanation(day.bookNames)+prayerHtml(dateStr,day.bookNames)+videosHtml(novos);
   }catch(e){$('#conteudo-dia').innerHTML=`<p>${esc(e.message)}</p>`;}
-  updateAnnualProgress(); bindVerses();
+  updateAnnualProgress(); bindVerses(); atualizarResumoLeitura();
 }
+function atualizarResumoLeitura(){
+  const d=ANNUAL.find(x=>x.date===currentDate); if(!d)return;
+  const [ano,mes,dia]=currentDate.split('-').map(Number);
+  const semana=new Date(ano,mes-1,dia).toLocaleDateString('pt-BR',{weekday:'long'});
+  const lido=store.get('lidos:anual',[]).includes(currentDate);
+  $('#leitura-resumo').textContent=`${semana}, ${dia} de ${MESES[mes-1]} · ${d.atReference} · ${d.ntReference}${lido?' · ✓ lido':''}`;
+}
+function abrirLeitura(){$('#leitura-aberta').hidden=false;$('#leitura-fechada').hidden=true;}
+function recolherLeitura(){$('#leitura-aberta').hidden=true;$('#leitura-fechada').hidden=false;atualizarResumoLeitura();}
 function updateAnnualProgress(){
   const read=store.get('lidos:anual',[]);
   $('#progresso-anual').textContent=`Progresso: ${read.length} de 365 dias lidos (${Math.round(read.length/365*100)}%)`;
@@ -140,8 +149,11 @@ function updateAnnualProgress(){
 }
 $('#li-hoje').onclick=()=>{
   let read=store.get('lidos:anual',[]);
-  read=read.includes(currentDate)?read.filter(d=>d!==currentDate):[...read,currentDate];
+  const marcando=!read.includes(currentDate);
+  read=marcando?[...read,currentDate]:read.filter(d=>d!==currentDate);
   store.set('lidos:anual',read); updateAnnualProgress();
+  if(marcando){recolherLeitura();$('#hoje').scrollIntoView({behavior:'smooth'});}
+  else atualizarResumoLeitura();
 };
 function shiftDay(n){
   const d=new Date(currentDate+'T12:00:00'); d.setDate(d.getDate()+n);
@@ -191,11 +203,22 @@ function renderPlans(){
   }).join('');
   $$('#lista-planos [data-plano]').forEach(b=>b.onclick=()=>showPlanDay(b.dataset.plano,store.get('dia:'+b.dataset.plano,1)));
 }
-async function showPlanDay(id,dayNum){
+async function showPlanDay(id,dayNum,aberto){
   const plan=ALTPLANS.find(p=>p.id===id);
   dayNum=Math.min(Math.max(dayNum,1),plan.days);
   store.set('dia:'+id,dayNum);
   const box=$('#conteudo-plano');
+  if(!aberto){ // recolhido: só o botão de começar
+    let refs='';
+    try{const portions=await planPortions(plan);refs=portions[dayNum-1].refs.join(' · ');}catch(e){}
+    const lido=store.get('lidos:'+id,[]).includes(dayNum);
+    box.innerHTML=`<button class="comece-leitura" id="plano-comece" type="button">
+      <strong>COMECE AGORA SUA LEITURA DIÁRIA AQUI</strong>
+      <small>${esc(plan.title)} — dia ${dayNum} de ${plan.days}${refs?' · '+esc(refs):''}${lido?' · ✓ lido':''}</small></button>`;
+    box.scrollIntoView({behavior:'smooth'});
+    $('#plano-comece').onclick=()=>showPlanDay(id,dayNum,true);
+    return;
+  }
   box.innerHTML=`<h3>${esc(plan.title)} — dia ${dayNum} de ${plan.days}</h3><p>Carregando a leitura…</p>`;
   box.scrollIntoView({behavior:'smooth'});
   try{
@@ -212,16 +235,20 @@ async function showPlanDay(id,dayNum){
       <button id="plano-anterior" type="button">← Dia anterior</button>
       <button id="plano-li" class="primario" type="button">${done?'✓ Lido — desmarcar':'✓ Li hoje'}</button>
       <button id="plano-seguinte" type="button">Dia seguinte →</button>
+      <button id="plano-fechar" type="button">Fechar leitura</button>
       <button id="plano-voltar" type="button">Voltar ao plano anual</button>
     </div>`;
     box.innerHTML=html; bindVerses();
-    $('#plano-anterior').onclick=()=>showPlanDay(id,dayNum-1);
-    $('#plano-seguinte').onclick=()=>showPlanDay(id,dayNum+1);
+    $('#plano-anterior').onclick=()=>showPlanDay(id,dayNum-1,true);
+    $('#plano-seguinte').onclick=()=>showPlanDay(id,dayNum+1,true);
+    $('#plano-fechar').onclick=()=>showPlanDay(id,dayNum,false);
     $('#plano-voltar').onclick=()=>{$('#hoje').scrollIntoView({behavior:'smooth'});};
     $('#plano-li').onclick=()=>{
       let r=store.get('lidos:'+id,[]);
-      r=r.includes(dayNum)?r.filter(d=>d!==dayNum):[...r,dayNum];
-      store.set('lidos:'+id,r); renderPlans(); showPlanDay(id,dayNum);
+      const marcando=!r.includes(dayNum);
+      r=marcando?[...r,dayNum]:r.filter(d=>d!==dayNum);
+      store.set('lidos:'+id,r); renderPlans();
+      showPlanDay(id,dayNum,!marcando); // marcou "Li hoje": recolhe
     };
   }catch(e){box.innerHTML=`<p>${esc(e.message)}</p>`;}
 }
@@ -353,7 +380,7 @@ $('#baixar-lembrete').onclick=()=>{
   'SUMMARY:Ler a Bíblia — Caminhada Bíblica IPVP','DESCRIPTION:Leitura do dia: https://is.gd/ipvp2027','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='lembrete-caminhada-biblica.ics';a.click();
 };
-document.body.classList.remove('escuro'); store.set('tema','claro');
+document.body.classList.remove('escuro'); try{localStorage.removeItem('tema');}catch(e){} document.documentElement.style.colorScheme='light';
 let fonte=store.get('fonte',17); if(fonte>=19)fonte=17;
 const aplicarFonte=()=>{document.documentElement.style.setProperty('--fonte',fonte+'px');store.set('fonte',fonte);};
 $('#fonte-maior').onclick=()=>{fonte=Math.min(fonte+2,30);aplicarFonte();};
@@ -380,12 +407,13 @@ function fecharMenu(){menuLateral.classList.remove('aberto');menuFundo.hidden=tr
 $('#abrir-menu').onclick=abrirMenu;
 $('#fechar-menu').onclick=fecharMenu;
 menuFundo.onclick=fecharMenu;
-$$('[data-ir]').forEach(b=>b.onclick=()=>{fecharMenu();document.getElementById(b.dataset.ir).scrollIntoView({behavior:'smooth'});});
+$$('[data-ir]').forEach(b=>b.onclick=()=>{fecharMenu();if(b.dataset.ir==='hoje')abrirLeitura();document.getElementById(b.dataset.ir).scrollIntoView({behavior:'smooth'});});
+$('#atalho-leitura').onclick=e=>{e.preventDefault();abrirLeitura();$('#hoje').scrollIntoView({behavior:'smooth'});};
 $$('[data-fechar]').forEach(b=>b.onclick=()=>{
   const alvo=b.dataset.fechar;
   document.getElementById(alvo+'-aberto').hidden=true;
   document.getElementById(alvo+'-fechado').hidden=false;
-  if(alvo==='leitura'){const d=ANNUAL.find(x=>x.date===currentDate);$('#leitura-resumo').textContent=d?`Leitura de ${currentDate.split('-').reverse().join('/')}: ${d.atReference} · ${d.ntReference}`:'Leitura do dia';}
+  if(alvo==='leitura')atualizarResumoLeitura();
 });
 $$('[data-abrir]').forEach(b=>b.onclick=()=>{
   const alvo=b.dataset.abrir;
