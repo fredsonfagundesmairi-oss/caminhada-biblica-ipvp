@@ -100,7 +100,7 @@ function videoId(url){const m=url.match(/[?&]v=([\w-]{6,})/);return m?m[1]:null;
 function videoCard(v){
   const id=videoId(v.url);
   const thumb=id?`<span class="video-thumb"><img loading="lazy" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""><span class="play"><i>▶</i></span></span>`:'';
-  return `<a class="video-card" target="_blank" rel="noopener" href="${esc(v.url)}">${thumb}<span><strong>Conheça o livro: ${esc(v.title)}</strong><br><small>Projeto Bíblico · toque para assistir no YouTube</small></span></a>`;
+  return `<a class="video-card" target="_blank" rel="noopener" href="${esc(v.url)}">${thumb}<span class="video-texto"><strong>Conheça o livro: ${esc(v.title)}</strong><small>Projeto Bíblico · assistir no YouTube</small></span></a>`;
 }
 function videosHtml(bookNames){
   const cards=[];
@@ -127,7 +127,8 @@ async function showDay(dateStr){
   $('#conteudo-dia').innerHTML='<p>Carregando a leitura…</p>';
   try{
     const at=await portionHtml(day.atReference), nt=await portionHtml(day.ntReference);
-    $('#conteudo-dia').innerHTML=at+nt+explanation(day.bookNames)+prayerHtml(dateStr,day.bookNames)+videosHtml(day.bookNames);
+    const prevDay=ANNUAL[day.day-2], novos=day.bookNames.filter(n=>!prevDay||!prevDay.bookNames.includes(n));
+    $('#conteudo-dia').innerHTML=at+nt+explanation(day.bookNames)+prayerHtml(dateStr,day.bookNames)+videosHtml(novos);
   }catch(e){$('#conteudo-dia').innerHTML=`<p>${esc(e.message)}</p>`;}
   updateAnnualProgress(); bindVerses();
 }
@@ -203,7 +204,8 @@ async function showPlanDay(id,dayNum){
     for(const ref of portion.refs)html+=await portionHtml(ref);
     // data correspondente em 2027 para aniversários e datas especiais
     const date=new Date(2027,0,dayNum).toISOString().slice(0,10);
-    html+=explanation(portion.books)+prayerHtml(date,portion.books)+videosHtml(portion.books);
+    const prevPortion=portions[dayNum-2], novos=portion.books.filter(n=>!prevPortion||!prevPortion.books.includes(n));
+    html+=explanation(portion.books)+prayerHtml(date,portion.books)+videosHtml(novos);
     const read=store.get('lidos:'+id,[]), done=read.includes(dayNum);
     html+=`<p class="progresso">Progresso: ${read.length} de ${plan.days} dias lidos (${Math.round(read.length/plan.days*100)}%)</p>
     <div class="controles">
@@ -337,7 +339,7 @@ $('#ver-mes').onclick=()=>{
   $('#ver-mes').textContent=box.hidden?'Ver o mês todo':'Fechar o mês';
 };
 
-// ---------- Lembrete, tema, fonte, instalação, navegação ----------
+// ---------- Lembrete, fonte, instalação, navegação ----------
 function reminderLinks(){
   const hora=$('#hora-lembrete').value||'06:00', [h,m]=hora.split(':');
   const ini=`20270101T${h}${m}00`, fim=`20270101T${h}${String(+m+15).padStart(2,'0')}00`;
@@ -351,12 +353,8 @@ $('#baixar-lembrete').onclick=()=>{
   'SUMMARY:Ler a Bíblia — Caminhada Bíblica IPVP','DESCRIPTION:Leitura do dia: https://is.gd/ipvp2027','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='lembrete-caminhada-biblica.ics';a.click();
 };
-$('#tema').onclick=()=>{
-  const escuro=document.body.classList.toggle('escuro');
-  $('#tema').textContent=escuro?'☀️ Claro':'🌙 Escuro'; store.set('tema',escuro?'escuro':'claro');
-};
-if(store.get('tema','claro')==='escuro')$('#tema').click();
-let fonte=store.get('fonte',19);
+document.body.classList.remove('escuro'); store.set('tema','claro');
+let fonte=store.get('fonte',17); if(fonte>=19)fonte=17;
 const aplicarFonte=()=>{document.documentElement.style.setProperty('--fonte',fonte+'px');store.set('fonte',fonte);};
 $('#fonte-maior').onclick=()=>{fonte=Math.min(fonte+2,30);aplicarFonte();};
 $('#fonte-menor').onclick=()=>{fonte=Math.max(fonte-2,15);aplicarFonte();};
@@ -452,9 +450,6 @@ $('#ler-mais-historia').onclick=()=>{
   $('#ler-mais-historia').textContent=t.hidden?'Leia mais':'Fechar';
 };
 
-// ---------- Introduções ----------
-$('#lista-introducoes').innerHTML=BOOKS.map(b=>b.videos&&b.videos.length?b.videos.map(videoCard).join(''):'').join('');
-
 // ---------- Carrosséis ----------
 $$('[data-carrossel]').forEach(car=>{
   let timer=setInterval(()=>{car.scrollBy({left:car.clientWidth*0.8,behavior:'smooth'});if(car.scrollLeft+car.clientWidth>=car.scrollWidth-10)car.scrollTo({left:0,behavior:'smooth'});},4000);
@@ -466,7 +461,7 @@ $$('[data-carrossel]').forEach(car=>{
 });
 
 // ---------- Hinário Novo Cântico ----------
-let fonteHino=store.get('fonte-hino',19);
+let fonteHino=store.get('fonte-hino',17); if(fonteHino>=19)fonteHino=17;
 const aplicarFonteHino=()=>{document.documentElement.style.setProperty('--fonte-hino',fonteHino+'px');store.set('fonte-hino',fonteHino);};
 aplicarFonteHino();
 $('#tema-hino').innerHTML='<option value="">Todos os temas</option>'+HYMN_THEMES.map(t=>`<option>${esc(t)}</option>`).join('');
