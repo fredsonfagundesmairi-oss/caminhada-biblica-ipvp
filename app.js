@@ -1104,7 +1104,7 @@ function carregarHinos(){
   if(typeof HYMNS!=='undefined'){preencherTemasHino();return Promise.resolve();}
   if(!_hinosCarregando)_hinosCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='hymns.js?v=20261224-atualizacao-pwa';
+    s.src='hymns.js?v=20261224-cartao-iniciar';
     s.onload=()=>{preencherTemasHino();res();};
     s.onerror=()=>{_hinosCarregando=null;rej(new Error('Não foi possível carregar o hinário. Confira a internet e tente de novo.'));};
     document.head.appendChild(s);
@@ -1458,7 +1458,7 @@ function carregarConfessionais(){
   if(window.CONFESSIONAIS)return Promise.resolve(window.CONFESSIONAIS);
   if(!_confCarregando)_confCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='confessionais.js?v=20261224-atualizacao-pwa';
+    s.src='confessionais.js?v=20261224-cartao-iniciar';
     s.onload=()=>res(window.CONFESSIONAIS);
     s.onerror=()=>rej(new Error('Não foi possível carregar os documentos. Confira a internet e tente de novo.'));
     document.head.appendChild(s);

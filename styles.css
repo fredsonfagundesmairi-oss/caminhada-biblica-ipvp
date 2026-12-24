@@ -223,6 +223,22 @@ footer{color:var(--texto);background:#e9f3fc url('fundo-pagina.png') 0 0/48px 48
 .comece-leitura .comece-progresso{display:inline-block;color:#16324f;font-weight:700;font-size:.8rem;
   background:linear-gradient(180deg,#f6e7c3,#ecd9a8);border-radius:999px;padding:.22em .9em;margin-top:.55rem}
 .comece-leitura:hover{border-color:#f0c268}
+/* Ícone de iniciar no cartão do plano: play bem visível, cartão inteiro clicável */
+.comece-iniciar{display:flex;align-items:center;justify-content:center;gap:.7rem;margin-top:.9rem;
+  font-family:var(--sans);font-weight:800;font-size:1rem;letter-spacing:.02em;color:#ffffff}
+.comece-play{flex:0 0 58px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;
+  color:#16324f;background:radial-gradient(circle at 32% 28%,#f8dc9a,#e3ac4a 68%,#c9971c);border:2px solid rgba(255,255,255,.85);
+  box-shadow:0 10px 24px rgba(0,0,0,.35),0 0 0 6px rgba(227,172,74,.18),inset 0 1px 0 rgba(255,255,255,.65);
+  animation:comece-pulso 2.4s ease-in-out infinite}
+.comece-play svg{width:27px;height:27px;margin-left:4px;fill:currentColor}
+.comece-leitura:hover .comece-play,.comece-leitura:active .comece-play{transform:scale(1.06)}
+.comece-leitura:focus-visible{outline:3px solid #ffffff;outline-offset:3px}
+@keyframes comece-pulso{0%,100%{box-shadow:0 10px 24px rgba(0,0,0,.35),0 0 0 0 rgba(227,172,74,.55),inset 0 1px 0 rgba(255,255,255,.65)}
+  50%{box-shadow:0 10px 24px rgba(0,0,0,.35),0 0 0 10px rgba(255,255,255,0),inset 0 1px 0 rgba(255,255,255,.65)}}
+@media(prefers-reduced-motion:reduce){.comece-play{animation:none}}
+html[data-tema="escuro"] .comece-iniciar{color:#ffffff}
+html[data-tema="escuro"] .comece-play{border-color:rgba(255,255,255,.9);
+  box-shadow:0 10px 26px rgba(0,0,0,.65),0 0 22px rgba(227,172,74,.55),inset 0 1px 0 rgba(255,255,255,.65)}
 /* Aniversariantes como a tabela de referência: datas azuis, nomes cinza-azulados */
 #lista-semana ul,#lista-aniversariantes ul{list-style:none;padding:0;margin:.3rem 0}
 #lista-semana li,#lista-aniversariantes li{padding:.32rem .1rem;font-family:var(--sans);font-size:.95rem;color:#54687c}
