@@ -301,3 +301,6 @@ button,.botao{transition:transform .12s ease,border-color .15s ease,background-c
 .cartao-acoes a.acao-icone img{width:34px;height:34px;object-fit:contain;display:block}
 .icone-inline{width:1.05em;height:1.05em;object-fit:contain;vertical-align:-.18em}
 .parabens{font-size:1.05rem;line-height:1;padding:.32em .5em}
+
+.conselho-whatsapp{background:none!important;box-shadow:none!important;padding:0!important;display:inline-flex}
+.conselho-whatsapp img{width:44px;height:44px;display:block}
