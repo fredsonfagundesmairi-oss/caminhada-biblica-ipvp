@@ -354,7 +354,7 @@ function aniversariantesDaSemana(){
 function parabensLink(a){
   const primeiro=a.name.replace(/^Pr\.\s*/,'').split(' ')[0];
   const texto=`🎂 Feliz aniversário, ${primeiro}! Que Deus abençoe ricamente a sua vida, com saúde, paz e alegria. Parabéns pelo seu dia! 🙏\n\n${ASSINATURA}`;
-  return `<a class="parabens" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(texto)}">🎂 Mandar parabéns</a>`;
+  return `<a class="parabens" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(texto)}" aria-label="Mandar parabéns" title="Mandar parabéns">🎂</a>`;
 }
 function linhaAniversariante(a){
   const hoje=new Date(); const isHoje=hoje.getMonth()+1===a.month&&hoje.getDate()===a.day;
@@ -470,9 +470,9 @@ $('#voltar-topo').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
   const hora=min?`${melhor.data.getHours()}h${String(min).padStart(2,'0')}`:`${melhor.data.getHours()}h`;
   const rotulo=/Reunião Ordinária/.test(melhor.nome)?'Próxima programação':'Próximo culto';
   $('#proximo-culto').innerHTML=`<span class="cartao-rotulo">⛪ ${rotulo}</span><span class="cartao-titulo">${esc(melhor.nome)} — ${esc(quando)}, ${hora}</span><span class="cartao-detalhe">Av. Durval Gama, 17</span><span class="cartao-acoes">
-  <a href="https://www.google.com/maps/search/?api=1&query=Av.+Durval+Gama%2C+17%2C+V%C3%A1rzea+do+Po%C3%A7o-BA" target="_blank" rel="noopener">Como chegar</a>
-  <a href="https://wa.me/5574999829797" target="_blank" rel="noopener">Falar no WhatsApp</a>
-  <a href="https://wa.me/5574999829797?text=${encodeURIComponent('Olá, gostaria de fazer um pedido de oração.')}" target="_blank" rel="noopener">Pedido de oração</a></span>`;
+  <a class="acao-icone" href="https://www.google.com/maps/search/?api=1&query=Av.+Durval+Gama%2C+17%2C+V%C3%A1rzea+do+Po%C3%A7o-BA" target="_blank" rel="noopener" aria-label="Como chegar" title="Como chegar"><img src="icone-localizacao.png" alt=""></a>
+  <a class="acao-icone" href="https://wa.me/5574999829797" target="_blank" rel="noopener" aria-label="Falar no WhatsApp" title="Falar no WhatsApp"><img src="icone-whatsapp.png" alt=""></a>
+  <a class="acao-icone" href="https://wa.me/5574999829797?text=${encodeURIComponent('Olá, gostaria de fazer um pedido de oração.')}" target="_blank" rel="noopener" aria-label="Pedido de oração" title="Pedido de oração"><img src="icone-oracao.png" alt=""></a></span>`;
 })();
 
 // Nota de fim de ano some depois de 31/12/2026
@@ -581,8 +581,8 @@ $('#busca-rapida-form').onsubmit=e=>{
   var hoje=new Date(); hoje.setHours(0,0,0,0);
   var inicio=new Date(2027,0,1);
   var dias=Math.round((inicio-hoje)/86400000);
-  if(dias>1) el.textContent='Começa em 1º de janeiro de 2027 · faltam '+dias+' dias';
-  else if(dias===1) el.textContent='Começa em 1º de janeiro de 2027 · falta 1 dia';
+  if(dias>1) el.innerHTML='Começa 1º de janeiro de 2027 · <img class="icone-inline" src="icone-ampulheta.png" alt=""> faltam '+dias+' dias';
+  else if(dias===1) el.innerHTML='Começa 1º de janeiro de 2027 · <img class="icone-inline" src="icone-ampulheta.png" alt=""> falta 1 dia';
   else if(dias===0) el.textContent='Começa hoje, 1º de janeiro de 2027!';
   else el.textContent='Caminhada Bíblica 2027 · leitura de hoje';
 })();
