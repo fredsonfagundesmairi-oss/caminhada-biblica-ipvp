@@ -478,15 +478,30 @@ $('#ler-mais-historia').onclick=()=>{
   $('#ler-mais-historia').textContent=t.hidden?'Leia mais':'Fechar';
 };
 
-// ---------- Carrosséis ----------
-$$('[data-carrossel]').forEach(car=>{
-  let timer=setInterval(()=>{car.scrollBy({left:car.clientWidth*0.8,behavior:'smooth'});if(car.scrollLeft+car.clientWidth>=car.scrollWidth-10)car.scrollTo({left:0,behavior:'smooth'});},4000);
-  car.addEventListener('pointerdown',()=>clearInterval(timer),{once:true});
-  car.querySelectorAll('img').forEach(img=>{
-    let toques=0;
-    img.onclick=()=>{toques++;if(toques>=2){toques=0;window.open(img.src,'_blank');}setTimeout(()=>toques=0,600);};
+// ---------- Galerias: miniaturas visíveis, toque amplia com baixar ----------
+(function(){
+  const caixa=document.createElement('div');
+  caixa.className='foto-ampliada'; caixa.hidden=true;
+  caixa.innerHTML=`<img alt=""><p class="foto-nome"></p>
+    <div class="foto-acoes"><a class="foto-baixar" download>⬇️ Baixar foto</a>
+    <button class="foto-fechar" type="button">Fechar</button></div>`;
+  document.body.appendChild(caixa);
+  const foto=caixa.querySelector('img'), nome=caixa.querySelector('.foto-nome'),
+        baixar=caixa.querySelector('.foto-baixar');
+  const fechar=()=>{caixa.hidden=true;document.body.style.overflow='';};
+  caixa.querySelector('.foto-fechar').onclick=fechar;
+  caixa.onclick=e=>{if(e.target===caixa)fechar();};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!caixa.hidden)fechar();});
+  $$('[data-galeria] img').forEach(img=>{
+    img.onclick=()=>{
+      foto.src=img.src; foto.alt=img.alt;
+      nome.textContent=img.alt||'';
+      baixar.href=img.src;
+      baixar.setAttribute('download',(img.alt||'foto-ipvp').replace(/[^\wÀ-ÿ -]/g,'').trim().replace(/\s+/g,'-').toLowerCase()+'.jpg');
+      caixa.hidden=false; document.body.style.overflow='hidden';
+    };
   });
-});
+})();
 
 // ---------- Hinário Novo Cântico ----------
 let fonteHino=store.get('fonte-hino',17); if(fonteHino>=19)fonteHino=17;
@@ -570,9 +585,6 @@ const BLOCOS=[
   ['instalar-secao','📲','Baixar no celular'],
   ['dizimos','💛','Dízimos e ofertas'],
   ['historia','📜','Nossa história'],
-  ['conselho','👥','Nosso conselho'],
-  ['pastores','⛪','Galeria dos pastores'],
-  ['fotos','🖼️','Fotos da igreja'],
   ['contato','✉️','Contatos']
 ];
 function fecharBlocos(exceto){
@@ -596,8 +608,10 @@ function abrirBloco(id,rolar){
 }
 (function montarBlocos(){
   const main=document.querySelector('main');
-  // ordem enxuta: versículo do mês (visível compacto), leitura recolhida, blocos
-  const ordem=['versiculo-mes','hoje',...BLOCOS.map(b=>b[0])];
+  // ordem enxuta: versículo do mês (visível compacto), leitura recolhida, blocos;
+  // galerias (conselho, pastores, fotos) ficam VISÍVEIS, sem recolher, antes dos contatos
+  const ids=BLOCOS.map(b=>b[0]);
+  const ordem=['versiculo-mes','hoje',...ids.slice(0,-1),'conselho','pastores','fotos',ids[ids.length-1]];
   ordem.forEach(id=>{const s=document.getElementById(id);if(s)main.appendChild(s);});
   for(const [id,icone,titulo] of BLOCOS){
     const s=document.getElementById(id); if(!s)continue;
