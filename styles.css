@@ -28,17 +28,17 @@ p{font-size:1rem;margin:.45em 0}
   display:flex;align-items:center;justify-content:space-between;padding:.45rem .85rem .55rem;position:relative;z-index:20}
 .logo{height:50px;max-width:70%;object-fit:contain;object-position:left center;
   filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
-.hamburguer{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.6);color:#fff;
-  font-size:1.05rem;width:40px;height:40px;flex:0 0 40px;border-radius:50%;cursor:pointer;line-height:1}
+.hamburguer{background:none;border:none;padding:6px;width:44px;height:44px;flex:0 0 44px;cursor:pointer;line-height:1}
+.hamburguer img{display:block;width:32px;height:auto}
 
-/* Abertura: foto clara, subtítulo serifado, pílulas empilhadas */
-.hero{position:relative;color:#fff;padding:1rem .9rem 1.6rem;
-  background:
-    linear-gradient(180deg,rgba(10,40,66,.38) 0%,rgba(10,40,66,0) 26%,rgba(10,40,66,0) 60%,rgba(9,58,80,.5) 90%,rgba(8,54,78,.82) 100%),
-    url('foto-principal.jpg') center 22%/cover no-repeat #0d2c4a}
-.hero-inner{position:relative}
-.subtitulo{font-family:var(--serif);text-align:center;font-size:1.12rem;line-height:1.4;font-weight:bold;
-  letter-spacing:.04em;margin:.1rem .2rem 6.5rem;text-shadow:0 2px 10px rgba(0,0,0,.6),0 1px 3px rgba(0,0,0,.8)}
+/* Abertura (pedido de Fredson 2026-12-24): foto do púlpito LIVRE, sem frase
+   e sem botões por cima; degradê só bem embaixo da foto (pé da mesa /
+   altura das pessoas sentadas para baixo), criando o espaço dos botões. */
+.hero{position:relative;color:#fff;padding:0 0 1.4rem;
+  background:#e9f3fc url('fundo-pagina.png') 0 0/48px 48px repeat}
+.hero-foto{display:block;width:100%;aspect-ratio:1080/1280;object-fit:cover;object-position:center top}
+.hero-inner{position:relative;margin:-8.5rem .9rem 0;padding:5.2rem 0 0;
+  background:linear-gradient(180deg,rgba(233,243,252,0) 0,rgba(233,243,252,.55) 3.2rem,rgba(233,243,252,.96) 6.2rem,#e9f3fc 8.5rem)}
 .acoes{display:grid;gap:.5rem}
 .acoes-grade{display:grid;grid-template-columns:1fr;gap:.5rem}
 .grande{font-family:var(--sans);font-size:.95rem;font-weight:600;text-align:left;width:100%;
@@ -184,9 +184,9 @@ button:hover,.botao:hover{border-color:var(--dourado)}
   border:1px solid var(--borda);border-radius:14px;text-decoration:none;color:var(--texto);background:#edf5fc url('fundo-interno.png') 0 0/48px 48px repeat}
 .contatos-icones span{font-size:1.3rem}
 .contatos-icones small{font-size:.74rem;font-family:var(--sans)}
-.voltar-topo{position:fixed;right:max(.9rem,calc(50% - 228px));bottom:.9rem;z-index:30;width:46px;height:46px;
-  border-radius:50%;background:linear-gradient(180deg,var(--petroleo-2),var(--petroleo));color:#fff;border:none;
-  font-size:1.25rem;box-shadow:0 5px 16px rgba(30,40,50,.3);cursor:pointer}
+.voltar-topo{position:fixed;right:max(.9rem,calc(50% - 228px));bottom:.9rem;z-index:30;width:50px;height:50px;
+  background:none;border:none;padding:0;cursor:pointer;filter:drop-shadow(0 5px 12px rgba(30,40,50,.35))}
+.voltar-topo img{display:block;width:50px;height:50px}
 .atalho-leitura{position:fixed;left:max(.9rem,calc(50% - 228px));bottom:.9rem;z-index:30;
   background:#fbf5e6 url('fundo-creme.png') 0 0/48px 48px repeat;color:#2c2a24;font-family:var(--sans);font-weight:700;
   font-size:.9rem;text-decoration:none;border-radius:999px;padding:.6em 1.05em;
@@ -198,7 +198,7 @@ footer{color:var(--texto);background:#e9f3fc url('fundo-pagina.png') 0 0/48px 48
 .credito{font-size:.78rem;opacity:.85}
 .hoje-destaque{font-weight:bold;background:#f7e8c8 url('fundo-areia.png') 0 0/48px 48px repeat;border-radius:7px;padding:.15em .45em}
 @media(max-width:520px){
-  .logo{height:46px}.subtitulo{font-size:1.02rem;margin-bottom:5.5rem}
+  .logo{height:46px}
   .agenda li{grid-template-columns:4.1em 3.4em 1fr;font-size:.9rem}
   .contatos-icones a{width:70px}
 }
