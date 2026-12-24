@@ -164,6 +164,7 @@ async function showDay(dateStr){
   const day=ANNUAL.find(d=>d.date===dateStr)||ANNUAL[0];
   const [ano,mes,dia]=dateStr.split('-').map(Number);
   const semana=new Date(ano,mes-1,dia).toLocaleDateString('pt-BR',{weekday:'long'});
+  const _dc=$('#data-curta'); if(_dc)_dc.textContent=`${dia} de ${MESES[mes-1].slice(0,3)}.`;
   $('#titulo-dia').textContent=`${semana}, ${dia} de ${MESES[mes-1]} de 2027 — dia ${day.day} de 365`;
   $('#conteudo-dia').innerHTML='<p>Carregando a leitura…</p>';
   try{
@@ -208,63 +209,206 @@ function shiftDay(n){
 }
 $('#dia-anterior').onclick=()=>shiftDay(-1);
 $('#dia-seguinte').onclick=()=>shiftDay(1);
+const _dataBtn=$('#data-btn'); if(_dataBtn)_dataBtn.onclick=()=>{const i=$('#data');try{i.showPicker();}catch(e){i.focus();i.click();}};
 $('#data').onchange=e=>{if(e.target.value)showDay(e.target.value);};
 
-// ---------- Ouvir a leitura (voz do aparelho) ----------
-let _audioLendo=false,_audioPausado=false,_audioFalas=[];
-function _audioBotoes(){
-  const ouvir=$('#ouvir-leitura'),pausar=$('#pausar-leitura'),parar=$('#parar-leitura');
-  if(!ouvir)return;
-  ouvir.hidden=_audioLendo; pausar.hidden=!_audioLendo; parar.hidden=!_audioLendo;
-  pausar.textContent=_audioPausado?'▶️ Continuar':'⏸️ Pausar';
+// ---------- Ouvir a leitura (voz do aparelho) — player elegante ----------
+// iOS Safari: a fala precisa nascer direto do toque (sem await antes), uma
+// frase curta de cada vez (fila longa trava), voz escolhida sem bloquear o
+// gesto e resume() periódico. Pausar = cancelar e retomar da frase atual
+// (o pause() do iPhone é instável).
+const _ICONE_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+const _ICONE_PAUSA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+const _playersAudio=[];
+let _vozPt=null,_vozesProntas=false;
+function _acharVozPt(){
+  if(!('speechSynthesis' in window))return null;
+  const vs=speechSynthesis.getVoices();
+  if(vs.length)_vozesProntas=true;
+  return vs.find(v=>/^pt[-_]BR/i.test(v.lang))||vs.find(v=>/^pt/i.test(v.lang))||null;
 }
-function pararLeituraAudio(){
-  if('speechSynthesis' in window)speechSynthesis.cancel();
-  _audioLendo=false;_audioPausado=false;_audioFalas=[];_audioBotoes();
+if('speechSynthesis' in window){
+  _vozPt=_acharVozPt();
+  speechSynthesis.addEventListener('voiceschanged',()=>{_vozPt=_acharVozPt();});
 }
-function _vozPortugues(){
-  return new Promise(res=>{
-    const achar=()=>{const vs=speechSynthesis.getVoices();
-      return vs.find(v=>/^pt[-_]BR/i.test(v.lang))||vs.find(v=>/^pt/i.test(v.lang))||null;};
-    const v=achar(); if(v||speechSynthesis.getVoices().length)return res(v);
-    let feito=false;
-    speechSynthesis.onvoiceschanged=()=>{if(!feito){feito=true;res(achar());}};
-    setTimeout(()=>{if(!feito){feito=true;res(achar());}},1200);
-  });
-}
-async function ouvirLeitura(){
-  const msg=$('#audio-msg');
-  const dizer=t=>{if(msg){msg.hidden=!t;msg.textContent=t||'';}};
-  if(!('speechSynthesis' in window)){
-    dizer('Este aparelho não tem leitura em voz alta. Sem problema: a leitura continua aqui na tela, com a letra do tamanho que você escolher.');
-    return;
+function _quebrarFrases(texto){
+  const frases=[];
+  for(const parte of String(texto).split(/(?<=[.!?;:])\s+/)){
+    let resto=parte.trim();
+    while(resto.length>180){
+      let corte=resto.lastIndexOf(',',180);
+      if(corte<80)corte=resto.lastIndexOf(' ',180);
+      if(corte<40)corte=180;
+      frases.push(resto.slice(0,corte+1).trim());
+      resto=resto.slice(corte+1).trim();
+    }
+    if(resto)frases.push(resto);
   }
-  const partes=[];
-  $$('#conteudo-dia .porcao').forEach(p=>{
-    const titulo=p.querySelector('h3'); if(titulo)partes.push(titulo.textContent+'.');
-    p.querySelectorAll('.versiculo').forEach(v=>partes.push(v.dataset.texto||v.textContent));
-  });
-  if(!partes.length){dizer('Aguarde o texto carregar e toque de novo em “Ouvir a leitura”.');return;}
-  pararLeituraAudio();
-  const voz=await _vozPortugues();
-  dizer(voz?'':'Seu celular não tem uma voz em português instalada, então a leitura pode sair com sotaque. Se ficar difícil de entender, toque em Parar.');
-  _audioLendo=true;_audioPausado=false;_audioBotoes();
-  partes.forEach((texto,i)=>{
-    const fala=new SpeechSynthesisUtterance(texto);
-    fala.lang='pt-BR'; fala.rate=.95; if(voz)fala.voice=voz;
-    if(i===partes.length-1)fala.onend=()=>{if(_audioLendo)pararLeituraAudio();};
-    fala.onerror=()=>{if(_audioLendo&&!speechSynthesis.speaking&&!speechSynthesis.pending)pararLeituraAudio();};
-    _audioFalas.push(fala); speechSynthesis.speak(fala);
-  });
+  return frases.filter(Boolean);
 }
-$('#ouvir-leitura').onclick=ouvirLeitura;
-$('#pausar-leitura').onclick=()=>{
-  if(!('speechSynthesis' in window))return;
-  if(_audioPausado){speechSynthesis.resume();_audioPausado=false;}
-  else{speechSynthesis.pause();_audioPausado=true;}
-  _audioBotoes();
-};
-$('#parar-leitura').onclick=pararLeituraAudio;
+function _fmtTempo(seg){
+  seg=Math.max(0,Math.round(seg));
+  return Math.floor(seg/60)+':'+String(seg%60).padStart(2,'0');
+}
+function criarPlayerAudio(prefixo,seletorConteudo){
+  const el=id=>document.getElementById(prefixo+id);
+  const btnPlay=el('play'),btnAnt=el('anterior'),btnSeg=el('seguinte'),
+        btnParar=el('parar'),btnVel=el('velocidade'),trilha=el('trilha'),
+        feito=el('feito'),bolinha=el('bolinha'),tAtual=el('tempo'),
+        tTotal=el('total'),msg=el('msg');
+  if(!btnPlay)return{parar(){}};
+  const P={frases:[],antes:[],totalChars:0,idx:0,lendo:false,pausado:false,
+           velocidade:1,geracao:0,inicioFrase:0,timer:null,errosSeguidos:0};
+  const dizer=t=>{if(msg){msg.hidden=!t;msg.textContent=t||'';}};
+  const segPorChar=()=>1/(14*P.velocidade); // ~14 caracteres/segundo em pt-BR
+  function charsOuvidos(){
+    if(!P.frases.length)return 0;
+    let c=P.antes[Math.min(P.idx,P.frases.length-1)]||0;
+    if(P.lendo&&!P.pausado&&P.frases[P.idx]){
+      const decorrido=(Date.now()-P.inicioFrase)/1000;
+      c+=Math.min(P.frases[P.idx].length,decorrido/segPorChar());
+    }
+    return Math.min(c,P.totalChars);
+  }
+  function desenhar(){
+    const frac=P.totalChars?charsOuvidos()/P.totalChars:0;
+    if(feito)feito.style.width=(frac*100)+'%';
+    if(bolinha)bolinha.style.left=(frac*100)+'%';
+    if(tAtual)tAtual.textContent=_fmtTempo(charsOuvidos()*segPorChar());
+    if(tTotal)tTotal.textContent=_fmtTempo(P.totalChars*segPorChar());
+    btnPlay.innerHTML=(P.lendo&&!P.pausado)?_ICONE_PAUSA:_ICONE_PLAY;
+    btnPlay.setAttribute('aria-label',P.lendo&&!P.pausado?'Pausar a leitura':
+      (P.pausado?'Continuar a leitura':'Ouvir a leitura'));
+    if(trilha)trilha.setAttribute('aria-valuenow',Math.round(frac*100));
+  }
+  function coletar(){
+    const frases=[];
+    $$(seletorConteudo+' .porcao').forEach(p=>{
+      const titulo=p.querySelector('h3');
+      if(titulo)frases.push(..._quebrarFrases(titulo.textContent+'.'));
+      p.querySelectorAll('.versiculo').forEach(v=>
+        frases.push(..._quebrarFrases(v.dataset.texto||v.textContent)));
+    });
+    P.frases=frases;P.antes=[];P.totalChars=0;
+    for(const f of frases){P.antes.push(P.totalChars);P.totalChars+=f.length+1;}
+    return frases.length;
+  }
+  function limparTimers(){if(P.timer){clearInterval(P.timer);P.timer=null;}}
+  function falarFrase(){
+    const geracao=++P.geracao;
+    const texto=P.frases[P.idx];
+    if(texto===undefined){terminar();return;}
+    const fala=new SpeechSynthesisUtterance(texto);
+    fala.lang='pt-BR';fala.rate=.95*P.velocidade;fala.volume=1;
+    const voz=_vozPt||_acharVozPt();
+    if(voz)fala.voice=voz;
+    P.inicioFrase=Date.now();
+    fala.onend=()=>{if(geracao!==P.geracao||!P.lendo||P.pausado)return;
+      P.errosSeguidos=0;P.idx++;falarFrase();};
+    fala.onerror=e=>{
+      if(geracao!==P.geracao||!P.lendo||P.pausado)return;
+      if(e&&(e.error==='canceled'||e.error==='interrupted'))return;
+      // erro de verdade: tenta a próxima frase, sem entrar em loop
+      if(++P.errosSeguidos>3){parar();dizer('A leitura em voz alta não funcionou neste aparelho agora. Toque no ▶ para tentar de novo.');return;}
+      P.idx++;falarFrase();
+    };
+    speechSynthesis.speak(fala);
+    desenhar();
+  }
+  function vigiar(){
+    limparTimers();
+    P.timer=setInterval(()=>{
+      if(!P.lendo||P.pausado)return;
+      // Chrome/Android às vezes pausa sozinho; iOS às vezes perde o onend
+      if(speechSynthesis.paused)speechSynthesis.resume();
+      const esperado=(P.frases[P.idx]||'').length*segPorChar()+6;
+      const decorrido=(Date.now()-P.inicioFrase)/1000;
+      if(decorrido>esperado&&!speechSynthesis.speaking&&!speechSynthesis.pending){
+        P.idx++;falarFrase();return;
+      }
+      desenhar();
+    },500);
+  }
+  function comecar(deIdx){
+    // chamado direto do toque: nada de await antes de falar (exigência do iOS)
+    if(!('speechSynthesis' in window)){
+      dizer('Este aparelho não tem leitura em voz alta. Sem problema: a leitura continua aqui na tela, com a letra do tamanho que você escolher.');
+      return;
+    }
+    if(!coletar()){
+      dizer('Aguarde o texto carregar e toque de novo no ▶.');
+      return;
+    }
+    _playersAudio.forEach(o=>{if(o!==api)o.parar();});
+    speechSynthesis.cancel();
+    P.idx=Math.min(Math.max(deIdx||0,0),P.frases.length-1);
+    P.lendo=true;P.pausado=false;P.errosSeguidos=0;
+    dizer(_vozesProntas&&!_vozPt?
+      'Seu celular não tem uma voz em português instalada, então a leitura pode sair com sotaque. Se ficar difícil de entender, toque em ■ para parar.':'');
+    falarFrase();vigiar();
+  }
+  function pausar(){
+    P.pausado=true;P.geracao++;
+    speechSynthesis.cancel();limparTimers();desenhar();
+  }
+  function continuar(){
+    P.pausado=false;
+    speechSynthesis.cancel();
+    falarFrase();vigiar();
+  }
+  function terminar(){
+    P.lendo=false;P.pausado=false;limparTimers();
+    P.idx=P.frases.length;desenhar();
+    setTimeout(()=>{if(!P.lendo){P.idx=0;desenhar();}},1200);
+  }
+  function parar(){
+    P.geracao++;P.lendo=false;P.pausado=false;P.idx=0;
+    limparTimers();
+    if('speechSynthesis' in window)speechSynthesis.cancel();
+    desenhar();
+  }
+  function pular(deltaFrases){
+    if(!P.frases.length){comecar(0);return;}
+    const novo=Math.min(Math.max(P.idx+deltaFrases,0),P.frases.length-1);
+    if(P.lendo&&!P.pausado){P.idx=novo;speechSynthesis.cancel();falarFrase();}
+    else if(P.pausado){P.idx=novo;desenhar();}
+    else comecar(novo);
+  }
+  btnPlay.onclick=()=>{
+    if(P.lendo&&!P.pausado)pausar();
+    else if(P.pausado)continuar();
+    else comecar(0);
+  };
+  if(btnAnt)btnAnt.onclick=()=>pular(-5);
+  if(btnSeg)btnSeg.onclick=()=>pular(5);
+  if(btnParar)btnParar.onclick=()=>{parar();dizer('');};
+  if(btnVel)btnVel.onclick=()=>{
+    P.velocidade=P.velocidade===1?1.25:1;
+    btnVel.textContent=P.velocidade===1?'1×':'1,25×';
+    if(P.lendo&&!P.pausado){speechSynthesis.cancel();falarFrase();}
+    desenhar();
+  };
+  if(trilha)trilha.onclick=e=>{
+    const r=trilha.getBoundingClientRect();
+    const frac=Math.min(Math.max((e.clientX-r.left)/r.width,0),1);
+    if(!P.frases.length)coletar();
+    if(!P.frases.length)return;
+    const alvo=frac*P.totalChars;
+    let i=P.antes.findIndex((c,j)=>alvo<c+(P.frases[j]||'').length);
+    if(i<0)i=P.frases.length-1;
+    if(P.lendo&&!P.pausado){P.idx=i;speechSynthesis.cancel();falarFrase();}
+    else if(P.pausado){P.idx=i;desenhar();}
+    else comecar(i);
+  };
+  desenhar();
+  const api={parar};
+  _playersAudio.push(api);
+  return api;
+}
+const _playerDia=criarPlayerAudio('player-dia-','#conteudo-dia');
+const _playerLivre=criarPlayerAudio('player-livre-','#conteudo-livre');
+function pararLeituraAudio(){_playerDia.parar();}
+function pararAudioLivre(){_playerLivre.parar();}
 
 
 // ---------- Outros planos ----------
@@ -367,6 +511,7 @@ function fillChapters(){
   $('#capitulo').innerHTML=Array.from({length:b.chapters},(_,i)=>`<option value="${i+1}">Capítulo ${i+1}</option>`).join('');
 }
 async function showChapter(nr,ch,highlightVerse){
+  if(typeof pararAudioLivre==='function')pararAudioLivre();
   const b=BOOKS.find(x=>x.nr===nr);
   $('#livro').value=nr; fillChapters(); $('#capitulo').value=ch;
   store.set('livre',{nr,ch});
@@ -673,7 +818,7 @@ function carregarHinos(){
   if(typeof HYMNS!=='undefined'){preencherTemasHino();return Promise.resolve();}
   if(!_hinosCarregando)_hinosCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='hymns.js?v=20261224-pwa-audio';
+    s.src='hymns.js?v=20261224-player';
     s.onload=()=>{preencherTemasHino();res();};
     s.onerror=()=>{_hinosCarregando=null;rej(new Error('Não foi possível carregar o hinário. Confira a internet e tente de novo.'));};
     document.head.appendChild(s);
@@ -1025,7 +1170,7 @@ function carregarConfessionais(){
   if(window.CONFESSIONAIS)return Promise.resolve(window.CONFESSIONAIS);
   if(!_confCarregando)_confCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='confessionais.js?v=20261224-pwa-audio';
+    s.src='confessionais.js?v=20261224-player';
     s.onload=()=>res(window.CONFESSIONAIS);
     s.onerror=()=>rej(new Error('Não foi possível carregar os documentos. Confira a internet e tente de novo.'));
     document.head.appendChild(s);

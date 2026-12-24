@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Caminhada IPVP">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=20261224-pwa-audio">
+<link rel="stylesheet" href="styles.css?v=20261224-player">
 </head>
 <body>
 <div class="faixa-logo">
@@ -41,14 +41,25 @@
       </div>
       <div id="leitura-aberta" hidden>
         <h2 id="titulo-dia">Leitura do dia</h2>
-        <div class="controles">
-          <button id="dia-anterior" type="button">← Dia anterior</button>
-          <input id="data" type="date" min="2027-01-01" max="2027-12-31" aria-label="Escolher a data">
-          <button id="dia-seguinte" type="button">Dia seguinte →</button>
-          <span class="fonte"><button id="fonte-menor" type="button" aria-label="Diminuir a letra">A−</button><button id="fonte-maior" type="button" aria-label="Aumentar a letra">A+</button></span>
-          <button class="fechar-bloco" data-fechar="leitura" type="button">Fechar leitura</button>
+        <div class="barra-leitura">
+          <button id="dia-anterior" class="barra-btn" type="button" aria-label="Dia anterior">‹ Ontem</button>
+          <button id="data-btn" class="barra-data" type="button" aria-label="Escolher a data"><span id="data-curta">1 de jan.</span></button>
+          <input id="data" class="data-oculta" type="date" min="2027-01-01" max="2027-12-31" aria-label="Escolher a data" tabindex="-1">
+          <button id="dia-seguinte" class="barra-btn" type="button" aria-label="Dia seguinte">Amanhã ›</button>
+          <span class="barra-fonte"><button id="fonte-menor" type="button" aria-label="Diminuir a letra">A−</button><button id="fonte-maior" type="button" aria-label="Aumentar a letra">A+</button></span>
+          <button class="barra-fechar fechar-bloco" data-fechar="leitura" type="button" aria-label="Fechar leitura">×</button>
         </div>
-        <div class="audio-leitura"><button id="ouvir-leitura" class="primario" type="button">🔊 Ouvir a leitura</button><button id="pausar-leitura" type="button" hidden>⏸️ Pausar</button><button id="parar-leitura" type="button" hidden>⏹️ Parar</button><p id="audio-msg" class="audio-msg" hidden></p></div>
+        <div class="player" aria-label="Ouvir a leitura">
+          <div class="player-linha"><span class="player-tempo" id="player-dia-tempo">0:00</span><div class="player-trilha" id="player-dia-trilha" role="slider" aria-label="Progresso da leitura em voz alta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="player-feito" id="player-dia-feito"></div><div class="player-bolinha" id="player-dia-bolinha"></div></div><span class="player-tempo" id="player-dia-total">0:00</span></div>
+          <div class="player-botoes">
+            <button class="player-lado" id="player-dia-velocidade" type="button" aria-label="Velocidade da leitura">1×</button>
+            <button class="player-nav" id="player-dia-anterior" type="button" aria-label="Voltar um trecho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+            <button class="player-play" id="player-dia-play" type="button" aria-label="Ouvir a leitura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+            <button class="player-nav" id="player-dia-seguinte" type="button" aria-label="Avançar um trecho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+            <button class="player-lado" id="player-dia-parar" type="button" aria-label="Parar a leitura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg></button>
+          </div>
+          <p id="player-dia-msg" class="audio-msg" hidden></p>
+        </div>
         <p id="progresso-anual" class="progresso"></p>
         <div id="conteudo-dia"><p>Carregando a leitura…</p></div>
         <button id="li-hoje" class="grande primario" type="button">✓ Li hoje</button>
@@ -172,6 +183,17 @@
       <select id="livro" aria-label="Escolher o livro"></select>
       <select id="capitulo" aria-label="Escolher o capítulo"></select>
     </div>
+    <div class="player" aria-label="Ouvir a leitura">
+          <div class="player-linha"><span class="player-tempo" id="player-livre-tempo">0:00</span><div class="player-trilha" id="player-livre-trilha" role="slider" aria-label="Progresso da leitura em voz alta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="player-feito" id="player-livre-feito"></div><div class="player-bolinha" id="player-livre-bolinha"></div></div><span class="player-tempo" id="player-livre-total">0:00</span></div>
+          <div class="player-botoes">
+            <button class="player-lado" id="player-livre-velocidade" type="button" aria-label="Velocidade da leitura">1×</button>
+            <button class="player-nav" id="player-livre-anterior" type="button" aria-label="Voltar um trecho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+            <button class="player-play" id="player-livre-play" type="button" aria-label="Ouvir a leitura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+            <button class="player-nav" id="player-livre-seguinte" type="button" aria-label="Avançar um trecho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+            <button class="player-lado" id="player-livre-parar" type="button" aria-label="Parar a leitura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg></button>
+          </div>
+          <p id="player-livre-msg" class="audio-msg" hidden></p>
+        </div>
     <div id="conteudo-livre"><p>Escolha um livro para começar.</p></div>
     <div class="controles">
       <button id="cap-anterior" type="button">← Capítulo anterior</button>
@@ -316,7 +338,7 @@
   <p class="credito">Vídeos de introdução dos livros: Projeto Bíblico (BibleProject em português), apenas por link para o YouTube.</p>
 </footer>
 
-<script src="data.js?v=20261224-pwa-audio"></script>
-<script src="app.js?v=20261224-pwa-audio"></script>
+<script src="data.js?v=20261224-player"></script>
+<script src="app.js?v=20261224-player"></script>
 </body>
 </html>
