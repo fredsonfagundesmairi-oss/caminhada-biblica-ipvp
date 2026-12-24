@@ -1,7 +1,7 @@
 {
   "headers": [
     {
-      "source": "/(index.html|styles.css|app.js|data.js|hymns.js)",
+      "source": "/(index.html|styles.css|app.js|data.js|hymns.js|fundo-pagina.png|fundo-cartao.png|fundo-interno.png|fundo-areia.png|fundo-creme.png|fundo-verde.png)",
       "headers": [
         { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate" }
       ]
