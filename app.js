@@ -138,6 +138,8 @@ function atualizarResumoLeitura(){
   const semana=new Date(ano,mes-1,dia).toLocaleDateString('pt-BR',{weekday:'long'});
   const lido=store.get('lidos:anual',[]).includes(currentDate);
   $('#leitura-resumo').textContent=`${semana}, ${dia} de ${MESES[mes-1]} · ${d.atReference} · ${d.ntReference}${lido?' · ✓ lido':''}`;
+  const lidos=store.get('lidos:anual',[]).length;
+  $('#leitura-progresso-resumo').textContent=`${lidos} de 365 dias lidos (${Math.round(lidos/365*100)}%)`;
 }
 function abrirLeitura(){$('#leitura-aberta').hidden=false;$('#leitura-fechada').hidden=true;}
 function recolherLeitura(){$('#leitura-aberta').hidden=true;$('#leitura-fechada').hidden=false;atualizarResumoLeitura();}
@@ -611,10 +613,11 @@ function abrirBloco(id,rolar){
   // ordem enxuta: versículo do mês (visível compacto), leitura recolhida, blocos;
   // galerias (conselho, pastores, fotos) ficam VISÍVEIS, sem recolher, antes dos contatos
   const ids=BLOCOS.map(b=>b[0]);
-  const ordem=['versiculo-mes','hoje',...ids.slice(0,-1),'conselho','pastores','fotos',ids[ids.length-1]];
+  const ordem=['hoje','versiculo-mes',...ids.slice(0,-1),'conselho','pastores','fotos',ids[ids.length-1]];
   ordem.forEach(id=>{const s=document.getElementById(id);if(s)main.appendChild(s);});
-  for(const [id,icone,titulo] of BLOCOS){
-    const s=document.getElementById(id); if(!s)continue;
+  const CORES=['petroleo','dourado','azul'];
+  BLOCOS.forEach(([id,icone,titulo],i)=>{
+    const s=document.getElementById(id); if(!s)return;
     s.classList.add('bloco');
     const corpo=document.createElement('div');
     corpo.className='bloco-corpo'; corpo.hidden=true;
@@ -622,7 +625,7 @@ function abrirBloco(id,rolar){
     const cabeca=document.createElement('button');
     cabeca.type='button'; cabeca.className='bloco-cabeca';
     cabeca.setAttribute('aria-expanded','false');
-    cabeca.innerHTML=`<span class="bloco-icone">${icone}</span><span class="bloco-titulo">${titulo}</span><span class="bloco-seta">⌄</span>`;
+    cabeca.innerHTML=`<span class="bloco-icone icone-${CORES[i%3]}">${icone}</span><span class="bloco-titulo">${titulo}</span><span class="bloco-seta">⌄</span>`;
     const fechar=document.createElement('button');
     fechar.type='button'; fechar.className='bloco-fechar'; fechar.textContent='Fechar';
     fechar.onclick=()=>{fecharBlocos(null);s.scrollIntoView({behavior:'smooth'});};
@@ -632,7 +635,7 @@ function abrirBloco(id,rolar){
       else abrirBloco(id,false);
     };
     s.appendChild(cabeca); s.appendChild(corpo);
-  }
+  });
   // aniversariantes: dentro do bloco já mostra o mês todo
   const mesTodo=$('#mes-todo'), verMes=$('#ver-mes');
   if(mesTodo){mesTodo.hidden=false;}
