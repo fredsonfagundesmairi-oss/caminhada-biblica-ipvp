@@ -1016,7 +1016,7 @@ function carregarHinos(){
   if(typeof HYMNS!=='undefined'){preencherTemasHino();return Promise.resolve();}
   if(!_hinosCarregando)_hinosCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='hymns.js?v=20261224-exposicoes';
+    s.src='hymns.js?v=20261224-barra-vidro';
     s.onload=()=>{preencherTemasHino();res();};
     s.onerror=()=>{_hinosCarregando=null;rej(new Error('Não foi possível carregar o hinário. Confira a internet e tente de novo.'));};
     document.head.appendChild(s);
@@ -1370,7 +1370,7 @@ function carregarConfessionais(){
   if(window.CONFESSIONAIS)return Promise.resolve(window.CONFESSIONAIS);
   if(!_confCarregando)_confCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='confessionais.js?v=20261224-exposicoes';
+    s.src='confessionais.js?v=20261224-barra-vidro';
     s.onload=()=>res(window.CONFESSIONAIS);
     s.onerror=()=>rej(new Error('Não foi possível carregar os documentos. Confira a internet e tente de novo.'));
     document.head.appendChild(s);
@@ -1587,14 +1587,19 @@ document.addEventListener('click',e=>{
 function _navAtivo(nome){
   $$('#nav-inferior [data-nav]').forEach(b=>b.classList.toggle('ativo',b.dataset.nav===nome));
 }
-$$('#nav-inferior [data-nav]').forEach(b=>b.onclick=()=>{
+// Delegação no document: funciona mesmo se a barra for movida no HTML
+// (a causa do defeito era a barra estar DEPOIS dos <script>: o onclick
+// era ligado numa lista vazia e nenhum toque respondia).
+document.addEventListener('click',e=>{
+  const b=e.target.closest('#nav-inferior [data-nav]'); if(!b)return;
   const alvo=b.dataset.nav; _navAtivo(alvo);
   if(alvo==='inicio')window.scrollTo({top:0,behavior:'smooth'});
   else if(alvo==='plano'){renderPlans();abrirBloco('planos',true);}
   else if(alvo==='biblia')abrirBloco('livre',true);
   else if(alvo==='hinario')abrirBloco('hinario',true);
   else if(alvo==='busca'){
-    $('#busca-unica').scrollIntoView({behavior:'smooth',block:'center'});
+    const alvoBusca=$('#busca-unica'); if(!alvoBusca)return;
+    alvoBusca.scrollIntoView({behavior:'smooth',block:'center'});
     setTimeout(()=>{const i=$('#busca-unica-input'); if(i)i.focus({preventScroll:true});},650);
   }
 });

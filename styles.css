@@ -429,7 +429,7 @@ body.player-flutuando .voltar-topo,body.player-flutuando .atalho-leitura{
    (pedido de Fredson 2026-12-24, inspirado em app de Bíblia, no nosso padrão claro) */
 :root{--altura-nav:calc(66px + env(safe-area-inset-bottom))}
 footer{padding-bottom:calc(7rem + env(safe-area-inset-bottom))}
-.nav-inferior{position:fixed;left:50%;transform:translateX(-50%);
+.nav-inferior{pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:fixed;left:50%;transform:translateX(-50%);
   bottom:calc(.55rem + env(safe-area-inset-bottom));z-index:34;
   width:min(460px,calc(100% - 1rem));display:flex;gap:.15rem;padding:.35rem .45rem;
   border:1px solid var(--borda);border-radius:24px;
@@ -438,9 +438,9 @@ footer{padding-bottom:calc(7rem + env(safe-area-inset-bottom))}
 .nav-inferior button{flex:1;min-width:0;min-height:54px;border:none;background:transparent;
   box-shadow:none;cursor:pointer;border-radius:18px;padding:.3rem .1rem;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.12rem;
-  font-family:var(--sans);color:var(--texto)}
-.nav-inferior svg{width:23px;height:23px;fill:currentColor;display:block}
-.nav-inferior small{font-size:.68rem;font-weight:600;line-height:1}
+  font-family:var(--sans);color:var(--navy-escuro);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.nav-inferior svg{pointer-events:none;width:23px;height:23px;fill:currentColor;display:block}
+.nav-inferior small{pointer-events:none;font-size:.72rem;font-weight:700;line-height:1}
 .nav-inferior button.ativo{color:#fff;background:linear-gradient(180deg,var(--petroleo-2),var(--petroleo));
   box-shadow:0 5px 14px rgba(20,40,60,.3)}
 .nav-inferior button:active{transform:scale(.96)}
@@ -503,47 +503,47 @@ body.player-flutuando .voltar-topo,body.player-flutuando .atalho-leitura{
    então o vidro continua claro e o texto escuro legível (público simples/
    idoso). Sem suporte a backdrop-filter, cai para o fundo claro sólido. */
 .nav-inferior,.player.flutuante,.barra,.aviso-atualizacao,.atalho-leitura{
-  background:rgba(255,255,255,.30) url('fundo-vidro.png') 0 0/48px 48px repeat;
+  background:rgba(255,255,255,.12) url('fundo-vidro.png') 0 0/48px 48px repeat;
   border:1px solid rgba(255,255,255,.78);
   box-shadow:0 14px 36px rgba(20,40,60,.30),0 3px 10px rgba(20,40,60,.14),
     inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.22);
-  -webkit-backdrop-filter:blur(18px) saturate(1.5);
-  backdrop-filter:blur(18px) saturate(1.5)}
+  -webkit-backdrop-filter:blur(22px) saturate(1.6);
+  backdrop-filter:blur(22px) saturate(1.6)}
 /* barra inferior um pouco mais translúcida, para o vidro aparecer ao rolar */
-.nav-inferior{background:rgba(255,255,255,.20) url('fundo-vidro-leve.png') 0 0/48px 48px repeat}
+.nav-inferior{background:rgba(255,255,255,.08) url('fundo-vidro-leve.png') 0 0/48px 48px repeat}
 .nav-inferior button.ativo{
   box-shadow:0 5px 14px rgba(20,40,60,.30),inset 0 1px 0 rgba(255,255,255,.45)}
 /* player flutuante mantém o filete dourado da identidade, agora em vidro */
 .player.flutuante{border-color:rgba(227,172,74,.70)}
 .player.flutuante .player-voz select{
-  background:rgba(255,255,255,.45) url('fundo-vidro-leve.png') 0 0/48px 48px repeat;
+  background:rgba(255,255,255,.22) url('fundo-vidro-leve.png') 0 0/48px 48px repeat;
   border-color:rgba(255,255,255,.85)}
 /* menu lateral: vidro escuro leve, texto branco continua bem legível */
 .menu-lateral{
-  background:rgba(13,44,74,.35) url('fundo-vidro-escuro.png') 0 0/48px 48px repeat;
+  background:rgba(13,44,74,.18) url('fundo-vidro-escuro.png') 0 0/48px 48px repeat;
   border-left:1px solid rgba(255,255,255,.28);
   box-shadow:-14px 0 40px rgba(0,0,0,.35),inset 1px 0 0 rgba(255,255,255,.18);
-  -webkit-backdrop-filter:blur(20px) saturate(1.4);
-  backdrop-filter:blur(20px) saturate(1.4)}
+  -webkit-backdrop-filter:blur(24px) saturate(1.5);
+  backdrop-filter:blur(24px) saturate(1.5)}
 .menu-fundo{background:rgba(16,30,44,.42);
   -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 /* voltar ao topo vira um disco de vidro atrás da seta de Fredson */
 .voltar-topo{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
-  background:rgba(255,255,255,.30) url('fundo-vidro.png') 0 0/48px 48px repeat;
+  background:rgba(255,255,255,.12) url('fundo-vidro.png') 0 0/48px 48px repeat;
   border:1px solid rgba(255,255,255,.78);filter:none;
   box-shadow:0 10px 26px rgba(20,40,60,.30),inset 0 1px 0 rgba(255,255,255,.95);
-  -webkit-backdrop-filter:blur(14px) saturate(1.5);
-  backdrop-filter:blur(14px) saturate(1.5)}
+  -webkit-backdrop-filter:blur(18px) saturate(1.6);
+  backdrop-filter:blur(18px) saturate(1.6)}
 .voltar-topo img{width:44px;height:44px}
 /* barra de controles da leitura aberta, vidro discreto dentro do cartão */
 .barra-leitura{
-  background:rgba(255,255,255,.35) url('fundo-vidro-leve.png') 0 0/48px 48px repeat;
+  background:rgba(255,255,255,.16) url('fundo-vidro-leve.png') 0 0/48px 48px repeat;
   border:1px solid rgba(255,255,255,.85);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 14px rgba(20,40,60,.10);
   -webkit-backdrop-filter:blur(10px) saturate(1.4);
   backdrop-filter:blur(10px) saturate(1.4)}
 /* fechar da foto ampliada em vidro sobre a foto */
-.foto-ampliada .foto-fechar{background:rgba(255,255,255,.14);
+.foto-ampliada .foto-fechar{background:rgba(255,255,255,.08);
   border-color:rgba(255,255,255,.55);
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 /* sem backdrop-filter: volta ao fundo claro sólido de antes (legível igual) */
