@@ -331,3 +331,23 @@ button,.botao,input,select{min-height:48px}
 .palavra{min-height:40px;padding:.3em .25em}
 .conselho-whatsapp{min-height:48px;align-items:center}
 .conselho-whatsapp img{width:48px;height:48px}
+
+
+/* 2ª parte 2026-12-24: ouvir a leitura, instalar (PWA), aviso de atualização */
+.audio-leitura{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.65rem 0}
+.audio-leitura button{min-height:48px;padding:.6em 1em;font-weight:700}
+.audio-msg{flex:1 1 100%;margin:.2rem 0}
+.instalar-passos{margin-top:.8rem;padding:.9rem 1rem;border-radius:14px;text-align:left;
+  background:#ffffff url('fundo-cartao.png') 0 0/48px 48px repeat}
+.instalar-passos h3{margin:.2rem 0 .5rem}
+.instalar-passos ol{margin:.3rem 0 .8rem;padding-left:1.4rem;line-height:1.55}
+.instalar-passos li{margin:.35rem 0}
+.instalar-passos [data-sistema]{opacity:.65}
+.instalar-passos [data-sistema].passos-destaque{opacity:1}
+.aviso-atualizacao{position:fixed;left:50%;transform:translateX(-50%);bottom:.7rem;z-index:60;
+  width:min(460px,calc(100% - 1.2rem));display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;
+  padding:.8rem 1rem;border-radius:16px;font-family:var(--sans);font-weight:600;
+  background:#ffffff url('fundo-cartao.png') 0 0/48px 48px repeat;
+  box-shadow:0 10px 30px rgba(20,40,60,.35)}
+.aviso-atualizacao span{flex:1 1 100%}
+.aviso-atualizacao button{min-height:48px;padding:.6em 1em}

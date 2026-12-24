@@ -1,0 +1,71 @@
+'use strict';
+// Service worker da Caminhada Bíblica — versão 20261224-pwa-audio
+// Ao publicar uma versão nova: troque a quebra de cache (?v=) nos arquivos E
+// esta linha de versão. O navegador percebe o sw.js novo, instala em segundo
+// plano e o site avisa "versão nova" sem prender ninguém na versão velha.
+const VERSAO='20261224-pwa-audio';
+const CACHE='caminhada-'+VERSAO;
+const CACHE_CAPITULOS='caminhada-capitulos-v1'; // capítulos já lidos ficam guardados
+const ESSENCIAIS=["./", "index.html", "styles.css?v=20261224-pwa-audio", "data.js?v=20261224-pwa-audio", "app.js?v=20261224-pwa-audio", "manifest.webmanifest", "app-icon-192.png", "app-icon-512.png", "app-icon-180.png", "foto-principal.jpg", "fundo-areia.png", "fundo-cartao.png", "fundo-creme.png", "fundo-interno.png", "fundo-pagina.png", "fundo-verde.png", "icone-ampulheta.png", "icone-gmail.png", "icone-hotmail.png", "icone-instagram.png", "icone-localizacao.png", "icone-menu.png", "icone-oracao.png", "icone-seta-topo.png", "icone-whatsapp.png", "logo-ipvp-branca.png"];
+
+self.addEventListener('install',e=>{
+  e.waitUntil((async()=>{
+    const cache=await caches.open(CACHE);
+    await Promise.allSettled(ESSENCIAIS.map(u=>cache.add(u)));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate',e=>{
+  e.waitUntil((async()=>{
+    const nomes=await caches.keys();
+    await Promise.all(nomes.filter(n=>n!==CACHE&&n!==CACHE_CAPITULOS).map(n=>caches.delete(n)));
+    await self.clients.claim();
+  })());
+});
+
+async function redePrimeiro(req){
+  const cache=await caches.open(CACHE);
+  try{
+    const r=await fetch(req);
+    if(r.ok)cache.put('index.html',r.clone());
+    return r;
+  }catch(e){
+    return (await cache.match('index.html'))||(await cache.match('./'))||
+      new Response('Sem internet no momento. Abra de novo quando a conexão voltar.',
+        {status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
+  }
+}
+
+async function cachePrimeiro(req,cacheNome){
+  const cache=await caches.open(cacheNome);
+  const guardado=await cache.match(req);
+  if(guardado)return guardado;
+  const r=await fetch(req);
+  if(r.ok||r.type==='opaque')cache.put(req,r.clone());
+  return r;
+}
+
+async function cacheEAtualiza(req){
+  const cache=await caches.open(CACHE);
+  const guardado=await cache.match(req);
+  const rede=fetch(req).then(r=>{if(r.ok)cache.put(req,r.clone());return r;}).catch(()=>null);
+  return guardado||(await rede)||Response.error();
+}
+
+self.addEventListener('fetch',e=>{
+  const req=e.request;
+  if(req.method!=='GET')return;
+  const url=new URL(req.url);
+  if(req.mode==='navigate'){e.respondWith(redePrimeiro(req));return;}
+  // capítulos da Bíblia já lidos: ficam no aparelho para ler sem internet
+  if(url.hostname==='api.getbible.net'){e.respondWith(cachePrimeiro(req,CACHE_CAPITULOS));return;}
+  if(url.origin===self.location.origin){
+    // arquivos com ?v= nunca mudam de conteúdo: cache direto (hinário e
+    // confessionais entram aqui quando forem abertos pela primeira vez)
+    if(url.searchParams.has('v'))e.respondWith(cachePrimeiro(req,CACHE));
+    else e.respondWith(cacheEAtualiza(req));
+    return;
+  }
+  if(url.hostname==='i.ytimg.com')e.respondWith(cacheEAtualiza(req));
+});

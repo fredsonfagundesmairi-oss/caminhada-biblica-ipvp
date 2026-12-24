@@ -10,8 +10,13 @@
 <meta name="color-scheme" content="light only">
 <script>try{localStorage.removeItem("tema");document.documentElement.style.colorScheme="light";}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Caminhada IPVP">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=20261224-usabilidade">
+<link rel="stylesheet" href="styles.css?v=20261224-pwa-audio">
 </head>
 <body>
 <div class="faixa-logo">
@@ -43,6 +48,7 @@
           <span class="fonte"><button id="fonte-menor" type="button" aria-label="Diminuir a letra">A−</button><button id="fonte-maior" type="button" aria-label="Aumentar a letra">A+</button></span>
           <button class="fechar-bloco" data-fechar="leitura" type="button">Fechar leitura</button>
         </div>
+        <div class="audio-leitura"><button id="ouvir-leitura" class="primario" type="button">🔊 Ouvir a leitura</button><button id="pausar-leitura" type="button" hidden>⏸️ Pausar</button><button id="parar-leitura" type="button" hidden>⏹️ Parar</button><p id="audio-msg" class="audio-msg" hidden></p></div>
         <p id="progresso-anual" class="progresso"></p>
         <div id="conteudo-dia"><p>Carregando a leitura…</p></div>
         <button id="li-hoje" class="grande primario" type="button">✓ Li hoje</button>
@@ -217,6 +223,11 @@
     <h2>Baixar como programa no celular</h2>
     <p>Toque no botão e instale na tela inicial para abrir como um aplicativo.</p>
     <button class="grande primario" id="instalar" type="button">⬇️ Baixar como programa no celular</button>
+    <div id="instalar-passos" class="instalar-passos" hidden>
+      <div data-sistema="android"><h3>📱 No Android</h3><ol><li>Toque nos <strong>três pontinhos ⋮</strong> do navegador, no canto de cima.</li><li>Escolha <strong>“Instalar aplicativo”</strong> ou <strong>“Adicionar à tela inicial”</strong>.</li><li>Toque em <strong>Instalar</strong>. Pronto: o ícone fica na tela inicial. 🎉</li></ol></div>
+      <div data-sistema="iphone"><h3>🍎 No iPhone</h3><ol><li>Toque no botão <strong>Compartilhar</strong> (o quadradinho com a seta para cima ⬆️).</li><li>Desça e escolha <strong>“Adicionar à Tela de Início”</strong>.</li><li>Toque em <strong>Adicionar</strong>. Pronto: o ícone fica na tela inicial. 🎉</li></ol></div>
+      <p>Depois de instalado, a leitura do dia e os capítulos já lidos abrem mesmo sem internet.</p>
+    </div>
   </section>
 
   <section id="dizimos" class="secao">
@@ -305,7 +316,7 @@
   <p class="credito">Vídeos de introdução dos livros: Projeto Bíblico (BibleProject em português), apenas por link para o YouTube.</p>
 </footer>
 
-<script src="data.js?v=20261224-usabilidade"></script>
-<script src="app.js?v=20261224-usabilidade"></script>
+<script src="data.js?v=20261224-pwa-audio"></script>
+<script src="app.js?v=20261224-pwa-audio"></script>
 </body>
 </html>

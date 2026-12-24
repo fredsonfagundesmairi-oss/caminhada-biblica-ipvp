@@ -1,1 +1,53 @@
-{"name": "Caminhada Bíblica IPVP", "short_name": "Caminhada IPVP", "start_url": ".", "display": "standalone", "background_color": "#F7F9FC", "theme_color": "#1E3A5F", "icons": [{"src": "icone.svg", "sizes": "any", "type": "image/svg+xml"}]}
+{
+  "name": "Caminhada Bíblica IPVP",
+  "short_name": "Caminhada IPVP",
+  "description": "Leitura bíblica anual da Igreja Presbiteriana de Várzea do Poço-BA: leitura diária, planos, Bíblia livre e Hinário Novo Cântico.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "background_color": "#e8f2fb",
+  "theme_color": "#16324f",
+  "categories": [
+    "books",
+    "education",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Leitura de hoje",
+      "short_name": "Leitura",
+      "url": "./#hoje",
+      "icons": [
+        {
+          "src": "app-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

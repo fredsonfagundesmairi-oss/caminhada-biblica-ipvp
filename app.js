@@ -112,6 +112,46 @@ function videosHtml(bookNames){
 }
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d;}catch(e){return d;}},set(k,v){localStorage.setItem(k,JSON.stringify(v));}};
 
+// ---------- Botão voltar do celular dentro do site ----------
+// Cada coisa aberta (menu, leitura, bloco, foto) entra na pilha e ganha uma
+// entrada no histórico: apertar "voltar" fecha o que está aberto, sem sair do site.
+const _pilhaVoltar=[];
+function _fecharPorVoltar(tipo){
+  if(tipo==='menu'){const m=$('#menu-lateral');if(m)m.classList.remove('aberto');const f=$('#menu-fundo');if(f)f.hidden=true;}
+  else if(tipo==='leitura'){if(typeof pararLeituraAudio==='function')pararLeituraAudio();
+    $('#leitura-aberta').hidden=true;$('#leitura-fechada').hidden=false;atualizarResumoLeitura();}
+  else if(tipo==='foto'){const c=$('.foto-ampliada');if(c)c.hidden=true;document.body.style.overflow='';}
+  else if(tipo&&tipo.startsWith('bloco:')){
+    const s=document.getElementById(tipo.slice(6));
+    if(s&&s.classList.contains('aberto')){s.classList.remove('aberto');
+      const corpo=s.querySelector('.bloco-corpo');if(corpo)corpo.hidden=true;
+      const cab=s.querySelector('.bloco-cabeca');if(cab)cab.setAttribute('aria-expanded','false');}
+  }
+}
+function registrarVoltar(tipo){
+  const topo=_pilhaVoltar[_pilhaVoltar.length-1];
+  if(topo===tipo)return;
+  // trocar de bloco, ou sair do menu para um bloco/leitura, substitui a entrada
+  if(topo&&(topo==='menu'||(topo.startsWith('bloco:')&&tipo.startsWith('bloco:')))){
+    _pilhaVoltar[_pilhaVoltar.length-1]=tipo;
+    try{history.replaceState({caminhada:tipo},'');}catch(e){}
+    return;
+  }
+  _pilhaVoltar.push(tipo);
+  try{history.pushState({caminhada:tipo},'');}catch(e){}
+}
+function voltarUm(tipo){
+  if(_pilhaVoltar[_pilhaVoltar.length-1]===tipo){history.back();return;}
+  const i=_pilhaVoltar.lastIndexOf(tipo); if(i>=0)_pilhaVoltar.splice(i,1);
+  _fecharPorVoltar(tipo);
+}
+try{history.replaceState({caminhada:'inicio'},'');}catch(e){}
+window.addEventListener('popstate',()=>{
+  const tipo=_pilhaVoltar.pop();
+  if(tipo)_fecharPorVoltar(tipo);
+});
+
+
 // ---------- Plano anual ----------
 let currentDate=null;
 function todayStr(){
@@ -119,6 +159,7 @@ function todayStr(){
   return y.toISOString().slice(0,10);
 }
 async function showDay(dateStr){
+  if(typeof pararLeituraAudio==='function')pararLeituraAudio();
   currentDate=dateStr; $('#data').value=dateStr;
   const day=ANNUAL.find(d=>d.date===dateStr)||ANNUAL[0];
   const [ano,mes,dia]=dateStr.split('-').map(Number);
@@ -144,8 +185,8 @@ function atualizarResumoLeitura(){
   $('#leitura-progresso-resumo').textContent=`${lidos} de 365 dias lidos (${Math.round(lidos/365*100)}%)`;
   if(typeof atualizarSequencia==='function')atualizarSequencia();
 }
-function abrirLeitura(){$('#leitura-aberta').hidden=false;$('#leitura-fechada').hidden=true;}
-function recolherLeitura(){$('#leitura-aberta').hidden=true;$('#leitura-fechada').hidden=false;atualizarResumoLeitura();}
+function abrirLeitura(){$('#leitura-aberta').hidden=false;$('#leitura-fechada').hidden=true;registrarVoltar('leitura');}
+function recolherLeitura(){pararLeituraAudio();$('#leitura-aberta').hidden=true;$('#leitura-fechada').hidden=false;atualizarResumoLeitura();}
 function updateAnnualProgress(){
   const read=store.get('lidos:anual',[]);
   $('#progresso-anual').textContent=`Progresso: ${read.length} de 365 dias lidos (${Math.round(read.length/365*100)}%)`;
@@ -157,7 +198,7 @@ $('#li-hoje').onclick=()=>{
   const marcando=!read.includes(currentDate);
   read=marcando?[...read,currentDate]:read.filter(d=>d!==currentDate);
   store.set('lidos:anual',read); updateAnnualProgress();
-  if(marcando){recolherLeitura();celebrarLeitura(read);$('#hoje').scrollIntoView({behavior:'smooth'});}
+  if(marcando){voltarUm('leitura');celebrarLeitura(read);$('#hoje').scrollIntoView({behavior:'smooth'});}
   else{$('#celebracao').hidden=true;atualizarResumoLeitura();}
 };
 function shiftDay(n){
@@ -168,6 +209,63 @@ function shiftDay(n){
 $('#dia-anterior').onclick=()=>shiftDay(-1);
 $('#dia-seguinte').onclick=()=>shiftDay(1);
 $('#data').onchange=e=>{if(e.target.value)showDay(e.target.value);};
+
+// ---------- Ouvir a leitura (voz do aparelho) ----------
+let _audioLendo=false,_audioPausado=false,_audioFalas=[];
+function _audioBotoes(){
+  const ouvir=$('#ouvir-leitura'),pausar=$('#pausar-leitura'),parar=$('#parar-leitura');
+  if(!ouvir)return;
+  ouvir.hidden=_audioLendo; pausar.hidden=!_audioLendo; parar.hidden=!_audioLendo;
+  pausar.textContent=_audioPausado?'▶️ Continuar':'⏸️ Pausar';
+}
+function pararLeituraAudio(){
+  if('speechSynthesis' in window)speechSynthesis.cancel();
+  _audioLendo=false;_audioPausado=false;_audioFalas=[];_audioBotoes();
+}
+function _vozPortugues(){
+  return new Promise(res=>{
+    const achar=()=>{const vs=speechSynthesis.getVoices();
+      return vs.find(v=>/^pt[-_]BR/i.test(v.lang))||vs.find(v=>/^pt/i.test(v.lang))||null;};
+    const v=achar(); if(v||speechSynthesis.getVoices().length)return res(v);
+    let feito=false;
+    speechSynthesis.onvoiceschanged=()=>{if(!feito){feito=true;res(achar());}};
+    setTimeout(()=>{if(!feito){feito=true;res(achar());}},1200);
+  });
+}
+async function ouvirLeitura(){
+  const msg=$('#audio-msg');
+  const dizer=t=>{if(msg){msg.hidden=!t;msg.textContent=t||'';}};
+  if(!('speechSynthesis' in window)){
+    dizer('Este aparelho não tem leitura em voz alta. Sem problema: a leitura continua aqui na tela, com a letra do tamanho que você escolher.');
+    return;
+  }
+  const partes=[];
+  $$('#conteudo-dia .porcao').forEach(p=>{
+    const titulo=p.querySelector('h3'); if(titulo)partes.push(titulo.textContent+'.');
+    p.querySelectorAll('.versiculo').forEach(v=>partes.push(v.dataset.texto||v.textContent));
+  });
+  if(!partes.length){dizer('Aguarde o texto carregar e toque de novo em “Ouvir a leitura”.');return;}
+  pararLeituraAudio();
+  const voz=await _vozPortugues();
+  dizer(voz?'':'Seu celular não tem uma voz em português instalada, então a leitura pode sair com sotaque. Se ficar difícil de entender, toque em Parar.');
+  _audioLendo=true;_audioPausado=false;_audioBotoes();
+  partes.forEach((texto,i)=>{
+    const fala=new SpeechSynthesisUtterance(texto);
+    fala.lang='pt-BR'; fala.rate=.95; if(voz)fala.voice=voz;
+    if(i===partes.length-1)fala.onend=()=>{if(_audioLendo)pararLeituraAudio();};
+    fala.onerror=()=>{if(_audioLendo&&!speechSynthesis.speaking&&!speechSynthesis.pending)pararLeituraAudio();};
+    _audioFalas.push(fala); speechSynthesis.speak(fala);
+  });
+}
+$('#ouvir-leitura').onclick=ouvirLeitura;
+$('#pausar-leitura').onclick=()=>{
+  if(!('speechSynthesis' in window))return;
+  if(_audioPausado){speechSynthesis.resume();_audioPausado=false;}
+  else{speechSynthesis.pause();_audioPausado=true;}
+  _audioBotoes();
+};
+$('#parar-leitura').onclick=pararLeituraAudio;
+
 
 // ---------- Outros planos ----------
 const planCache={};
@@ -399,12 +497,54 @@ const aplicarFonte=()=>{document.documentElement.style.setProperty('--fonte',fon
 $('#fonte-maior').onclick=()=>{fonte=Math.min(fonte+2,26);aplicarFonte();};
 $('#fonte-menor').onclick=()=>{fonte=Math.max(fonte-2,15);aplicarFonte();};
 aplicarFonte();
+// ---------- Instalar como programa (PWA) + service worker ----------
 let installPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
+window.addEventListener('appinstalled',()=>{installPrompt=null;
+  const p=$('#instalar-passos');if(p){p.hidden=false;p.innerHTML='<p><strong>Pronto! 🎉</strong> O programa já está na tela inicial do seu celular.</p>';}});
 $('#instalar').onclick=async()=>{
-  if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;}
-  else alert('Para baixar como programa:\n\nAndroid: toque nos três pontinhos do navegador e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”.\n\niPhone: toque em Compartilhar e escolha “Adicionar à Tela de Início”.');
+  const passos=$('#instalar-passos');
+  if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){
+    passos.hidden=false;
+    passos.innerHTML='<p><strong>Você já está usando como programa. 🎉</strong> É só abrir pelo ícone na tela inicial.</p>';
+    return;
+  }
+  if(installPrompt){
+    installPrompt.prompt();
+    const escolha=await installPrompt.userChoice; installPrompt=null;
+    if(escolha&&escolha.outcome==='accepted')return;
+  }
+  const iphone=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  passos.hidden=false;
+  passos.querySelectorAll('[data-sistema]').forEach(el=>{
+    el.classList.toggle('passos-destaque',(el.dataset.sistema==='iphone')===iphone);
+  });
+  passos.scrollIntoView({behavior:'smooth',block:'nearest'});
 };
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  window.addEventListener('load',async()=>{
+    try{
+      const tinhaControle=!!navigator.serviceWorker.controller;
+      const reg=await navigator.serviceWorker.register('sw.js');
+      reg.addEventListener('updatefound',()=>{
+        const novo=reg.installing; if(!novo)return;
+        novo.addEventListener('statechange',()=>{
+          if(novo.state==='installed'&&tinhaControle){
+            const aviso=document.createElement('div');
+            aviso.className='aviso-atualizacao'; aviso.setAttribute('role','status');
+            aviso.innerHTML='<span>✨ Tem uma versão nova do programa.</span>';
+            const btn=document.createElement('button'); btn.type='button'; btn.className='primario';
+            btn.textContent='Atualizar agora';
+            btn.onclick=()=>location.reload();
+            const fechar=document.createElement('button'); fechar.type='button';
+            fechar.textContent='Depois'; fechar.onclick=()=>aviso.remove();
+            aviso.append(btn,fechar); document.body.appendChild(aviso);
+          }
+        });
+      });
+    }catch(e){/* sem service worker o site continua funcionando normalmente */}
+  });
+}
 $$('[data-ir]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.ir).scrollIntoView({behavior:'smooth'}));
 
 // ---------- Início ----------
@@ -415,21 +555,22 @@ showChapter(livreSalvo.nr,livreSalvo.ch);
 
 // ---------- Menu lateral, fechar/abrir blocos, voltar ao topo ----------
 const menuLateral=$('#menu-lateral'), menuFundo=$('#menu-fundo');
-function abrirMenu(){menuLateral.classList.add('aberto');menuFundo.hidden=false;}
+function abrirMenu(){menuLateral.classList.add('aberto');menuFundo.hidden=false;registrarVoltar('menu');}
 function fecharMenu(){menuLateral.classList.remove('aberto');menuFundo.hidden=true;}
 $('#abrir-menu').onclick=abrirMenu;
-$('#fechar-menu').onclick=fecharMenu;
-menuFundo.onclick=fecharMenu;
+$('#fechar-menu').onclick=()=>voltarUm('menu');
+menuFundo.onclick=()=>voltarUm('menu');
 $$('[data-ir]').forEach(b=>b.onclick=()=>{fecharMenu();if(b.dataset.ir==='hoje')abrirLeitura();document.getElementById(b.dataset.ir).scrollIntoView({behavior:'smooth'});});
 $('#atalho-leitura').onclick=e=>{e.preventDefault();abrirLeitura();$('#hoje').scrollIntoView({behavior:'smooth'});};
 $$('[data-fechar]').forEach(b=>b.onclick=()=>{
   const alvo=b.dataset.fechar;
+  if(alvo==='leitura'){voltarUm('leitura');return;}
   document.getElementById(alvo+'-aberto').hidden=true;
   document.getElementById(alvo+'-fechado').hidden=false;
-  if(alvo==='leitura')atualizarResumoLeitura();
 });
 $$('[data-abrir]').forEach(b=>b.onclick=()=>{
   const alvo=b.dataset.abrir;
+  if(alvo==='leitura'){abrirLeitura();return;}
   document.getElementById(alvo+'-aberto').hidden=false;
   document.getElementById(alvo+'-fechado').hidden=true;
 });
@@ -501,7 +642,7 @@ $('#ler-mais-historia').onclick=()=>{
   document.body.appendChild(caixa);
   const foto=caixa.querySelector('img'), nome=caixa.querySelector('.foto-nome'),
         baixar=caixa.querySelector('.foto-baixar');
-  const fechar=()=>{caixa.hidden=true;document.body.style.overflow='';};
+  const fechar=()=>voltarUm('foto');
   caixa.querySelector('.foto-fechar').onclick=fechar;
   caixa.onclick=e=>{if(e.target===caixa)fechar();};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!caixa.hidden)fechar();});
@@ -511,7 +652,7 @@ $('#ler-mais-historia').onclick=()=>{
       nome.textContent=img.alt||'';
       baixar.href=img.src;
       baixar.setAttribute('download',(img.alt||'foto-ipvp').replace(/[^\wÀ-ÿ -]/g,'').trim().replace(/\s+/g,'-').toLowerCase()+'.jpg');
-      caixa.hidden=false; document.body.style.overflow='hidden';
+      caixa.hidden=false; document.body.style.overflow='hidden'; registrarVoltar('foto');
     };
   });
 })();
@@ -532,7 +673,7 @@ function carregarHinos(){
   if(typeof HYMNS!=='undefined'){preencherTemasHino();return Promise.resolve();}
   if(!_hinosCarregando)_hinosCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='hymns.js?v=20261224-usabilidade';
+    s.src='hymns.js?v=20261224-pwa-audio';
     s.onload=()=>{preencherTemasHino();res();};
     s.onerror=()=>{_hinosCarregando=null;rej(new Error('Não foi possível carregar o hinário. Confira a internet e tente de novo.'));};
     document.head.appendChild(s);
@@ -571,7 +712,7 @@ function mostrarHino(numero){
     </div>`;
   $('#hino-voltar').onclick=()=>{$('#conteudo-hino').innerHTML='';$('#busca-hino').focus();};
   $$('#conteudo-hino [data-hino-nav]').forEach(b=>b.onclick=()=>{mostrarHino(b.dataset.hinoNav);$('#hinario').scrollIntoView({behavior:'smooth'});});
-  $$('#conteudo-hino [data-fechar-hino]').forEach(b=>b.onclick=()=>{fecharBlocos(null);$('#hinario').scrollIntoView({behavior:'smooth'});});
+  $$('#conteudo-hino [data-fechar-hino]').forEach(b=>b.onclick=()=>{voltarUm('bloco:hinario');$('#hinario').scrollIntoView({behavior:'smooth'});});
   $('#hino-fonte-maior').onclick=()=>{fonteHino=Math.min(fonteHino+2,26);aplicarFonteHino();};
   $('#hino-fonte-menor').onclick=()=>{fonteHino=Math.max(fonteHino-2,15);aplicarFonteHino();};
   $('#hino-copiar').onclick=async()=>{
@@ -640,6 +781,7 @@ function fecharBlocos(exceto){
 function abrirBloco(id,rolar){
   const s=document.getElementById(id);
   if(!s||!s.classList.contains('bloco'))return false;
+  registrarVoltar('bloco:'+id);
   fecharBlocos(s);
   s.classList.add('aberto');
   s.querySelector('.bloco-corpo').hidden=false;
@@ -668,10 +810,10 @@ function abrirBloco(id,rolar){
     cabeca.innerHTML=`<span class="bloco-icone icone-${CORES[i%3]}">${icone}</span><span class="bloco-titulo">${titulo}</span><span class="bloco-seta">⌄</span>`;
     const fechar=document.createElement('button');
     fechar.type='button'; fechar.className='bloco-fechar'; fechar.textContent='Fechar';
-    fechar.onclick=()=>{fecharBlocos(null);s.scrollIntoView({behavior:'smooth'});};
+    fechar.onclick=()=>{voltarUm('bloco:'+id);s.scrollIntoView({behavior:'smooth'});};
     corpo.appendChild(fechar);
     cabeca.onclick=()=>{
-      if(s.classList.contains('aberto'))fecharBlocos(null);
+      if(s.classList.contains('aberto'))voltarUm('bloco:'+id);
       else abrirBloco(id,false);
     };
     s.appendChild(cabeca); s.appendChild(corpo);
@@ -689,7 +831,7 @@ $$('[data-ir]').forEach(b=>b.onclick=()=>{
   if(!abrirBloco(id,true))document.getElementById(id).scrollIntoView({behavior:'smooth'});
 });
 // Fechar hinário recolhe o bloco inteiro
-$$('[data-fechar="hinario"]').forEach(b=>b.onclick=()=>{fecharBlocos(null);$('#hinario').scrollIntoView({behavior:'smooth'});});
+$$('[data-fechar="hinario"]').forEach(b=>b.onclick=()=>{voltarUm('bloco:hinario');$('#hinario').scrollIntoView({behavior:'smooth'});});
 const _buscaRapida=$('#busca-rapida-form').onsubmit;
 $('#busca-rapida-form').onsubmit=e=>{abrirBloco('hinario',false);_buscaRapida(e);};
 
@@ -883,7 +1025,7 @@ function carregarConfessionais(){
   if(window.CONFESSIONAIS)return Promise.resolve(window.CONFESSIONAIS);
   if(!_confCarregando)_confCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='confessionais.js?v=20261224-usabilidade';
+    s.src='confessionais.js?v=20261224-pwa-audio';
     s.onload=()=>res(window.CONFESSIONAIS);
     s.onerror=()=>rej(new Error('Não foi possível carregar os documentos. Confira a internet e tente de novo.'));
     document.head.appendChild(s);
@@ -947,7 +1089,7 @@ async function mostrarConf(di,ui){
   render(ui);
   $('#conf-unidade').onchange=e=>render(+e.target.value);
   box.querySelector('[data-conf-voltar]').onclick=()=>{box.innerHTML='';$('#confessionais').scrollIntoView({behavior:'smooth'});};
-  box.querySelector('[data-conf-fechar]').onclick=()=>{box.innerHTML='';fecharBlocos(null);$('#confessionais').scrollIntoView({behavior:'smooth'});};
+  box.querySelector('[data-conf-fechar]').onclick=()=>{box.innerHTML='';voltarUm('bloco:confessionais');$('#confessionais').scrollIntoView({behavior:'smooth'});};
   box.querySelectorAll('[data-conf-nav]').forEach(b=>b.onclick=()=>{render(ui+ +b.dataset.confNav);box.scrollIntoView({behavior:'smooth'});});
   box.querySelectorAll('[data-conf-fonte]').forEach(b=>b.onclick=()=>{_confFonte=Math.max(.85,Math.min(1.4,_confFonte+ +b.dataset.confFonte*.1));$('#conf-texto').style.fontSize=_confFonte+'rem';});
   box.querySelector('[data-conf-copiar]').onclick=async e=>{
