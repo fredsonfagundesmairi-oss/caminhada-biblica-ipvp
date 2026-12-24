@@ -364,10 +364,10 @@ function renderBirthdays(){
   const semana=aniversariantesDaSemana();
   $('#lista-semana').innerHTML=semana.length?'<ul>'+semana.map(linhaAniversariante).join('')+'</ul>':'<p>Nenhum aniversariante nesta semana.</p>';
   const hojeB=new Date();
-  $('#aniversariantes-semana').innerHTML=semana.length?'<strong>🎂 Aniversariantes da semana:</strong> '+semana.map(a=>{
+  $('#aniversariantes-semana').innerHTML=semana.length?'<span class="cartao-rotulo">🎂 Aniversariantes da semana</span><ul class="semana-lista">'+semana.map(a=>{
     const isHoje=hojeB.getMonth()+1===a.month&&hojeB.getDate()===a.day;
-    return `${esc(a.name)} (${a.day}/${a.month})${isHoje?' 🎂 hoje! '+parabensLink(a):''}`;
-  }).join(' · '):'';
+    return `<li><span>${esc(a.name)}</span><span class="semana-data">${a.day}/${a.month}</span>${isHoje?'<span class="semana-hoje">🎂 hoje!</span>'+parabensLink(a):''}</li>`;
+  }).join('')+'</ul>':'';
   const mes=+$('#mes-aniversariantes').value;
   const lista=BIRTHDAYS.filter(a=>a.month===mes);
   $('#lista-aniversariantes').innerHTML=lista.length?'<ul>'+lista.map(linhaAniversariante).join('')+'</ul>':'<p>Nenhum aniversariante neste mês.</p>';
@@ -469,10 +469,10 @@ $('#voltar-topo').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
   const min=melhor.data.getMinutes();
   const hora=min?`${melhor.data.getHours()}h${String(min).padStart(2,'0')}`:`${melhor.data.getHours()}h`;
   const rotulo=/Reunião Ordinária/.test(melhor.nome)?'Próxima programação':'Próximo culto';
-  $('#proximo-culto').innerHTML=`<strong>${rotulo}:</strong> ${esc(melhor.nome)} — ${esc(quando)}, ${hora}<br>Av. Durval Gama, 17<br>
+  $('#proximo-culto').innerHTML=`<span class="cartao-rotulo">⛪ ${rotulo}</span><span class="cartao-titulo">${esc(melhor.nome)} — ${esc(quando)}, ${hora}</span><span class="cartao-detalhe">Av. Durval Gama, 17</span><span class="cartao-acoes">
   <a href="https://www.google.com/maps/search/?api=1&query=Av.+Durval+Gama%2C+17%2C+V%C3%A1rzea+do+Po%C3%A7o-BA" target="_blank" rel="noopener">Como chegar</a>
   <a href="https://wa.me/5574999829797" target="_blank" rel="noopener">Falar no WhatsApp</a>
-  <a href="https://wa.me/5574999829797?text=${encodeURIComponent('Olá, gostaria de fazer um pedido de oração.')}" target="_blank" rel="noopener">Pedido de oração</a>`;
+  <a href="https://wa.me/5574999829797?text=${encodeURIComponent('Olá, gostaria de fazer um pedido de oração.')}" target="_blank" rel="noopener">Pedido de oração</a></span>`;
 })();
 
 // Nota de fim de ano some depois de 31/12/2026
