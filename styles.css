@@ -392,3 +392,32 @@ button,.botao,input,select{min-height:48px}
 .player-lado{font-family:var(--sans);font-size:.85rem;font-weight:700;color:var(--petroleo)!important}
 .player-lado svg{width:17px;height:17px}
 .player .audio-msg{text-align:center;font-size:.88rem;margin:.35rem 0 .2rem}
+
+/* Player flutuante + destaque da leitura em voz alta + voz opcional
+   (pedido de Fredson 2026-12-24) */
+.versiculo{transition:background-color .35s ease,box-shadow .35s ease}
+.versiculo.lendo-agora,.porcao h3.lendo-agora,.porcao h4.lendo-agora{
+  background:#f7e8c8 url('fundo-areia.png') 0 0/48px 48px repeat;
+  box-shadow:inset 4px 0 0 var(--dourado-vivo),0 2px 10px rgba(181,127,20,.25);
+  border-radius:10px}
+.porcao h3.lendo-agora,.porcao h4.lendo-agora{padding:.15em .45em;margin-left:-.45em}
+.player-voz{display:flex;align-items:center;gap:.55rem;margin-top:.45rem;
+  font-family:var(--sans);font-size:.85rem;font-weight:600;color:var(--navy-escuro)}
+.player-voz select{flex:1;min-width:0;min-height:44px;padding:.35em .6em;
+  font-family:var(--sans);font-size:.88rem;color:var(--texto);
+  border:1px solid var(--borda);border-radius:999px;
+  background:#ffffff url('fundo-cartao.png') 0 0/48px 48px repeat}
+.player-voz select:disabled{opacity:.75}
+.player-voz-nota{margin:.3rem 0 0;text-align:center;font-size:.82rem;opacity:.85}
+.player.flutuante{position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(.6rem + env(safe-area-inset-bottom));z-index:46;
+  width:min(460px,calc(100% - 1.2rem));margin:0;padding:.55rem .85rem .45rem;
+  border:1.5px solid var(--dourado-vivo);border-radius:20px;
+  box-shadow:0 14px 36px rgba(20,40,60,.4)}
+.player.flutuante .player-play{width:54px;height:54px;min-width:54px!important;min-height:54px!important}
+.player.flutuante .player-voz{margin-top:.25rem;font-size:.8rem}
+.player.flutuante .player-voz select{min-height:38px;font-size:.82rem}
+.player.flutuante .player-voz-nota{display:none}
+body.player-flutuando .barra{bottom:calc(var(--altura-player,170px) + 1.3rem)}
+body.player-flutuando .voltar-topo,body.player-flutuando .atalho-leitura{
+  bottom:calc(var(--altura-player,170px) + 1.5rem)}

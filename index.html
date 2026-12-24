@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Caminhada IPVP">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=20261224-player">
+<link rel="stylesheet" href="styles.css?v=20261224-player2">
 </head>
 <body>
 <div class="faixa-logo">
@@ -58,6 +58,8 @@
             <button class="player-nav" id="player-dia-seguinte" type="button" aria-label="Avançar um trecho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
             <button class="player-lado" id="player-dia-parar" type="button" aria-label="Parar a leitura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg></button>
           </div>
+          <div class="player-voz"><label for="player-dia-voz">🎙️ Voz</label><select id="player-dia-voz" aria-label="Escolher a voz da leitura"></select></div>
+          <p id="player-dia-voz-nota" class="player-voz-nota" hidden></p>
           <p id="player-dia-msg" class="audio-msg" hidden></p>
         </div>
         <p id="progresso-anual" class="progresso"></p>
@@ -192,6 +194,8 @@
             <button class="player-nav" id="player-livre-seguinte" type="button" aria-label="Avançar um trecho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
             <button class="player-lado" id="player-livre-parar" type="button" aria-label="Parar a leitura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg></button>
           </div>
+          <div class="player-voz"><label for="player-livre-voz">🎙️ Voz</label><select id="player-livre-voz" aria-label="Escolher a voz da leitura"></select></div>
+          <p id="player-livre-voz-nota" class="player-voz-nota" hidden></p>
           <p id="player-livre-msg" class="audio-msg" hidden></p>
         </div>
     <div id="conteudo-livre"><p>Escolha um livro para começar.</p></div>
@@ -338,7 +342,7 @@
   <p class="credito">Vídeos de introdução dos livros: Projeto Bíblico (BibleProject em português), apenas por link para o YouTube.</p>
 </footer>
 
-<script src="data.js?v=20261224-player"></script>
-<script src="app.js?v=20261224-player"></script>
+<script src="data.js?v=20261224-player2"></script>
+<script src="app.js?v=20261224-player2"></script>
 </body>
 </html>
