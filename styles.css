@@ -12,7 +12,8 @@
   --serif:Georgia,'Times New Roman',Times,serif;
   --sans:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
 }
-body.escuro{--fundo:#0c2233;--texto:#eef3f6;--cartao:#12314a;--borda:#27506e;--destaque:#173c57;--creme:#0c2233}
+body.escuro{--fundo:#06182b;--texto:#f2f5f7;--cartao:#0d2f4a;--borda:#2e5f7d;--destaque:#103a55;--creme:#0a2a44;color-scheme:dark}
+:root{color-scheme:light}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:var(--serif);background:#081c2c;color:var(--texto);font-size:var(--fonte);line-height:1.6}
@@ -94,6 +95,7 @@ body{margin:0;font-family:var(--serif);background:#081c2c;color:var(--texto);fon
 
 /* ---- Seções internas (frame-06): creme, serifada, dourado ---- */
 main{background:var(--fundo);padding:1rem .95rem}
+body.escuro .secao{background:linear-gradient(180deg,#103653,#0b2c47);box-shadow:0 6px 22px rgba(0,0,0,.45)}
 .secao{background:var(--cartao);border:1px solid var(--borda);border-radius:22px;
   padding:1.2rem 1.1rem;margin:1rem 0;box-shadow:0 4px 18px rgba(60,45,15,.07)}
 h2{font-family:var(--serif);color:#1d2b33;margin:0 0 .6rem;font-size:1.32em;line-height:1.3}
@@ -182,3 +184,31 @@ footer{background:var(--fundo);padding:1rem 1rem 5.5rem;text-align:center}
   .agenda li{grid-template-columns:4.3em 3.6em 1fr;font-size:.92em}
   .contatos-icones a{width:76px}
 }
+
+/* ---- Tonalidades do modo escuro: mesma família da abertura ----
+   fundo azul-marinho bem escuro, cartões marinho/petróleo, borda azulada,
+   títulos areia, dourado vivo, botões pílula petróleo com borda clara. */
+body.escuro{background:#04121f}
+body.escuro main,body.escuro footer{background:linear-gradient(180deg,#071e33,#051627)}
+body.escuro button,body.escuro .botao,body.escuro input,body.escuro select{
+  background:linear-gradient(180deg,#14606e,#0e4a56);border-color:rgba(190,225,235,.55);color:#fff}
+body.escuro input,body.escuro select{background:#0a2c47}
+body.escuro input::placeholder{color:rgba(255,255,255,.7)}
+body.escuro button:hover,body.escuro .botao:hover{border-color:var(--areia)}
+body.escuro .primario{background:linear-gradient(180deg,#ffffff,#f4ecd9);border-color:#fff;color:#123a5c}
+body.escuro .versiculo-ref{color:#e3ac4a}
+body.escuro .versiculo .n{color:#e3ac4a}
+body.escuro .versiculo.selecionado{background:#f3e9d2;color:#123a5c}
+body.escuro .hoje-destaque{background:#f3e9d2;color:#123a5c}
+body.escuro .explicacao,body.escuro .motivos,body.escuro .especial{background:linear-gradient(180deg,#123f5c,#0e3552)}
+body.escuro .especial{border-left-color:#e3ac4a}
+body.escuro .especial strong,body.escuro .motivos strong{color:#eec27a}
+body.escuro .versiculo-mes{background:linear-gradient(180deg,#123f5c,#0b2c47)}
+body.escuro .video-card{background:#0d2f4a}
+body.escuro .contatos-icones a{background:#103a55}
+body.escuro .agenda strong{color:#9fd8cf}
+body.escuro .progresso{color:#9fd8cf}
+body.escuro h2,body.escuro h3{color:var(--areia)}
+body.escuro a{color:#bfe3ec}
+body.escuro .proximo,body.escuro .semana{background:rgba(13,47,74,.97);color:#f2f5f7;border:1px solid rgba(190,225,235,.4)}
+body.escuro .proximo a{color:#9fd8cf}
