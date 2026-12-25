@@ -808,3 +808,34 @@ html[data-tema="escuro"] .contatos-icones a{color:#f5f1e8}
     background:#1c1c1e url('fundo-escuro-cartao.png') 0 0/48px 48px repeat;
     -webkit-backdrop-filter:none;backdrop-filter:none}
 }
+
+/* Sociedades internas (SAF/UPH) — 2026-12-25, prévia aprovada por Fredson */
+#sociedades-internas h2{text-align:center;text-transform:uppercase;letter-spacing:.02em}
+.sociedades-sub{text-align:center;color:#5a6e82;font-family:var(--sans);margin-top:-.2rem}
+.sociedade{margin-top:1rem}
+.sociedade h3{background:linear-gradient(180deg,var(--petroleo-2),var(--petroleo));color:#fff;
+  border-radius:14px;padding:.65rem .8rem .15rem;text-align:center;font-family:var(--sans);
+  font-size:1rem;margin:0}
+.sociedade-diretoria-ano{background:var(--petroleo);color:var(--areia);text-align:center;
+  font-family:var(--sans);font-size:.9rem;margin:0 0 .8rem;padding:.1rem .8rem .65rem;
+  border-radius:0 0 14px 14px}
+.sociedade figure{margin:0}
+.sociedade figure img{display:block;width:100%;height:auto;border-radius:14px}
+.sociedade figcaption{text-align:center;color:#5a6e82;font-family:var(--sans);
+  font-size:.85rem;padding:.45rem .2rem 0}
+.diretoria{list-style:none;margin:.8rem 0;padding:0;display:grid;gap:.45rem}
+.diretoria li{display:flex;justify-content:space-between;align-items:center;gap:1rem;
+  background:#eef6fd url('fundo-interno.png') 0 0/48px 48px repeat;border-radius:12px;
+  padding:.55rem .85rem;font-family:var(--sans);font-size:.95rem}
+.diretoria li span{color:#5a6e82}
+.diretoria li strong{color:var(--navy);text-align:right}
+.sociedade blockquote{margin:.8rem 0;background:#fbf5e6 url('fundo-creme.png') 0 0/48px 48px repeat;
+  border-radius:14px;padding:.8rem .9rem;text-align:center;font-style:italic;color:var(--navy)}
+.sociedade blockquote strong{color:var(--dourado);font-style:normal;font-family:var(--sans);font-size:.9rem}
+.sociedade-botao{display:block;text-align:center;border-radius:999px;padding:.7em 1em;
+  text-decoration:none;font-family:var(--sans);margin-top:.8rem}
+html[data-tema="escuro"] .sociedades-sub,html[data-tema="escuro"] .sociedade figcaption{color:#aeaeb2}
+html[data-tema="escuro"] .diretoria li{background:#1c1c1e url('fundo-escuro-cartao.png') 0 0/48px 48px repeat}
+html[data-tema="escuro"] .diretoria li span{color:#aeaeb2}
+html[data-tema="escuro"] .diretoria li strong{color:#f0c268}
+html[data-tema="escuro"] .sociedade blockquote{background:#1c1c1e url('fundo-escuro-cartao.png') 0 0/48px 48px repeat;color:#f5f1e8}
