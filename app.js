@@ -1228,7 +1228,7 @@ function abrirBloco(id,rolar){
   // ordem enxuta: versículo do mês (visível compacto), leitura recolhida, blocos;
   // galerias (conselho, pastores, fotos) ficam VISÍVEIS, sem recolher, antes dos contatos
   const ids=BLOCOS.map(b=>b[0]);
-  const ordem=['versiculo-mes','busca-unica',...ids.slice(0,ids.indexOf('aniversariantes')+1),'agenda',...ids.slice(ids.indexOf('aniversariantes')+1,-1),'conselho','pastores','fotos',ids[ids.length-1]];
+  const ordem=['versiculo-mes','busca-unica',...ids.slice(0,ids.indexOf('aniversariantes')+1),'agenda',...ids.slice(ids.indexOf('aniversariantes')+1,-1),'conselho','sociedades-internas','pastores','fotos',ids[ids.length-1]];
   ordem.forEach(id=>{const s=document.getElementById(id);if(s)main.appendChild(s);});
   const CORES=['petroleo','dourado','azul'];
   BLOCOS.forEach(([id,icone,titulo],i)=>{

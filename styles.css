@@ -819,8 +819,8 @@ html[data-tema="escuro"] .contatos-icones a{color:#f5f1e8}
 .sociedade-diretoria-ano{background:var(--petroleo);color:var(--areia);text-align:center;
   font-family:var(--sans);font-size:.9rem;margin:0 0 .8rem;padding:.1rem .8rem .65rem;
   border-radius:0 0 14px 14px}
-.sociedade figure{margin:0}
-.sociedade figure img{display:block;width:100%;height:auto;border-radius:14px}
+.sociedade-foto{justify-content:center}
+.sociedade .galeria-grade figcaption{font-size:.72rem}
 .sociedade figcaption{text-align:center;color:#5a6e82;font-family:var(--sans);
   font-size:.85rem;padding:.45rem .2rem 0}
 .diretoria{list-style:none;margin:.8rem 0;padding:0;display:grid;gap:.45rem}
