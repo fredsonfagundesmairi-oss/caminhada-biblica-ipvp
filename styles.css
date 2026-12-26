@@ -916,3 +916,26 @@ html[data-tema="escuro"] .pod-episodio{background:#242426 url('fundo-escuro-cart
 .novidades-entendi{width:100%;min-height:52px;font-size:1rem;font-weight:800;cursor:pointer}
 html[data-tema="escuro"] .novidades-caixa{background:#1c1c1e url('fundo-escuro-cartao.png') 0 0/48px 48px repeat;color:#f5f1e8}
 html[data-tema="escuro"] .novidades-caixa h2{color:#fff}
+
+/* Vídeo do hino escolhido: miniatura + assistir aqui / YouTube */
+.hino-video{display:flex;gap:.75rem;align-items:center;margin:.65rem 0 .9rem;padding:.55rem;
+  border:1px solid var(--borda);border-radius:18px;
+  background:#ffffff url('fundo-cartao.png') 0 0/48px 48px repeat}
+.hino-video-thumb{position:relative;flex:0 0 132px;width:132px;padding:0;border:none;background:none;cursor:pointer;border-radius:12px;overflow:hidden}
+.hino-video-thumb img{width:132px;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:12px}
+.hino-video-sem{aspect-ratio:16/9;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,var(--navy),var(--petroleo))}
+.hino-video-numero{font-family:var(--sans);font-weight:900;font-size:1.7rem;opacity:.92}
+.hino-video-texto{display:grid;gap:.28rem;min-width:0;font-family:var(--sans)}
+.hino-video-texto strong{color:var(--navy);line-height:1.25}
+.hino-video-texto small{color:#6b7280}
+.hino-video-acoes{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.15rem}
+.hino-video-acoes button,.hino-video-acoes a{min-height:48px;display:inline-flex;align-items:center;
+  padding:.5em 1em;border-radius:999px;font-weight:800;text-decoration:none;cursor:pointer}
+.hino-video-player{margin:0 0 1rem;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:16/9}
+.hino-video-player[hidden]{display:none}
+.hino-video-player iframe{width:100%;height:100%;border:0;display:block}
+@media(max-width:430px){.hino-video{align-items:flex-start}.hino-video-thumb{flex-basis:112px;width:112px}.hino-video-thumb img{width:112px}}
+html[data-tema="escuro"] .hino-video{background:#2c2c2e url('fundo-escuro-interno.png') 0 0/48px 48px repeat;border-color:#48484a}
+html[data-tema="escuro"] .hino-video-texto strong{color:#fff}
+html[data-tema="escuro"] .hino-video-texto small{color:#c7c7cc}

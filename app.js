@@ -905,11 +905,10 @@ $('#instalar').onclick=async()=>{
 // A CADA atualização publicada, troque "versao" e liste os itens novos —
 // quem já usava o app vê a telinha uma vez, ao abrir a versão nova.
 const NOVIDADES_ATUALIZACAO={
-  versao:'20261226-pilulas-audio',
+  versao:'20261226-hinario-video',
   itens:[
-    'Rádio IPB e podcasts agora em pílulas simples: toque no play para ouvir e no pause para parar, sem sair do aplicativo.',
-    'Toque no nome de Hernandes Dias Lopes ou Augustus Nicodemus para entrar e escolher o episódio.',
-    'O bloco de áudio ficou bem menor e mais fácil de usar.'
+    'No Hinário, ao escolher um hino pelo número, aparece a miniatura do vídeo daquele hino.',
+    'Toque na miniatura para assistir dentro do aplicativo, ou abra o mesmo vídeo no YouTube.'
   ]
 };
 (function mostrarNovidadesAtualizacao(){
@@ -1166,15 +1165,75 @@ function preencherTemasHino(){
     sel.innerHTML='<option value="">Todos os temas</option>'+HYMN_THEMES.map(t=>`<option>${esc(t)}</option>`).join('');
 }
 function carregarHinos(){
-  if(typeof HYMNS!=='undefined'){preencherTemasHino();return Promise.resolve();}
-  if(!_hinosCarregando)_hinosCarregando=new Promise((res,rej)=>{
-    const s=document.createElement('script');
-    s.src='hymns.js?v=20261224-cartao-iniciar';
-    s.onload=()=>{preencherTemasHino();res();};
-    s.onerror=()=>{_hinosCarregando=null;rej(new Error('Não foi possível carregar o hinário. Confira a internet e tente de novo.'));};
-    document.head.appendChild(s);
-  });
+  if(typeof HYMNS!=='undefined'&&typeof HYMN_VIDEOS!=='undefined'){preencherTemasHino();return Promise.resolve();}
+  if(!_hinosCarregando)_hinosCarregando=Promise.all([
+    typeof HYMNS!=='undefined'?Promise.resolve():new Promise((res,rej)=>{
+      const s=document.createElement('script');
+      s.src='hymns.js?v=20261224-cartao-iniciar';
+      s.onload=res; s.onerror=rej; document.head.appendChild(s);
+    }),
+    typeof HYMN_VIDEOS!=='undefined'?Promise.resolve():new Promise(res=>{
+      const s=document.createElement('script');
+      s.src='hymn-videos.js?v=20261226-hinario-video';
+      s.onload=res; s.onerror=res; document.head.appendChild(s);
+    })
+  ]).then(()=>{preencherTemasHino();})
+    .catch(()=>{_hinosCarregando=null;throw new Error('Não foi possível carregar o hinário. Confira a internet e tente de novo.');});
   return _hinosCarregando;
+}
+// Vídeo do hino escolhido (canal Hinário Novo Cântico, o mesmo usado na
+// cantata): miniatura oficial; tocar assiste aqui dentro (embed), ou abre
+// o mesmo vídeo no YouTube. Sem vídeo mapeado, busca no canal.
+function idVideoHino(h){
+  if(typeof HYMN_VIDEOS!=='undefined'&&HYMN_VIDEOS[h.number])return HYMN_VIDEOS[h.number];
+  try{return (JSON.parse(localStorage.getItem('hino-videos')||'{}'))[h.number]||'';}catch(e){return '';}
+}
+function hinoVideoHtml(h){
+  const id=idVideoHino(h);
+  const busca='https://www.youtube.com/channel/UCd4KKg2lFZIrik1Ie1jVKoQ/search?query='+
+    encodeURIComponent('Hino '+String(h.number).padStart(3,'0')+' '+h.title);
+  if(!id)return `<div class="hino-video" data-hino-video-busca="${h.number}"><button class="hino-video-thumb hino-video-sem" type="button" data-hino-youtube="${esc(busca)}" aria-label="Buscar o vídeo do hino ${h.number} no canal Hinário Novo Cântico"><span class="hino-video-numero">${h.number}</span><span class="play"><i>▶</i></span></button><div class="hino-video-texto"><strong>Assistir ao hino ${h.number}</strong><small data-hino-video-status>Procurando o vídeo no canal Hinário Novo Cântico…</small><span class="hino-video-acoes"><a class="botao primario" target="_blank" rel="noopener" href="${esc(busca)}">Buscar no canal</a></span></div></div>`;
+  const yt='https://www.youtube.com/watch?v='+id;
+  return `<div class="hino-video"><button class="hino-video-thumb" type="button" data-hino-assistir="${id}" aria-label="Assistir ao hino ${h.number} dentro do aplicativo"><img loading="lazy" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="Miniatura do vídeo do hino ${h.number} — ${esc(h.title)}"><span class="play"><i>▶</i></span></button><div class="hino-video-texto"><strong>Assistir ao hino ${h.number}</strong><small>Canal Hinário Novo Cântico</small><span class="hino-video-acoes"><button class="primario" type="button" data-hino-assistir="${id}">Assistir aqui</button><a class="botao" target="_blank" rel="noopener" href="${yt}">Abrir no YouTube</a></span></div></div><div class="hino-video-player" hidden></div>`;
+}
+// Hino fora do mapa: procura o vídeo no canal (busca pública via
+// instâncias Invidious com CORS), confere o número no título, guarda no
+// aparelho e troca o cartão pela miniatura. Se nada responder, fica o
+// botão de buscar no canal — nunca mostra vídeo de outro hino.
+async function buscarVideoHino(h){
+  const instancias=['https://invidious.f5.si','https://y.com.sb','https://invidious.flokinet.to',
+    'https://invidious.darkness.services','https://inv.nadeko.net','https://invidious.nerdvpn.de'];
+  const q=encodeURIComponent('Hino '+String(h.number).padStart(3,'0'));
+  const re=new RegExp('^Hino\\s*0*'+h.number.replace(/[^0-9A]/g,'')+'\\s*-','i');
+  for(const base of instancias){
+    try{
+      const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),6000);
+      const r=await fetch(base+'/api/v1/channels/UCd4KKg2lFZIrik1Ie1jVKoQ/search?q='+q,{signal:ctl.signal});
+      clearTimeout(t); if(!r.ok)continue;
+      const lista=await r.json(); if(!Array.isArray(lista))continue;
+      const achado=lista.find(v=>v&&v.type==='video'&&v.videoId&&re.test(v.title||'')&&!/PLAYBACK/i.test(v.title||''))
+        ||lista.find(v=>v&&v.type==='video'&&v.videoId&&re.test(v.title||''));
+      if(!achado)continue;
+      try{const m=JSON.parse(localStorage.getItem('hino-videos')||'{}');m[h.number]=achado.videoId;
+        localStorage.setItem('hino-videos',JSON.stringify(m));}catch(e){}
+      const caixa=document.querySelector('[data-hino-video-busca="'+h.number+'"]');
+      if(caixa){const tmp=document.createElement('div');tmp.innerHTML=hinoVideoHtml(h);
+        caixa.replaceWith(tmp.firstElementChild);ligarHinoVideo(h);}
+      return;
+    }catch(e){/* tenta a próxima instância */}
+  }
+  const st=document.querySelector('[data-hino-video-status]');
+  if(st)st.textContent='Canal Hinário Novo Cântico · YouTube';
+}
+function ligarHinoVideo(h){
+  if(!idVideoHino(h))buscarVideoHino(h);
+  $$('#conteudo-hino [data-hino-assistir]').forEach(b=>b.onclick=()=>{
+    const caixa=$('#conteudo-hino .hino-video-player'); if(!caixa)return;
+    caixa.hidden=false;
+    caixa.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.hinoAssistir}?autoplay=1&playsinline=1&rel=0" title="Hino ${h.number} — ${esc(h.title)}" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    caixa.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+  $$('#conteudo-hino [data-hino-youtube]').forEach(b=>b.onclick=()=>window.open(b.dataset.hinoYoutube,'_blank','noopener'));
 }
 const hinoTexto=h=>norm(h.number+' '+h.title+' '+h.theme+' '+h.blocks.flat().join(' '));
 function buscarHinos(q,tema){
@@ -1199,6 +1258,7 @@ function mostrarHino(numero){
     <span class="fonte"><button id="hino-fonte-menor" type="button" aria-label="Diminuir a letra do hino">A−</button><button id="hino-fonte-maior" type="button" aria-label="Aumentar a letra do hino">A+</button></span>
     <button data-fechar-hino type="button">Fechar hinário</button></div>
     <h3>${h.number} — ${esc(h.title)}</h3><p><small>${esc(h.theme)}</small></p>
+    ${hinoVideoHtml(h)}
     <div class="hino-letra">${h.blocks.map(b=>`<div class="hino-bloco">${b.map(l=>`<p>${esc(l)}</p>`).join('')}</div>`).join('')}</div>
     <div class="controles">
       ${ant?`<button data-hino-nav="${ant.number}" type="button">← ${ant.number} ${esc(ant.title)}</button>`:''}
@@ -1206,6 +1266,7 @@ function mostrarHino(numero){
       ${prox?`<button data-hino-nav="${prox.number}" type="button">${prox.number} ${esc(prox.title)} →</button>`:''}
       <button data-fechar-hino type="button">Fechar hinário</button>
     </div>`;
+  ligarHinoVideo(h);
   $('#hino-voltar').onclick=()=>{$('#conteudo-hino').innerHTML='';$('#busca-hino').focus();};
   $$('#conteudo-hino [data-hino-nav]').forEach(b=>b.onclick=()=>{mostrarHino(b.dataset.hinoNav);$('#hinario').scrollIntoView({behavior:'smooth'});});
   $$('#conteudo-hino [data-fechar-hino]').forEach(b=>b.onclick=()=>{voltarUm('bloco:hinario');$('#hinario').scrollIntoView({behavior:'smooth'});});
