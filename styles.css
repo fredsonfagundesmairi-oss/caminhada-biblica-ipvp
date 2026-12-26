@@ -1010,3 +1010,60 @@ html[data-tema="escuro"] a{color:#8fd8f2}
 html[data-tema="escuro"] .cartao-acoes a,html[data-tema="escuro"] .conselho-whatsapp,
 html[data-tema="escuro"] .pilula-audio,html[data-tema="escuro"] .hino-video-acoes a,
 html[data-tema="escuro"] .foto-ampliada .foto-baixar{color:#ffffff}
+
+/* ===== Liquid Glass REAL (2026-12-26, foto do iPhone de Fredson) =====
+   Como a dock e a pílula "Buscar" da imagem: vidro quase transparente,
+   o fundo aparece NÍTIDO através dele (blur mínimo, sem esfumaçado),
+   brilho especular nas bordas e reflexo no topo. Nada de fundo fosco. */
+.nav-inferior,.atalho-leitura,.voltar-topo,.mini-audio{
+  background:linear-gradient(135deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.08) 38%,rgba(255,255,255,.03) 62%,rgba(255,255,255,.20) 100%);
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.95),
+    inset 0 -1px 1px rgba(255,255,255,.40),
+    inset 1px 0 1px rgba(255,255,255,.55),
+    inset -1px 0 1px rgba(255,255,255,.55),
+    inset 0 0 22px rgba(255,255,255,.10),
+    0 18px 42px rgba(10,25,40,.30),0 4px 14px rgba(10,25,40,.18);
+  -webkit-backdrop-filter:blur(3px) saturate(1.9) brightness(1.06) contrast(1.02);
+  backdrop-filter:blur(3px) saturate(1.9) brightness(1.06) contrast(1.02)}
+.nav-inferior{border-radius:34px;padding:.4rem .5rem;overflow:hidden}
+.nav-inferior::before,.atalho-leitura::before{
+  content:'';position:absolute;left:6%;right:6%;top:1px;height:46%;
+  border-radius:999px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0))}
+.nav-inferior button{position:relative;z-index:1;border-radius:26px}
+.nav-inferior button.ativo{color:var(--navy-escuro);
+  background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.18) 55%,rgba(255,255,255,.38));
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.45),
+    0 6px 16px rgba(10,25,40,.22)}
+.atalho-leitura{position:fixed;border-radius:999px;padding:.55em 1.1em;
+  color:var(--navy-escuro);font-weight:700;text-decoration:none;overflow:hidden}
+.voltar-topo{border-radius:50%}
+html[data-tema="escuro"] .nav-inferior,html[data-tema="escuro"] .atalho-leitura,
+html[data-tema="escuro"] .voltar-topo,html[data-tema="escuro"] .mini-audio{
+  background:linear-gradient(135deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.05) 38%,rgba(255,255,255,.02) 62%,rgba(255,255,255,.13) 100%);
+  border:1px solid rgba(255,255,255,.38);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.75),
+    inset 0 -1px 1px rgba(255,255,255,.28),
+    inset 1px 0 1px rgba(255,255,255,.38),
+    inset -1px 0 1px rgba(255,255,255,.38),
+    inset 0 0 22px rgba(255,255,255,.06),
+    0 18px 42px rgba(0,0,0,.55),0 4px 14px rgba(0,0,0,.4);
+  -webkit-backdrop-filter:blur(3px) saturate(1.9) brightness(1.08) contrast(1.02);
+  backdrop-filter:blur(3px) saturate(1.9) brightness(1.08) contrast(1.02)}
+html[data-tema="escuro"] .nav-inferior::before,html[data-tema="escuro"] .atalho-leitura::before{
+  background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0))}
+html[data-tema="escuro"] .nav-inferior button{color:#ffffff}
+html[data-tema="escuro"] .nav-inferior button.ativo{color:#ffffff;
+  background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.10) 55%,rgba(255,255,255,.24));
+  border:1px solid rgba(255,255,255,.45)}
+html[data-tema="escuro"] .atalho-leitura{color:#ffffff}
+@media(prefers-reduced-transparency:reduce){
+  .nav-inferior,.atalho-leitura,.voltar-topo,.mini-audio{
+    background:#ffffff url('fundo-cartao.png') 0 0/48px 48px repeat;
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  html[data-tema="escuro"] .nav-inferior,html[data-tema="escuro"] .atalho-leitura,
+  html[data-tema="escuro"] .voltar-topo,html[data-tema="escuro"] .mini-audio{
+    background:#1c1c1e url('fundo-escuro-cartao.png') 0 0/48px 48px repeat}
+}

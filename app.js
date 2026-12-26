@@ -905,10 +905,9 @@ $('#instalar').onclick=async()=>{
 // A CADA atualização publicada, troque "versao" e liste os itens novos —
 // quem já usava o app vê a telinha uma vez, ao abrir a versão nova.
 const NOVIDADES_ATUALIZACAO={
-  versao:'20261226-contraste-escuro',
+  versao:'20261226-liquid-glass',
   itens:[
-    'Modo escuro com letras bem mais claras e fáceis de ler, inclusive a letra dos hinos.',
-    'No Hinário, ao escolher um hino pelo número, aparece a miniatura do vídeo daquele hino, para assistir dentro do aplicativo ou no YouTube.'
+    'Barra inferior em vidro líquido de verdade: transparente, com brilho nas bordas, sem esfumaçado.'
   ]
 };
 (function mostrarNovidadesAtualizacao(){
@@ -1174,7 +1173,7 @@ function carregarHinos(){
     }),
     typeof HYMN_VIDEOS!=='undefined'?Promise.resolve():new Promise(res=>{
       const s=document.createElement('script');
-      s.src='hymn-videos.js?v=20261226-contraste-escuro';
+      s.src='hymn-videos.js?v=20261226-liquid-glass';
       s.onload=res; s.onerror=res; document.head.appendChild(s);
     })
   ]).then(()=>{preencherTemasHino();})
