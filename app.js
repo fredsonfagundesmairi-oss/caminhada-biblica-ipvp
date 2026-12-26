@@ -905,10 +905,10 @@ $('#instalar').onclick=async()=>{
 // A CADA atualização publicada, troque "versao" e liste os itens novos —
 // quem já usava o app vê a telinha uma vez, ao abrir a versão nova.
 const NOVIDADES_ATUALIZACAO={
-  versao:'20261226-hinario-video',
+  versao:'20261226-contraste-escuro',
   itens:[
-    'No Hinário, ao escolher um hino pelo número, aparece a miniatura do vídeo daquele hino.',
-    'Toque na miniatura para assistir dentro do aplicativo, ou abra o mesmo vídeo no YouTube.'
+    'Modo escuro com letras bem mais claras e fáceis de ler, inclusive a letra dos hinos.',
+    'No Hinário, ao escolher um hino pelo número, aparece a miniatura do vídeo daquele hino, para assistir dentro do aplicativo ou no YouTube.'
   ]
 };
 (function mostrarNovidadesAtualizacao(){
@@ -1174,7 +1174,7 @@ function carregarHinos(){
     }),
     typeof HYMN_VIDEOS!=='undefined'?Promise.resolve():new Promise(res=>{
       const s=document.createElement('script');
-      s.src='hymn-videos.js?v=20261226-hinario-video';
+      s.src='hymn-videos.js?v=20261226-contraste-escuro';
       s.onload=res; s.onerror=res; document.head.appendChild(s);
     })
   ]).then(()=>{preencherTemasHino();})

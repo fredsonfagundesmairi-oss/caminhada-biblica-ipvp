@@ -939,3 +939,74 @@ html[data-tema="escuro"] .novidades-caixa h2{color:#fff}
 html[data-tema="escuro"] .hino-video{background:#2c2c2e url('fundo-escuro-interno.png') 0 0/48px 48px repeat;border-color:#48484a}
 html[data-tema="escuro"] .hino-video-texto strong{color:#fff}
 html[data-tema="escuro"] .hino-video-texto small{color:#c7c7cc}
+
+/* Contraste reforçado no modo escuro (pedido de Fredson 2026-12-26):
+   a letra do hino e outros textos herdavam o azul-escuro do modo claro
+   sobre o fundo preto. Texto principal branco, secundário bem claro,
+   destaques dourado/ciano vivos — nada de cinza-azulado apagado. */
+html[data-tema="escuro"]{--texto:#f7f3ea;--borda:#55555a;--dourado:#ffd479;--azul:#8fd8f2}
+html[data-tema="escuro"] body,html[data-tema="escuro"] main,html[data-tema="escuro"] .secao,
+html[data-tema="escuro"] #leitura-aberta,html[data-tema="escuro"] .bloco-corpo,
+html[data-tema="escuro"] .hino-letra,html[data-tema="escuro"] .hino-bloco p,
+html[data-tema="escuro"] #conf-texto,html[data-tema="escuro"] #conf-texto p,
+html[data-tema="escuro"] .versiculo,html[data-tema="escuro"] .memorizar-texto,
+html[data-tema="escuro"] .palavra,html[data-tema="escuro"] .explicacao,
+html[data-tema="escuro"] .motivos,html[data-tema="escuro"] .especial,
+html[data-tema="escuro"] .plano,html[data-tema="escuro"] .salvo,
+html[data-tema="escuro"] .celebracao,html[data-tema="escuro"] .retomada,
+html[data-tema="escuro"] .comeca,html[data-tema="escuro"] .proximo,
+html[data-tema="escuro"] .semana,html[data-tema="escuro"] .semana-lista li,
+html[data-tema="escuro"] .resultado-hino,html[data-tema="escuro"] .conf-doc,
+html[data-tema="escuro"] .conf-resultado,html[data-tema="escuro"] .video-card,
+html[data-tema="escuro"] .caminhada-numero,html[data-tema="escuro"] .instalar-passos,
+html[data-tema="escuro"] .novidades-caixa{color:#f7f3ea}
+html[data-tema="escuro"] h2,html[data-tema="escuro"] h3,html[data-tema="escuro"] h4,
+html[data-tema="escuro"] .cartao-titulo,html[data-tema="escuro"] .bloco-titulo,
+html[data-tema="escuro"] .reflexao-pergunta,html[data-tema="escuro"] .celebracao-msg,
+html[data-tema="escuro"] .especial strong,html[data-tema="escuro"] .motivos strong,
+html[data-tema="escuro"] .video-texto strong,html[data-tema="escuro"] .canal-texto strong,
+html[data-tema="escuro"] .caminhada-numero strong,html[data-tema="escuro"] .salvo-ref,
+html[data-tema="escuro"] .hino-video-texto strong,html[data-tema="escuro"] .sociedade blockquote,
+html[data-tema="escuro"] .conf-resultado strong{color:#ffffff}
+html[data-tema="escuro"] .cartao-rotulo,html[data-tema="escuro"] .versiculo-ref,
+html[data-tema="escuro"] .semana-data,html[data-tema="escuro"] .comeca .detalhe,
+html[data-tema="escuro"] .cartao-detalhe,html[data-tema="escuro"] .versiculo .n,
+html[data-tema="escuro"] .agenda strong,html[data-tema="escuro"] .busca-unica-msg,
+html[data-tema="escuro"] .novidades-selo,html[data-tema="escuro"] .diretoria li strong,
+html[data-tema="escuro"] .sociedade blockquote strong,html[data-tema="escuro"] footer a,
+html[data-tema="escuro"] .barra-data,html[data-tema="escuro"] .barra-fechar,
+html[data-tema="escuro"] .player-lado{color:#ffd479!important}
+html[data-tema="escuro"] .progresso,html[data-tema="escuro"] .semana-hoje,
+html[data-tema="escuro"] .celebracao-progresso,html[data-tema="escuro"] .bloco-seta,
+html[data-tema="escuro"] #lista-semana li strong,
+html[data-tema="escuro"] #lista-aniversariantes li strong,
+html[data-tema="escuro"] .parabens,html[data-tema="escuro"] .plano-andamento,
+html[data-tema="escuro"] .palavra.oculta{color:#8fd8f2}
+html[data-tema="escuro"] .video-texto small,html[data-tema="escuro"] .canal-texto small,
+html[data-tema="escuro"] .galeria-dica,html[data-tema="escuro"] .galeria-grade figcaption,
+html[data-tema="escuro"] .memorizar-ref,html[data-tema="escuro"] .hino-video-texto small,
+html[data-tema="escuro"] .sociedades-sub,html[data-tema="escuro"] .sociedade figcaption,
+html[data-tema="escuro"] .diretoria li span,html[data-tema="escuro"] #lista-semana li,
+html[data-tema="escuro"] #lista-aniversariantes li,html[data-tema="escuro"] footer,
+html[data-tema="escuro"] .credito-desenvolvedor,html[data-tema="escuro"] .player-tempo,
+html[data-tema="escuro"] .comece-leitura small,html[data-tema="escuro"] .agenda-nota{color:#e8e8ed}
+html[data-tema="escuro"] .resultado-hino small,html[data-tema="escuro"] .conf-resultado small,
+html[data-tema="escuro"] .salvo-data,html[data-tema="escuro"] .credito,
+html[data-tema="escuro"] .agenda-nota,html[data-tema="escuro"] .radio-nota,
+html[data-tema="escuro"] .pod-texto small,html[data-tema="escuro"] .player-voz-nota,
+html[data-tema="escuro"] .instalar-passos [data-sistema]{opacity:1}
+html[data-tema="escuro"] .medalha{opacity:.75}
+html[data-tema="escuro"] .medalha.conquistada{opacity:1}
+html[data-tema="escuro"] button,html[data-tema="escuro"] .botao,
+html[data-tema="escuro"] input,html[data-tema="escuro"] select,
+html[data-tema="escuro"] .barra,html[data-tema="escuro"] .aviso-atualizacao,
+html[data-tema="escuro"] .atalho-leitura,html[data-tema="escuro"] .nav-inferior button,
+html[data-tema="escuro"] .barra-leitura button,html[data-tema="escuro"] .player-botoes button,
+html[data-tema="escuro"] .player-voz,html[data-tema="escuro"] .player-voz select,
+html[data-tema="escuro"] .mini-audio,html[data-tema="escuro"] .contatos-icones a{color:#ffffff}
+html[data-tema="escuro"] input::placeholder,html[data-tema="escuro"] .busca-rapida input::placeholder{color:#d1d1d6;opacity:1}
+html[data-tema="escuro"] .novidades-fechar{color:#8fd8f2}
+html[data-tema="escuro"] a{color:#8fd8f2}
+html[data-tema="escuro"] .cartao-acoes a,html[data-tema="escuro"] .conselho-whatsapp,
+html[data-tema="escuro"] .pilula-audio,html[data-tema="escuro"] .hino-video-acoes a,
+html[data-tema="escuro"] .foto-ampliada .foto-baixar{color:#ffffff}
