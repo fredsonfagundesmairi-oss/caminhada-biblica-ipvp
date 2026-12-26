@@ -839,3 +839,39 @@ html[data-tema="escuro"] .diretoria li{background:#1c1c1e url('fundo-escuro-cart
 html[data-tema="escuro"] .diretoria li span{color:#aeaeb2}
 html[data-tema="escuro"] .diretoria li strong{color:#f0c268}
 html[data-tema="escuro"] .sociedade blockquote{background:#1c1c1e url('fundo-escuro-cartao.png') 0 0/48px 48px repeat;color:#f5f1e8}
+
+/* Compartilhar nas barras, rádio e mini player (2026-12-25) */
+.faixa-logo .logo{max-width:42%}
+.compartilhar-topo{margin-left:auto;flex:0 0 auto;min-height:48px;display:flex;align-items:center;gap:.35rem;
+  padding:.45rem .7rem;border-radius:999px;border:1px solid rgba(255,255,255,.55);
+  background:rgba(255,255,255,.14);color:#fff;font-family:var(--sans);font-weight:700;font-size:.82rem;cursor:pointer}
+.compartilhar-topo svg{width:20px;height:20px;fill:currentColor}
+.faixa-logo .alternar-tema{margin-left:.35rem}
+@media(max-width:390px){.compartilhar-topo span{display:none}.compartilhar-topo{padding:.45rem .6rem}.faixa-logo .logo{max-width:48%}}
+.nav-inferior small{font-size:.64rem}
+.nav-inferior svg{width:21px;height:21px}
+.radio-cartao{display:flex;align-items:center;gap:.9rem;margin:.8rem 0;padding:.9rem;border-radius:18px;
+  color:#fff;background:linear-gradient(135deg,var(--navy-escuro),var(--petroleo));
+  box-shadow:0 8px 22px rgba(20,40,60,.3)}
+.radio-play{flex:0 0 64px;width:64px;height:64px;min-height:64px;border-radius:50%;display:grid;place-items:center;
+  border:2px solid rgba(255,255,255,.75);background:rgba(255,255,255,.16);color:#fff;cursor:pointer;padding:0}
+.radio-play svg{width:30px;height:30px;fill:currentColor}
+.radio-info{display:grid;gap:.15rem;min-width:0}
+.radio-info strong{font-family:var(--sans);font-size:1.02rem}
+.radio-info span{font-family:var(--sans);font-size:.86rem;opacity:.92}
+.radio-escolha{display:flex;align-items:center;gap:.6rem;font-family:var(--sans);font-weight:700}
+.radio-escolha select{flex:1;min-width:0;min-height:48px}
+.radio-nota{font-family:var(--sans);font-size:.84rem;opacity:.85}
+.mini-audio{position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(var(--altura-nav) + .7rem);z-index:47;width:min(430px,calc(100% - 1.2rem));
+  display:flex;align-items:center;gap:.55rem;padding:.45rem .55rem .45rem .95rem;border-radius:999px;
+  color:var(--navy-escuro);background:rgba(255,255,255,.14) url('fundo-vidro.png') 0 0/48px 48px repeat;
+  border:1.5px solid rgba(227,172,74,.75);box-shadow:0 14px 36px rgba(20,40,60,.38);
+  -webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);
+  font-family:var(--sans);font-weight:700;font-size:.88rem}
+.mini-audio span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-audio button{flex:0 0 48px;width:48px;height:48px;min-height:48px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer}
+.mini-audio button svg{width:24px;height:24px;fill:currentColor}
+body.player-flutuando .mini-audio{bottom:calc(var(--altura-player,170px) + var(--altura-nav) + 1.5rem)}
+html[data-tema="escuro"] .mini-audio{color:#fff;background:#1c1c1e url('fundo-escuro-cartao.png') 0 0/48px 48px repeat}
+html[data-tema="escuro"] .radio-escolha select{background:#1c1c1e url('fundo-escuro-cartao.png') 0 0/48px 48px repeat;color:#fff}

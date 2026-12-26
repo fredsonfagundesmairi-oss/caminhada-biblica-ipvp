@@ -136,7 +136,7 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d;}catch(e
 const _pilhaVoltar=[];
 function _fecharPorVoltar(tipo){
   if(tipo==='menu'){const m=$('#menu-lateral');if(m)m.classList.remove('aberto');const f=$('#menu-fundo');if(f)f.hidden=true;}
-  else if(tipo==='leitura'){if(typeof pararLeituraAudio==='function')pararLeituraAudio();
+  else if(tipo==='leitura'){
     $('#leitura-aberta').hidden=true;$('#leitura-fechada').hidden=false;atualizarResumoLeitura();}
   else if(tipo==='foto'){const c=$('.foto-ampliada');if(c)c.hidden=true;document.body.style.overflow='';}
   else if(tipo&&tipo.startsWith('bloco:')){
@@ -205,7 +205,7 @@ function atualizarResumoLeitura(){
   if(typeof atualizarSequencia==='function')atualizarSequencia();
 }
 function abrirLeitura(){$('#leitura-aberta').hidden=false;$('#leitura-fechada').hidden=true;registrarVoltar('leitura');}
-function recolherLeitura(){pararLeituraAudio();$('#leitura-aberta').hidden=true;$('#leitura-fechada').hidden=false;atualizarResumoLeitura();}
+function recolherLeitura(){$('#leitura-aberta').hidden=true;$('#leitura-fechada').hidden=false;atualizarResumoLeitura();}
 function updateAnnualProgress(){
   const read=store.get('lidos:anual',[]);
   $('#progresso-anual').textContent=`Progresso: ${read.length} de 365 dias lidos (${Math.round(read.length/365*100)}%)`;
@@ -261,8 +261,9 @@ function _pontosVoz(v){
   if(/^pt[-_]BR/i.test(v.lang))p+=40; else if(/^pt/i.test(v.lang))p+=15;
   const g=_generoVoz(v);
   if(g==='masculina')p+=30; else if(g==='feminina')p+=5;
-  if(/natural|neural|premium|enhanced|aprimorad/i.test(v.name))p+=20;
-  if(v.localService)p+=3;
+  if(/natural|neural|premium|enhanced|aprimorad|siri|google|microsoft/i.test(v.name))p+=55;
+  if(/compact|eloquence|espeak|festival|robot/i.test(v.name))p-=45;
+  if(v.localService)p+=8;
   if(v.default)p+=2;
   return p;
 }
@@ -273,7 +274,10 @@ function _atualizarVozes(){
   _vozesPt=vs.filter(v=>/^pt/i.test(v.lang))
     .sort((a,b)=>_pontosVoz(b)-_pontosVoz(a));
   const salva=store.get('voz-leitura','');
-  _vozEscolhida=_vozesPt.find(v=>v.voiceURI===salva)||_vozesPt[0]||null;
+  const vozSalva=_vozesPt.find(v=>v.voiceURI===salva);
+  // se a voz guardada for das robóticas e houver uma bem mais natural, troca sozinho
+  _vozEscolhida=(vozSalva&&(!_vozesPt[0]||_pontosVoz(_vozesPt[0])-_pontosVoz(vozSalva)<25))?
+    vozSalva:(_vozesPt[0]||null);
   _playersAudio.forEach(p=>p.preencherVozes&&p.preencherVozes());
 }
 if('speechSynthesis' in window){
@@ -375,6 +379,7 @@ function criarPlayerAudio(prefixo,seletorConteudo){
     espaco.style.height=caixa.offsetHeight+'px';
     caixa.parentNode.insertBefore(espaco,caixa);
     P.espaco=espaco;
+    document.body.appendChild(caixa); // fora da seção: fechar a leitura não esconde nem para o áudio
     caixa.classList.add('flutuante');
     document.body.classList.add('player-flutuando');
     const medir=()=>document.documentElement.style
@@ -384,7 +389,7 @@ function criarPlayerAudio(prefixo,seletorConteudo){
   function desflutuar(){
     if(!caixa||!caixa.classList.contains('flutuante'))return;
     caixa.classList.remove('flutuante');
-    if(P.espaco){P.espaco.remove();P.espaco=null;}
+    if(P.espaco){P.espaco.parentNode.insertBefore(caixa,P.espaco);P.espaco.remove();P.espaco=null;}
     if(!_playersAudio.some(p=>p!==api&&p.emUso()))
       document.body.classList.remove('player-flutuando');
   }
@@ -400,7 +405,7 @@ function criarPlayerAudio(prefixo,seletorConteudo){
           // pausa natural: maior ao trocar de versículo/título, menor entre frases
           const ultima=i===partes.length-1;
           frases.push({texto:parte,el:elm,
-            pausa:ultima?(titulo?550:380):140});
+            pausa:ultima?(titulo?700:480):220});
         });
       });
     });
@@ -418,10 +423,14 @@ function criarPlayerAudio(prefixo,seletorConteudo){
     const frase=P.frases[P.idx];
     if(!frase){terminar();return;}
     destacar(P.idx,true);
-    let texto=frase.texto;
+    let texto=frase.texto
+      .replace(/\bSr\./g,'Senhor').replace(/\bSra\./g,'Senhora')
+      .replace(/\bDr\./g,'Doutor').replace(/\s*[—–]\s*/g,', ');
+    const tituloCap=texto.match(/^(.+?)\s+(\d+)\.$/);
+    if(tituloCap)texto=tituloCap[1]+', capítulo '+tituloCap[2]+'.';
     if(!/[.!?…:;]$/.test(texto))texto+='.'; // entonação de fim de frase
     const fala=new SpeechSynthesisUtterance(texto);
-    fala.lang='pt-BR';fala.rate=.92*_velocidadeLeitura;fala.volume=1;fala.pitch=1;
+    fala.lang='pt-BR';fala.rate=.9*_velocidadeLeitura;fala.volume=1;fala.pitch=.98;
     if(_vozEscolhida)fala.voice=_vozEscolhida;
     P.inicioFrase=Date.now();P.aguardandoPausa=false;
     fala.onend=()=>{
@@ -481,16 +490,19 @@ function criarPlayerAudio(prefixo,seletorConteudo){
     dizer(_vozesProntas&&!_vozesPt.length?
       'Seu celular não tem uma voz em português instalada, então a leitura pode sair com sotaque. Se ficar difícil de entender, toque em ■ para parar.':'');
     flutuar();
+    if(window._audioLeituraMudou)window._audioLeituraMudou(api);
     falarFrase();vigiar();
   }
   function pausar(){
     P.pausado=true;P.geracao++;
     speechSynthesis.cancel();limparTimers();desenhar();
+    if(window._audioLeituraMudou)window._audioLeituraMudou(api);
   }
   function continuar(){
     P.pausado=false;_rolagemSuspensaAte=0;
     speechSynthesis.cancel();
     flutuar();
+    if(window._audioLeituraMudou)window._audioLeituraMudou(api);
     falarFrase();vigiar();
   }
   function terminar(){
@@ -532,6 +544,7 @@ function criarPlayerAudio(prefixo,seletorConteudo){
       o.value=v.voiceURI;
       const g=_generoVoz(v);
       o.textContent=v.name.replace(/\s*\(.*?\)\s*/g,' ').trim()+
+        (/natural|neural|premium|enhanced|aprimorad|siri|google|microsoft/i.test(v.name)?' · mais natural':'')+
         (g?' ('+g+')':'')+' · '+v.lang;
       selVoz.appendChild(o);
     }
@@ -579,8 +592,12 @@ function criarPlayerAudio(prefixo,seletorConteudo){
   };
   preencherVozes();
   desenhar();
-  const api={parar,preencherVozes,desenhar,
-    tocando:()=>P.lendo&&!P.pausado,emUso:()=>P.lendo};
+  const api={parar,preencherVozes,desenhar,pausar,continuar,
+    tocando:()=>P.lendo&&!P.pausado,emUso:()=>P.lendo,pausado:()=>P.lendo&&P.pausado,
+    alternar:()=>{if(P.lendo&&!P.pausado)pausar();else if(P.pausado)continuar();else comecar(0);},
+    retomarSeCaiu:()=>{if(P.lendo&&!P.pausado&&'speechSynthesis' in window&&
+      !speechSynthesis.speaking&&!speechSynthesis.pending&&!P.aguardandoPausa){
+      speechSynthesis.cancel();falarFrase();}}};
   _playersAudio.push(api);
   return api;
 }
@@ -1192,6 +1209,7 @@ const BLOCOS=[
   ['minha-caminhada','🏅','Minha caminhada'],
   ['salvos','🔖','Textos salvos'],
   ['hinario','🎵','Hinário Novo Cântico'],
+  ['radio-louvores','📻','Rádio de louvores'],
   ['confessionais','📜','Documentos confessionais'],
   ['memorizar','🧠','Versículo para memorizar'],
   ['reflexao','💬','Reflexão do dia'],
@@ -1685,6 +1703,7 @@ document.addEventListener('click',e=>{
   else if(alvo==='plano'){renderPlans();abrirBloco('planos',true);}
   else if(alvo==='biblia')abrirBloco('livre',true);
   else if(alvo==='hinario')abrirBloco('hinario',true);
+  else if(alvo==='radio')abrirBloco('radio-louvores',true);
   else if(alvo==='busca'){
     const alvoBusca=$('#busca-unica'); if(!alvoBusca)return;
     alvoBusca.scrollIntoView({behavior:'smooth',block:'center'});
@@ -1693,9 +1712,166 @@ document.addEventListener('click',e=>{
 });
 // item atual acompanha a rolagem
 if('IntersectionObserver' in window){
-  const mapa={hoje:'inicio',planos:'plano',livre:'biblia',hinario:'hinario','busca-unica':'busca'};
+  const mapa={hoje:'inicio',planos:'plano',livre:'biblia',hinario:'hinario','radio-louvores':'radio'};
   const obs=new IntersectionObserver(entradas=>{
     for(const e of entradas)if(e.isIntersecting&&mapa[e.target.id])_navAtivo(mapa[e.target.id]);
   },{rootMargin:'-35% 0px -55% 0px'});
   Object.keys(mapa).forEach(id=>{const s=document.getElementById(id); if(s)obs.observe(s);});
 }
+
+
+// ---------- Compartilhar o aplicativo (barras de cima e de baixo + menu) ----------
+async function compartilharApp(){
+  const dados={title:'Caminhada Bíblica IPVP 2027',
+    text:'📖 Vamos ler a Bíblia juntos em 2027! Baixe o aplicativo da IPVP: Bíblia, Hinário Novo Cântico, documentos confessionais, agenda, aniversariantes, plano para ler a Bíblia em um ano e rádio de louvores.',
+    url:'https://is.gd/ipvp2027app'};
+  try{
+    if(navigator.share){await navigator.share(dados);return;}
+    throw new Error('sem compartilhamento nativo');
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    try{await navigator.clipboard.writeText(dados.text+'\n'+dados.url);
+      alert('Texto copiado. Cole onde quiser compartilhar.');}
+    catch(_){window.open('https://wa.me/?text='+encodeURIComponent(dados.text+'\n'+dados.url),'_blank','noopener');}
+  }
+}
+['compartilhar-app-topo','compartilhar-app-barra','compartilhar-app-menu'].forEach(id=>{
+  const b=document.getElementById(id);
+  if(b)b.onclick=()=>{fecharMenu();compartilharApp();};
+});
+
+// ---------- Rádio de louvores + mini player flutuante + tela bloqueada ----------
+const _ESTACOES=[
+  {nome:'Rádio Grande Rio Gospel',url:'https://stm4.xcast.com.br:6858/stream'},
+  {nome:'Rádio Louvor Eterno',url:'https://radiosnet.site/stream/radiolouvoreterno'},
+  {nome:'Rádio Capital Gospel',url:'https://radiosnet.site/stream/radiocapitalgospel'}
+];
+const _radioAudio=$('#radio-audio'),_radioBtn=$('#radio-play'),
+      _radioNome=$('#radio-nome'),_radioStatus=$('#radio-status'),
+      _radioSel=$('#radio-estacao'),_mini=$('#mini-audio'),
+      _miniRotulo=$('#mini-audio-rotulo'),_miniPlay=$('#mini-audio-play'),
+      _miniParar=$('#mini-audio-parar');
+let _radioTocando=false,_radioTentativas=0,_leituraAtiva=null;
+// áudio silencioso em loop: registra o app como reprodução de mídia para
+// aparecerem play/pause na tela bloqueada enquanto a voz lê (melhor esforço:
+// alguns celulares ainda pausam a voz com a tela apagada; ao voltar, retoma)
+const _silencio=document.createElement('audio');
+_silencio.loop=true;_silencio.preload='auto';_silencio.volume=.01;
+(function(){
+  const taxa=8000,amostras=taxa,buffer=new ArrayBuffer(44+amostras*2),v=new DataView(buffer);
+  const txt=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};
+  txt(0,'RIFF');v.setUint32(4,36+amostras*2,true);txt(8,'WAVEfmt ');
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,taxa,true);v.setUint32(28,taxa*2,true);v.setUint16(32,2,true);
+  v.setUint16(34,16,true);txt(36,'data');v.setUint32(40,amostras*2,true);
+  for(let i=0;i<amostras;i++)v.setInt16(44+i*2,Math.round(Math.sin(i/40)*40),true);
+  _silencio.src=URL.createObjectURL(new Blob([buffer],{type:'audio/wav'}));
+})();
+function _mediaSession(titulo,tocando,alternar,parar){
+  try{
+    if(!('mediaSession' in navigator))return;
+    navigator.mediaSession.metadata=new MediaMetadata({title:titulo,
+      artist:'Igreja Presbiteriana de Várzea do Poço-BA',album:'Caminhada Bíblica IPVP 2027',
+      artwork:[{src:'app-icon-512.png',sizes:'512x512',type:'image/png'}]});
+    navigator.mediaSession.playbackState=tocando?'playing':'paused';
+    navigator.mediaSession.setActionHandler('play',alternar);
+    navigator.mediaSession.setActionHandler('pause',alternar);
+    navigator.mediaSession.setActionHandler('stop',parar);
+  }catch(e){}
+}
+function _desenharMini(){
+  if(!_mini)return;
+  const leitura=_playersAudio.find(p=>p.emUso&&p.emUso());
+  if(_radioTocando||(_radioAudio&&_radioAudio.dataset.ativo==='1'&&_radioAudio.paused&&_radioAudio.src)){
+    _mini.hidden=false;_miniRotulo.textContent='📻 '+_ESTACOES[+(_radioSel?_radioSel.value:0)].nome;
+    _miniPlay.innerHTML=_radioTocando?_ICONE_PAUSA:_ICONE_PLAY;
+  }else if(leitura){
+    _mini.hidden=false;_miniRotulo.textContent='🎧 Leitura bíblica';
+    _miniPlay.innerHTML=leitura.tocando()?_ICONE_PAUSA:_ICONE_PLAY;
+  }else _mini.hidden=true;
+}
+window._audioLeituraMudou=api=>{
+  _leituraAtiva=api;
+  if(api.emUso()){
+    if(_radioTocando)pararRadio(false);
+    _silencio.play().catch(()=>{});
+    _mediaSession('Leitura bíblica — Caminhada IPVP',api.tocando(),
+      ()=>api.alternar(),()=>api.parar());
+  }else{_silencio.pause();}
+  _desenharMini();
+};
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'){
+    const leitura=_playersAudio.find(p=>p.emUso&&p.emUso());
+    if(leitura&&leitura.retomarSeCaiu)setTimeout(()=>leitura.retomarSeCaiu(),350);
+    _desenharMini();
+  }
+});
+function _desenharRadio(){
+  if(_radioBtn)_radioBtn.innerHTML=_radioTocando?_ICONE_PAUSA:_ICONE_PLAY;
+  if(_radioBtn)_radioBtn.setAttribute('aria-label',_radioTocando?'Pausar a rádio':'Ouvir a rádio de louvores');
+  _desenharMini();
+}
+async function tocarRadio(){
+  if(!_radioAudio)return;
+  _playersAudio.forEach(p=>p.parar&&p.parar());
+  _silencio.pause();
+  const est=_ESTACOES[+(_radioSel?_radioSel.value:0)]||_ESTACOES[0];
+  if(_radioNome)_radioNome.textContent=est.nome;
+  if(_radioStatus)_radioStatus.textContent='Conectando…';
+  _radioAudio.dataset.ativo='1';
+  _radioAudio.src=est.url+(est.url.includes('?')?'&':'?')+'t='+Date.now();
+  try{await _radioAudio.play();_radioTentativas=0;
+    if(_radioStatus)_radioStatus.textContent='Tocando agora · pode sair desta tela';
+  }catch(e){
+    if(_radioStatus)_radioStatus.textContent='Não conectou agora. Toque de novo ou escolha outra estação.';
+  }
+  _desenharRadio();
+}
+function pausarRadio(){
+  if(_radioAudio)_radioAudio.pause();
+  if(_radioStatus)_radioStatus.textContent='Pausado · toque no ▶ para continuar';
+  _desenharRadio();
+}
+function pararRadio(limpar=true){
+  if(_radioAudio){_radioAudio.pause();if(limpar){_radioAudio.removeAttribute('src');_radioAudio.load();_radioAudio.dataset.ativo='';}}
+  _radioTocando=false;
+  if(_radioStatus)_radioStatus.textContent='Toque no ▶ para ouvir';
+  _desenharRadio();
+}
+if(_radioSel){
+  _ESTACOES.forEach((e,i)=>{const o=document.createElement('option');o.value=i;o.textContent=e.nome;_radioSel.appendChild(o);});
+  _radioSel.value=String(Math.min(Math.max(store.get('radio-estacao',0),0),_ESTACOES.length-1));
+  if(_radioNome)_radioNome.textContent=_ESTACOES[+_radioSel.value].nome;
+  _radioSel.onchange=()=>{store.set('radio-estacao',+_radioSel.value);
+    if(_radioNome)_radioNome.textContent=_ESTACOES[+_radioSel.value].nome;
+    if(_radioTocando||(_radioAudio&&_radioAudio.dataset.ativo==='1'))tocarRadio();};
+}
+if(_radioAudio){
+  _radioAudio.addEventListener('playing',()=>{_radioTocando=true;
+    _mediaSession(_ESTACOES[+(_radioSel?_radioSel.value:0)].nome+' — louvores',true,
+      ()=>_radioTocando?pausarRadio():tocarRadio(),()=>pararRadio());
+    _desenharRadio();});
+  _radioAudio.addEventListener('pause',()=>{_radioTocando=false;_desenharRadio();});
+  _radioAudio.addEventListener('error',()=>{
+    if(_radioAudio.dataset.ativo!=='1')return;
+    _radioTocando=false;
+    if(_radioTentativas<1&&_radioSel){ // tenta a próxima estação sozinho, uma vez
+      _radioTentativas++;_radioSel.value=String((+_radioSel.value+1)%_ESTACOES.length);
+      if(_radioStatus)_radioStatus.textContent='Tentando outra estação…';tocarRadio();return;
+    }
+    if(_radioStatus)_radioStatus.textContent='A estação não respondeu. Escolha outra e toque no ▶.';
+    _desenharRadio();
+  });
+}
+if(_radioBtn)_radioBtn.onclick=()=>_radioTocando?pausarRadio():tocarRadio();
+if(_miniPlay)_miniPlay.onclick=()=>{
+  if(_radioTocando){pausarRadio();return;}
+  const leitura=_playersAudio.find(p=>p.emUso&&p.emUso());
+  if(leitura){leitura.alternar();setTimeout(_desenharMini,80);return;}
+  if(_radioAudio&&_radioAudio.dataset.ativo==='1')tocarRadio();
+};
+if(_miniParar)_miniParar.onclick=()=>{
+  pararRadio();_playersAudio.forEach(p=>p.parar&&p.parar());_silencio.pause();_desenharMini();
+};
+setInterval(_desenharMini,1500);
