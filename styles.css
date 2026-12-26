@@ -875,3 +875,18 @@ html[data-tema="escuro"] .sociedade blockquote{background:#1c1c1e url('fundo-esc
 body.player-flutuando .mini-audio{bottom:calc(var(--altura-player,170px) + var(--altura-nav) + 1.5rem)}
 html[data-tema="escuro"] .mini-audio{color:#fff;background:#1c1c1e url('fundo-escuro-cartao.png') 0 0/48px 48px repeat}
 html[data-tema="escuro"] .radio-escolha select{background:#1c1c1e url('fundo-escuro-cartao.png') 0 0/48px 48px repeat;color:#fff}
+
+/* Podcasts e Rádio IPB */
+.radio-louvores h3{margin:1.1rem 0 .35rem}
+.pod-lista{display:grid;gap:.5rem;margin:.6rem 0}
+.pod-episodio{display:flex;align-items:center;gap:.75rem;width:100%;text-align:left;min-height:56px;
+  padding:.65rem .8rem;border-radius:14px;font-family:var(--sans);cursor:pointer}
+.pod-play{flex:0 0 40px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:.95rem}
+.pod-texto{display:grid;gap:.1rem;min-width:0}
+.pod-texto strong{font-size:.95rem;line-height:1.25}
+.pod-texto small{font-size:.8rem;opacity:.85}
+.pod-links{display:grid;gap:.45rem;padding-left:1.1rem;font-family:var(--sans)}
+.pod-links a{font-weight:700}
+.pod-play{background:linear-gradient(180deg,var(--petroleo-2),var(--petroleo));color:#fff}
+html[data-tema="escuro"] .pod-episodio{background:#1c1c1e url('fundo-escuro-cartao.png') 0 0/48px 48px repeat;color:#fff}
+html[data-tema="escuro"] .radio-louvores h3{color:#fff}

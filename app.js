@@ -1209,7 +1209,7 @@ const BLOCOS=[
   ['minha-caminhada','🏅','Minha caminhada'],
   ['salvos','🔖','Textos salvos'],
   ['hinario','🎵','Hinário Novo Cântico'],
-  ['radio-louvores','📻','Rádio de louvores'],
+  ['radio-louvores','🎧','Podcasts e Rádio IPB'],
   ['confessionais','📜','Documentos confessionais'],
   ['memorizar','🧠','Versículo para memorizar'],
   ['reflexao','💬','Reflexão do dia'],
@@ -1723,7 +1723,7 @@ if('IntersectionObserver' in window){
 // ---------- Compartilhar o aplicativo (barras de cima e de baixo + menu) ----------
 async function compartilharApp(){
   const dados={title:'Caminhada Bíblica IPVP 2027',
-    text:'📖 Vamos ler a Bíblia juntos em 2027! Baixe o aplicativo da IPVP: Bíblia, Hinário Novo Cântico, documentos confessionais, agenda, aniversariantes, plano para ler a Bíblia em um ano e rádio de louvores.',
+    text:'📖 Vamos ler a Bíblia juntos em 2027! Baixe o aplicativo da IPVP: Bíblia, Hinário Novo Cântico, documentos confessionais, agenda, aniversariantes, plano para ler a Bíblia em um ano, podcasts e Rádio IPB.',
     url:'https://is.gd/ipvp2027app'};
   try{
     if(navigator.share){await navigator.share(dados);return;}
@@ -1740,18 +1740,15 @@ async function compartilharApp(){
   if(b)b.onclick=()=>{fecharMenu();compartilharApp();};
 });
 
-// ---------- Rádio de louvores + mini player flutuante + tela bloqueada ----------
-const _ESTACOES=[
-  {nome:'Rádio Grande Rio Gospel',url:'https://stm4.xcast.com.br:6858/stream'},
-  {nome:'Rádio Louvor Eterno',url:'https://radiosnet.site/stream/radiolouvoreterno'},
-  {nome:'Rádio Capital Gospel',url:'https://radiosnet.site/stream/radiocapitalgospel'}
-];
+// ---------- Podcasts + Nova Rádio IPB + mini player flutuante + tela bloqueada ----------
+const _RADIO_IPB={nome:'Nova Rádio IPB',url:'https://sc4s.cdn.upx.com:9000/stream'};
+let _atualTitulo='📻 Nova Rádio IPB ao vivo',_atualEhRadio=true;
 const _radioAudio=$('#radio-audio'),_radioBtn=$('#radio-play'),
       _radioNome=$('#radio-nome'),_radioStatus=$('#radio-status'),
-      _radioSel=$('#radio-estacao'),_mini=$('#mini-audio'),
+      _radioSel=null,_mini=$('#mini-audio'),
       _miniRotulo=$('#mini-audio-rotulo'),_miniPlay=$('#mini-audio-play'),
       _miniParar=$('#mini-audio-parar');
-let _radioTocando=false,_radioTentativas=0,_leituraAtiva=null;
+let _radioTocando=false,_leituraAtiva=null;
 // áudio silencioso em loop: registra o app como reprodução de mídia para
 // aparecerem play/pause na tela bloqueada enquanto a voz lê (melhor esforço:
 // alguns celulares ainda pausam a voz com a tela apagada; ao voltar, retoma)
@@ -1783,7 +1780,7 @@ function _desenharMini(){
   if(!_mini)return;
   const leitura=_playersAudio.find(p=>p.emUso&&p.emUso());
   if(_radioTocando||(_radioAudio&&_radioAudio.dataset.ativo==='1'&&_radioAudio.paused&&_radioAudio.src)){
-    _mini.hidden=false;_miniRotulo.textContent='📻 '+_ESTACOES[+(_radioSel?_radioSel.value:0)].nome;
+    _mini.hidden=false;_miniRotulo.textContent=_atualTitulo;
     _miniPlay.innerHTML=_radioTocando?_ICONE_PAUSA:_ICONE_PLAY;
   }else if(leitura){
     _mini.hidden=false;_miniRotulo.textContent='🎧 Leitura bíblica';
@@ -1809,22 +1806,22 @@ document.addEventListener('visibilitychange',()=>{
 });
 function _desenharRadio(){
   if(_radioBtn)_radioBtn.innerHTML=_radioTocando?_ICONE_PAUSA:_ICONE_PLAY;
-  if(_radioBtn)_radioBtn.setAttribute('aria-label',_radioTocando?'Pausar a rádio':'Ouvir a rádio de louvores');
+  if(_radioBtn)_radioBtn.setAttribute('aria-label',_radioTocando?'Pausar':'Ouvir a Nova Rádio IPB ao vivo');
   _desenharMini();
 }
 async function tocarRadio(){
   if(!_radioAudio)return;
   _playersAudio.forEach(p=>p.parar&&p.parar());
   _silencio.pause();
-  const est=_ESTACOES[+(_radioSel?_radioSel.value:0)]||_ESTACOES[0];
-  if(_radioNome)_radioNome.textContent=est.nome;
+  _atualEhRadio=true;_atualTitulo='📻 Nova Rádio IPB ao vivo';
+  if(_radioNome)_radioNome.textContent=_RADIO_IPB.nome;
   if(_radioStatus)_radioStatus.textContent='Conectando…';
   _radioAudio.dataset.ativo='1';
-  _radioAudio.src=est.url+(est.url.includes('?')?'&':'?')+'t='+Date.now();
-  try{await _radioAudio.play();_radioTentativas=0;
+  _radioAudio.src=_RADIO_IPB.url+'?t='+Date.now();
+  try{await _radioAudio.play();
     if(_radioStatus)_radioStatus.textContent='Tocando agora · pode sair desta tela';
   }catch(e){
-    if(_radioStatus)_radioStatus.textContent='Não conectou agora. Toque de novo ou escolha outra estação.';
+    if(_radioStatus)_radioStatus.textContent='Não conectou agora. Toque de novo daqui a pouco.';
   }
   _desenharRadio();
 }
@@ -1836,31 +1833,25 @@ function pausarRadio(){
 function pararRadio(limpar=true){
   if(_radioAudio){_radioAudio.pause();if(limpar){_radioAudio.removeAttribute('src');_radioAudio.load();_radioAudio.dataset.ativo='';}}
   _radioTocando=false;
-  if(_radioStatus)_radioStatus.textContent='Toque no ▶ para ouvir';
+  if(_radioStatus)_radioStatus.textContent='Toque no ▶ para ouvir ao vivo';
   _desenharRadio();
-}
-if(_radioSel){
-  _ESTACOES.forEach((e,i)=>{const o=document.createElement('option');o.value=i;o.textContent=e.nome;_radioSel.appendChild(o);});
-  _radioSel.value=String(Math.min(Math.max(store.get('radio-estacao',0),0),_ESTACOES.length-1));
-  if(_radioNome)_radioNome.textContent=_ESTACOES[+_radioSel.value].nome;
-  _radioSel.onchange=()=>{store.set('radio-estacao',+_radioSel.value);
-    if(_radioNome)_radioNome.textContent=_ESTACOES[+_radioSel.value].nome;
-    if(_radioTocando||(_radioAudio&&_radioAudio.dataset.ativo==='1'))tocarRadio();};
 }
 if(_radioAudio){
   _radioAudio.addEventListener('playing',()=>{_radioTocando=true;
-    _mediaSession(_ESTACOES[+(_radioSel?_radioSel.value:0)].nome+' — louvores',true,
+    _mediaSession(_atualTitulo,true,
       ()=>_radioTocando?pausarRadio():tocarRadio(),()=>pararRadio());
     _desenharRadio();});
   _radioAudio.addEventListener('pause',()=>{_radioTocando=false;_desenharRadio();});
   _radioAudio.addEventListener('error',()=>{
     if(_radioAudio.dataset.ativo!=='1')return;
     _radioTocando=false;
-    if(_radioTentativas<1&&_radioSel){ // tenta a próxima estação sozinho, uma vez
-      _radioTentativas++;_radioSel.value=String((+_radioSel.value+1)%_ESTACOES.length);
-      if(_radioStatus)_radioStatus.textContent='Tentando outra estação…';tocarRadio();return;
-    }
-    if(_radioStatus)_radioStatus.textContent='A estação não respondeu. Escolha outra e toque no ▶.';
+    if(_radioStatus)_radioStatus.textContent='O áudio não respondeu agora. Toque no ▶ para tentar de novo.';
+    _desenharRadio();
+  });
+  _radioAudio.addEventListener('ended',()=>{
+    if(_atualEhRadio)return;
+    _radioTocando=false;
+    if(_radioStatus)_radioStatus.textContent='Episódio terminado · escolha outro abaixo';
     _desenharRadio();
   });
 }
@@ -1869,9 +1860,67 @@ if(_miniPlay)_miniPlay.onclick=()=>{
   if(_radioTocando){pausarRadio();return;}
   const leitura=_playersAudio.find(p=>p.emUso&&p.emUso());
   if(leitura){leitura.alternar();setTimeout(_desenharMini,80);return;}
-  if(_radioAudio&&_radioAudio.dataset.ativo==='1')tocarRadio();
+  if(_radioAudio&&_radioAudio.dataset.ativo==='1'&&_radioAudio.src){_radioAudio.play().catch(()=>{if(_atualEhRadio)tocarRadio();});}
 };
 if(_miniParar)_miniParar.onclick=()=>{
   pararRadio();_playersAudio.forEach(p=>p.parar&&p.parar());_silencio.pause();_desenharMini();
 };
 setInterval(_desenharMini,1500);
+
+
+// ---------- Podcasts: Hernandes Dias Lopes + Augustus Nicodemus ----------
+const _PODCASTS=[
+  {id:'pod-hernandes',autor:'Hernandes Dias Lopes',feed:'https://anchor.fm/s/98306cc/podcast/rss',
+   reserva:'https://podcasters.spotify.com/pod/show/luz-para-o-caminho5'},
+  {id:'pod-augustus',autor:'Augustus Nicodemus',feed:'https://anchor.fm/s/dc061b98/podcast/rss',
+   reserva:'https://creators.spotify.com/pod/show/augustus-nicodemus'}
+];
+async function tocarEpisodio(titulo,url,autor){
+  if(!_radioAudio)return;
+  _playersAudio.forEach(p=>p.parar&&p.parar());
+  _silencio.pause();
+  _atualEhRadio=false;_atualTitulo='🎙️ '+titulo;
+  if(_radioNome)_radioNome.textContent=titulo;
+  if(_radioStatus)_radioStatus.textContent=autor+' · conectando…';
+  _radioAudio.dataset.ativo='1';_radioAudio.src=url;
+  try{await _radioAudio.play();
+    if(_radioStatus)_radioStatus.textContent=autor+' · tocando · pode sair desta tela';
+  }catch(e){
+    if(_radioStatus)_radioStatus.textContent='Não conectou agora. Toque no episódio de novo.';
+  }
+  _desenharRadio();
+  const cartao=document.querySelector('.radio-cartao');
+  if(cartao)cartao.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function _fmtDataPod(s){
+  const d=new Date(s);if(isNaN(d))return'';
+  return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});
+}
+async function carregarPodcast(cfg){
+  const caixa=document.getElementById(cfg.id);if(!caixa)return;
+  try{
+    const r=await fetch(cfg.feed);if(!r.ok)throw new Error(r.status);
+    const xml=new DOMParser().parseFromString(await r.text(),'text/xml');
+    const itens=[...xml.querySelectorAll('item')].slice(0,8);
+    if(!itens.length)throw new Error('sem episódios');
+    caixa.innerHTML='';
+    itens.forEach(it=>{
+      const titulo=(it.querySelector('title')||{}).textContent||'Episódio';
+      const enc=it.querySelector('enclosure');
+      const url=enc?enc.getAttribute('url'):'';
+      const data=_fmtDataPod((it.querySelector('pubDate')||{}).textContent||'');
+      if(!url)return;
+      const b=document.createElement('button');b.type='button';b.className='pod-episodio';
+      b.innerHTML='<span class="pod-play">▶</span><span class="pod-texto"><strong></strong><small></small></span>';
+      b.querySelector('strong').textContent=titulo.trim();
+      b.querySelector('small').textContent=cfg.autor+(data?' · '+data:'');
+      b.onclick=()=>tocarEpisodio(titulo.trim(),url,cfg.autor);
+      caixa.appendChild(b);
+    });
+    if(!caixa.children.length)throw new Error('sem áudio');
+  }catch(e){
+    caixa.innerHTML='<p class="radio-nota">Não foi possível carregar os episódios aqui agora. '+
+      '<a href="'+cfg.reserva+'" target="_blank" rel="noopener">Ouvir '+cfg.autor+' na página oficial ↗</a></p>';
+  }
+}
+_PODCASTS.forEach(carregarPodcast);
