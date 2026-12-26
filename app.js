@@ -905,12 +905,11 @@ $('#instalar').onclick=async()=>{
 // A CADA atualização publicada, troque "versao" e liste os itens novos —
 // quem já usava o app vê a telinha uma vez, ao abrir a versão nova.
 const NOVIDADES_ATUALIZACAO={
-  versao:'20261226-novidades-atualizacao',
+  versao:'20261226-pilulas-audio',
   itens:[
-    'Botão Compartilhar nas barras, para enviar o aplicativo a alguém.',
-    'Podcasts de Hernandes Dias Lopes e Augustus Nicodemus, além da Rádio IPB ao vivo.',
-    'Voz de leitura mais natural e player flutuante com pausar e continuar.',
-    'Agora, a cada atualização, esta telinha mostra o que mudou.'
+    'Rádio IPB e podcasts agora em pílulas simples: toque no play para ouvir e no pause para parar, sem sair do aplicativo.',
+    'Toque no nome de Hernandes Dias Lopes ou Augustus Nicodemus para entrar e escolher o episódio.',
+    'O bloco de áudio ficou bem menor e mais fácil de usar.'
   ]
 };
 (function mostrarNovidadesAtualizacao(){
@@ -1793,11 +1792,11 @@ async function compartilharApp(){
 const _RADIO_IPB={nome:'Nova Rádio IPB',url:'https://sc4s.cdn.upx.com:9000/stream'};
 let _atualTitulo='📻 Nova Rádio IPB ao vivo',_atualEhRadio=true;
 const _radioAudio=$('#radio-audio'),_radioBtn=$('#radio-play'),
-      _radioNome=$('#radio-nome'),_radioStatus=$('#radio-status'),
+      _radioIcone=$('#radio-icone'),_radioStatus=$('#radio-status'),
       _radioSel=null,_mini=$('#mini-audio'),
       _miniRotulo=$('#mini-audio-rotulo'),_miniPlay=$('#mini-audio-play'),
       _miniParar=$('#mini-audio-parar');
-let _radioTocando=false,_leituraAtiva=null;
+let _radioTocando=false,_leituraAtiva=null,_episodioUrl='';
 // áudio silencioso em loop: registra o app como reprodução de mídia para
 // aparecerem play/pause na tela bloqueada enquanto a voz lê (melhor esforço:
 // alguns celulares ainda pausam a voz com a tela apagada; ao voltar, retoma)
@@ -1854,8 +1853,19 @@ document.addEventListener('visibilitychange',()=>{
   }
 });
 function _desenharRadio(){
-  if(_radioBtn)_radioBtn.innerHTML=_radioTocando?_ICONE_PAUSA:_ICONE_PLAY;
-  if(_radioBtn)_radioBtn.setAttribute('aria-label',_radioTocando?'Pausar':'Ouvir a Nova Rádio IPB ao vivo');
+  const radioTocando=_radioTocando&&_atualEhRadio;
+  if(_radioIcone)_radioIcone.innerHTML=radioTocando?_ICONE_PAUSA:_ICONE_PLAY;
+  if(_radioBtn){
+    _radioBtn.classList.toggle('tocando',radioTocando);
+    _radioBtn.setAttribute('aria-label',radioTocando?'Pausar a Nova Rádio IPB':'Ouvir a Nova Rádio IPB ao vivo');
+  }
+  document.querySelectorAll('.pod-episodio').forEach(b=>{
+    const atual=!_atualEhRadio&&b.dataset.url===_episodioUrl;
+    const icone=b.querySelector('.pilula-icone');
+    if(icone)icone.innerHTML=(atual&&_radioTocando)?_ICONE_PAUSA:_ICONE_PLAY;
+    b.classList.toggle('tocando',atual&&_radioTocando);
+    b.setAttribute('aria-label',(atual&&_radioTocando?'Pausar ':'Ouvir ')+(b.dataset.titulo||'episódio'));
+  });
   _desenharMini();
 }
 async function tocarRadio(){
@@ -1863,12 +1873,11 @@ async function tocarRadio(){
   _playersAudio.forEach(p=>p.parar&&p.parar());
   _silencio.pause();
   _atualEhRadio=true;_atualTitulo='📻 Nova Rádio IPB ao vivo';
-  if(_radioNome)_radioNome.textContent=_RADIO_IPB.nome;
   if(_radioStatus)_radioStatus.textContent='Conectando…';
   _radioAudio.dataset.ativo='1';
   _radioAudio.src=_RADIO_IPB.url+'?t='+Date.now();
   try{await _radioAudio.play();
-    if(_radioStatus)_radioStatus.textContent='Tocando agora · pode sair desta tela';
+    if(_radioStatus)_radioStatus.textContent='📻 Rádio IPB tocando · toque na pílula para pausar';
   }catch(e){
     if(_radioStatus)_radioStatus.textContent='Não conectou agora. Toque de novo daqui a pouco.';
   }
@@ -1876,35 +1885,35 @@ async function tocarRadio(){
 }
 function pausarRadio(){
   if(_radioAudio)_radioAudio.pause();
-  if(_radioStatus)_radioStatus.textContent='Pausado · toque no ▶ para continuar';
+  if(_radioStatus)_radioStatus.textContent='Pausado · toque na pílula para continuar';
   _desenharRadio();
 }
 function pararRadio(limpar=true){
   if(_radioAudio){_radioAudio.pause();if(limpar){_radioAudio.removeAttribute('src');_radioAudio.load();_radioAudio.dataset.ativo='';}}
   _radioTocando=false;
-  if(_radioStatus)_radioStatus.textContent='Toque no ▶ para ouvir ao vivo';
+  if(_radioStatus)_radioStatus.textContent='';
   _desenharRadio();
 }
 if(_radioAudio){
   _radioAudio.addEventListener('playing',()=>{_radioTocando=true;
     _mediaSession(_atualTitulo,true,
-      ()=>_radioTocando?pausarRadio():tocarRadio(),()=>pararRadio());
+      ()=>(_radioTocando&&_atualEhRadio)?pausarRadio():tocarRadio(),()=>pararRadio());
     _desenharRadio();});
   _radioAudio.addEventListener('pause',()=>{_radioTocando=false;_desenharRadio();});
   _radioAudio.addEventListener('error',()=>{
     if(_radioAudio.dataset.ativo!=='1')return;
     _radioTocando=false;
-    if(_radioStatus)_radioStatus.textContent='O áudio não respondeu agora. Toque no ▶ para tentar de novo.';
+    if(_radioStatus)_radioStatus.textContent='O áudio não respondeu agora. Toque de novo para tentar.';
     _desenharRadio();
   });
   _radioAudio.addEventListener('ended',()=>{
     if(_atualEhRadio)return;
     _radioTocando=false;
-    if(_radioStatus)_radioStatus.textContent='Episódio terminado · escolha outro abaixo';
+    if(_radioStatus)_radioStatus.textContent='Episódio terminado · escolha outro na lista';
     _desenharRadio();
   });
 }
-if(_radioBtn)_radioBtn.onclick=()=>_radioTocando?pausarRadio():tocarRadio();
+if(_radioBtn)_radioBtn.onclick=()=>(_radioTocando&&_atualEhRadio)?pausarRadio():tocarRadio();
 if(_miniPlay)_miniPlay.onclick=()=>{
   if(_radioTocando){pausarRadio();return;}
   const leitura=_playersAudio.find(p=>p.emUso&&p.emUso());
@@ -1919,27 +1928,28 @@ setInterval(_desenharMini,1500);
 
 // ---------- Podcasts: Hernandes Dias Lopes + Augustus Nicodemus ----------
 const _PODCASTS=[
-  {id:'pod-hernandes',autor:'Hernandes Dias Lopes',feed:'https://anchor.fm/s/98306cc/podcast/rss',
-   reserva:'https://podcasters.spotify.com/pod/show/luz-para-o-caminho5'},
-  {id:'pod-augustus',autor:'Augustus Nicodemus',feed:'https://anchor.fm/s/dc061b98/podcast/rss',
-   reserva:'https://creators.spotify.com/pod/show/augustus-nicodemus'}
+  {id:'pod-hernandes',autor:'Hernandes Dias Lopes',feed:'https://anchor.fm/s/98306cc/podcast/rss'},
+  {id:'pod-augustus',autor:'Augustus Nicodemus',feed:'https://anchor.fm/s/dc061b98/podcast/rss'}
 ];
 async function tocarEpisodio(titulo,url,autor){
   if(!_radioAudio)return;
+  if(!_atualEhRadio&&_episodioUrl===url&&_radioAudio.src){
+    if(_radioTocando)pausarRadio();
+    else{_radioAudio.play().catch(()=>{});_desenharRadio();}
+    return;
+  }
+  _episodioUrl=url;
   _playersAudio.forEach(p=>p.parar&&p.parar());
   _silencio.pause();
   _atualEhRadio=false;_atualTitulo='🎙️ '+titulo;
-  if(_radioNome)_radioNome.textContent=titulo;
   if(_radioStatus)_radioStatus.textContent=autor+' · conectando…';
   _radioAudio.dataset.ativo='1';_radioAudio.src=url;
   try{await _radioAudio.play();
-    if(_radioStatus)_radioStatus.textContent=autor+' · tocando · pode sair desta tela';
+    if(_radioStatus)_radioStatus.textContent='🎙️ '+autor+' tocando · toque no episódio para pausar';
   }catch(e){
     if(_radioStatus)_radioStatus.textContent='Não conectou agora. Toque no episódio de novo.';
   }
   _desenharRadio();
-  const cartao=document.querySelector('.radio-cartao');
-  if(cartao)cartao.scrollIntoView({behavior:'smooth',block:'center'});
 }
 function _fmtDataPod(s){
   const d=new Date(s);if(isNaN(d))return'';
@@ -1959,17 +1969,39 @@ async function carregarPodcast(cfg){
       const url=enc?enc.getAttribute('url'):'';
       const data=_fmtDataPod((it.querySelector('pubDate')||{}).textContent||'');
       if(!url)return;
-      const b=document.createElement('button');b.type='button';b.className='pod-episodio';
-      b.innerHTML='<span class="pod-play">▶</span><span class="pod-texto"><strong></strong><small></small></span>';
+      const b=document.createElement('button');b.type='button';b.className='pilula-audio pod-episodio';
+      b.dataset.url=url;b.dataset.titulo=titulo.trim();
+      b.innerHTML='<span class="pilula-icone">'+_ICONE_PLAY+'</span><span class="pod-texto"><strong></strong><small></small></span>';
       b.querySelector('strong').textContent=titulo.trim();
-      b.querySelector('small').textContent=cfg.autor+(data?' · '+data:'');
+      b.querySelector('small').textContent=data||cfg.autor;
       b.onclick=()=>tocarEpisodio(titulo.trim(),url,cfg.autor);
       caixa.appendChild(b);
     });
     if(!caixa.children.length)throw new Error('sem áudio');
   }catch(e){
-    caixa.innerHTML='<p class="radio-nota">Não foi possível carregar os episódios aqui agora. '+
-      '<a href="'+cfg.reserva+'" target="_blank" rel="noopener">Ouvir '+cfg.autor+' na página oficial ↗</a></p>';
+    caixa.dataset.carregado='';
+    caixa.innerHTML='';
+    const b=document.createElement('button');b.type='button';b.className='pilula-audio pod-episodio';
+    b.innerHTML='<span class="pilula-icone">'+_ICONE_PLAY+'</span><span class="pod-texto"><strong>Não carregou agora</strong><small>Toque para tentar de novo</small></span>';
+    b.onclick=()=>carregarPodcast(cfg);
+    caixa.appendChild(b);
   }
 }
-_PODCASTS.forEach(carregarPodcast);
+// Pílula do podcast: toque para entrar e escolher o episódio (aqui mesmo,
+// sem abrir site). Episódios carregam na primeira abertura.
+document.querySelectorAll('.pod-cabecalho').forEach(cab=>{
+  cab.onclick=()=>{
+    const caixa=document.getElementById(cab.dataset.pod);
+    if(!caixa)return;
+    const abrir=caixa.hidden;
+    caixa.hidden=!abrir;
+    cab.setAttribute('aria-expanded',abrir?'true':'false');
+    cab.classList.toggle('aberto',abrir);
+    if(abrir&&!caixa.dataset.carregado){
+      caixa.dataset.carregado='1';
+      caixa.innerHTML='<p class="radio-nota">Carregando episódios…</p>';
+      const cfg=_PODCASTS.find(p=>p.id===cab.dataset.pod);
+      if(cfg)carregarPodcast(cfg);
+    }
+  };
+});

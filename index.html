@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Caminhada IPVP">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=20261226-novidades-atualizacao">
+<link rel="stylesheet" href="styles.css?v=20261226-pilulas-audio">
 </head>
 <body>
 <div class="faixa-logo">
@@ -164,26 +164,29 @@
 
   <section id="radio-louvores" class="secao radio-louvores">
     <h2>🎧 Podcasts e Rádio IPB</h2>
-    <p>Mensagens e ensino reformado para ouvir enquanto caminha, trabalha ou descansa. Pode sair desta tela: o botão flutuante continua aqui.</p>
-    <h3>📻 Nova Rádio IPB — ao vivo</h3>
-    <div class="radio-cartao">
-      <button id="radio-play" class="radio-play" type="button" aria-label="Ouvir a Nova Rádio IPB ao vivo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
-      <div class="radio-info"><strong id="radio-nome">Nova Rádio IPB</strong><span id="radio-status">Toque no ▶ para ouvir ao vivo</span></div>
+    <div class="pilulas-audio">
+      <button id="radio-play" class="pilula-audio" type="button" aria-label="Ouvir a Nova Rádio IPB ao vivo">
+        <span class="pilula-icone" id="radio-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+        <span class="pilula-nome">Ouça a nova Rádio IPB</span>
+      </button>
+      <p id="radio-status" class="pilula-status" aria-live="polite"></p>
+      <div class="pod-grupo">
+        <button class="pilula-audio pod-cabecalho" type="button" aria-expanded="false" aria-controls="pod-hernandes" data-pod="pod-hernandes">
+          <span class="pilula-icone pilula-icone-pod" aria-hidden="true">🎙️</span>
+          <span class="pilula-nome">Hernandes Dias Lopes</span>
+          <span class="pilula-seta" aria-hidden="true">›</span>
+        </button>
+        <div id="pod-hernandes" class="pod-lista" hidden></div>
+      </div>
+      <div class="pod-grupo">
+        <button class="pilula-audio pod-cabecalho" type="button" aria-expanded="false" aria-controls="pod-augustus" data-pod="pod-augustus">
+          <span class="pilula-icone pilula-icone-pod" aria-hidden="true">🎙️</span>
+          <span class="pilula-nome">Augustus Nicodemus</span>
+          <span class="pilula-seta" aria-hidden="true">›</span>
+        </button>
+        <div id="pod-augustus" class="pod-lista" hidden></div>
+      </div>
     </div>
-    <h3>🎙️ Hernandes Dias Lopes</h3>
-    <p class="radio-nota">Reflexões do Rev. Hernandes Dias Lopes (Luz para o Caminho). Toque num episódio para ouvir aqui mesmo.</p>
-    <div id="pod-hernandes" class="pod-lista"><p class="radio-nota">Carregando episódios…</p></div>
-    <h3>🎙️ Augustus Nicodemus</h3>
-    <p class="radio-nota">Pregações expositivas do Rev. Augustus Nicodemus. Toque num episódio para ouvir aqui mesmo.</p>
-    <div id="pod-augustus" class="pod-lista"><p class="radio-nota">Carregando episódios…</p></div>
-    <h3>⛪ Podcasts da IPB</h3>
-    <p class="radio-nota">Conteúdos oficiais da Igreja Presbiteriana do Brasil (IPB Multi / APECOM):</p>
-    <ul class="pod-links">
-      <li><a href="https://multi.ipb.org.br/podcasts" target="_blank" rel="noopener">Todos os podcasts da IPB — IPB Multi ↗</a></li>
-      <li><a href="https://www.ipb.org.br/projetos-radio-ipb" target="_blank" rel="noopener">Nova Rádio IPB — página oficial ↗</a></li>
-      <li><a href="https://multi.ipb.org.br/on-demand" target="_blank" rel="noopener">Programas e estudos bíblicos da IPB ↗</a></li>
-    </ul>
-    <p class="radio-nota">Entre os podcasts da IPB: A Vida Nossa de Cada Dia, Bússola Teológica, 1 Capítulo Por Dia (Rev. Paulo Won), Peregrino da Alvorada, Heidelberg Cast, Chá das Morávias e Discipula. O áudio usa internet; com a tela apagada, continue pelos controles do celular quando eles aparecerem.</p>
     <audio id="radio-audio" preload="none" playsinline></audio>
   </section>
 
@@ -435,8 +438,8 @@
   <button type="button" data-nav="radio" aria-label="Podcasts e Rádio IPB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm-6.2-3.8a8 8 0 0 1 12.4 0l-1.5 1.5a6 6 0 0 0-9.4 0zm2.8 2.8a4.5 4.5 0 0 1 6.8 0L14 11.4a2.7 2.7 0 0 0-4 0zM4 18.5h16V21H4z"/></svg><small>Ouvir</small></button>
   <button type="button" id="compartilhar-app-barra" aria-label="Compartilhar o aplicativo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.1c-.8 0-1.5.3-2 .8L8.9 12.7a3.3 3.3 0 0 0 0-1.4l7-4.1a2.9 2.9 0 1 0-.9-1.7l-7 4.1a3 3 0 1 0 0 4.8l7.1 4.2a2.9 2.9 0 1 0 3-2.5z"/></svg><small>Compartilhar</small></button>
 </nav>
-<script src="data.js?v=20261226-novidades-atualizacao"></script>
-<script src="series-expositivas.js?v=20261226-novidades-atualizacao"></script>
-<script src="app.js?v=20261226-novidades-atualizacao"></script>
+<script src="data.js?v=20261226-pilulas-audio"></script>
+<script src="series-expositivas.js?v=20261226-pilulas-audio"></script>
+<script src="app.js?v=20261226-pilulas-audio"></script>
 </body>
 </html>
