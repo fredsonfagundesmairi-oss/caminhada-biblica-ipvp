@@ -899,6 +899,55 @@ $('#instalar').onclick=async()=>{
   });
   passos.scrollIntoView({behavior:'smooth',block:'nearest'});
 };
+// [novidades-atualizacao-inicio]
+// Telinha de novidades (pedido de Fredson 2026-12-26): ao receber uma
+// atualização, o app mostra uma tela pequena com as novidades pontuadas.
+// A CADA atualização publicada, troque "versao" e liste os itens novos —
+// quem já usava o app vê a telinha uma vez, ao abrir a versão nova.
+const NOVIDADES_ATUALIZACAO={
+  versao:'20261226-novidades-atualizacao',
+  itens:[
+    'Botão Compartilhar nas barras, para enviar o aplicativo a alguém.',
+    'Podcasts de Hernandes Dias Lopes e Augustus Nicodemus, além da Rádio IPB ao vivo.',
+    'Voz de leitura mais natural e player flutuante com pausar e continuar.',
+    'Agora, a cada atualização, esta telinha mostra o que mudou.'
+  ]
+};
+(function mostrarNovidadesAtualizacao(){
+  try{
+    const vista=localStorage.getItem('novidades-vista');
+    if(vista===NOVIDADES_ATUALIZACAO.versao)return;
+    // primeira abertura de quem nunca usou: não é atualização, só registra
+    const jaUsava=!!vista||['lidos:anual','tema','livre','salvos','fonte'].some(k=>localStorage.getItem(k)!==null)
+      ||!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
+    if(!jaUsava){localStorage.setItem('novidades-vista',NOVIDADES_ATUALIZACAO.versao);return;}
+    const fundo=document.createElement('div');
+    fundo.className='novidades-fundo';
+    const caixa=document.createElement('div');
+    caixa.className='novidades-caixa'; caixa.setAttribute('role','dialog');
+    caixa.setAttribute('aria-modal','true'); caixa.setAttribute('aria-labelledby','novidades-titulo');
+    caixa.innerHTML='<button type="button" class="novidades-fechar" aria-label="Fechar novidades">×</button>'+
+      '<span class="novidades-selo">✨ Atualização</span>'+
+      '<h2 id="novidades-titulo">O aplicativo recebeu atualizações</h2>'+
+      '<p>Veja o que há de novo:</p><ul>'+
+      NOVIDADES_ATUALIZACAO.itens.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>';
+    const btn=document.createElement('button');
+    btn.type='button'; btn.className='primario novidades-entendi'; btn.textContent='Entendi';
+    caixa.appendChild(btn); fundo.appendChild(caixa);
+    const fechar=()=>{
+      try{localStorage.setItem('novidades-vista',NOVIDADES_ATUALIZACAO.versao);}catch(e){}
+      fundo.remove(); document.removeEventListener('keydown',aoTeclar);
+    };
+    const aoTeclar=e=>{if(e.key==='Escape')fechar();};
+    btn.onclick=fechar;
+    caixa.querySelector('.novidades-fechar').onclick=fechar;
+    fundo.addEventListener('click',e=>{if(e.target===fundo)fechar();});
+    document.addEventListener('keydown',aoTeclar);
+    document.body.appendChild(fundo);
+    btn.focus();
+  }catch(e){/* se algo falhar, o app abre normalmente, sem a telinha */}
+})();
+// [novidades-atualizacao-fim]
 // [atualizacao-pwa-inicio]
 // Atualização do programa instalado (pedido de Fredson 2026-12-24): quem
 // salvou como aplicativo não pode ficar preso na versão velha.

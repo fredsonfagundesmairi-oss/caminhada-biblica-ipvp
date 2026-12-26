@@ -890,3 +890,26 @@ html[data-tema="escuro"] .radio-escolha select{background:#1c1c1e url('fundo-esc
 .pod-play{background:linear-gradient(180deg,var(--petroleo-2),var(--petroleo));color:#fff}
 html[data-tema="escuro"] .pod-episodio{background:#1c1c1e url('fundo-escuro-cartao.png') 0 0/48px 48px repeat;color:#fff}
 html[data-tema="escuro"] .radio-louvores h3{color:#fff}
+
+
+/* Telinha de novidades da atualização (2026-12-26) */
+.novidades-fundo{position:fixed;inset:0;z-index:80;display:grid;place-items:center;
+  padding:1rem;background:rgba(10,25,40,.55);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.novidades-caixa{position:relative;width:min(400px,100%);max-height:calc(100dvh - 2rem);
+  overflow:auto;border-radius:24px;padding:1.2rem 1.2rem 1.1rem;
+  background:#ffffff url('fundo-cartao.png') 0 0/48px 48px repeat;
+  border:1.5px solid rgba(227,172,74,.8);box-shadow:0 22px 55px rgba(10,25,40,.45);
+  font-family:var(--sans);color:var(--navy-escuro)}
+.novidades-selo{display:inline-block;font-size:.74rem;font-weight:800;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--dourado)}
+.novidades-caixa h2{margin:.3rem 2rem .35rem 0;font-size:1.25rem}
+.novidades-caixa p{margin:.2rem 0 .5rem}
+.novidades-caixa ul{margin:0 0 1rem;padding-left:1.25rem;line-height:1.5;display:grid;gap:.45rem}
+.novidades-caixa li::marker{color:var(--dourado);font-weight:800}
+.novidades-fechar{position:absolute;top:.45rem;right:.45rem;width:48px;height:48px;min-height:48px;
+  border:none;background:transparent;box-shadow:none;font-size:1.6rem;line-height:1;
+  color:var(--petroleo);cursor:pointer}
+.novidades-entendi{width:100%;min-height:52px;font-size:1rem;font-weight:800;cursor:pointer}
+html[data-tema="escuro"] .novidades-caixa{background:#1c1c1e url('fundo-escuro-cartao.png') 0 0/48px 48px repeat;color:#f5f1e8}
+html[data-tema="escuro"] .novidades-caixa h2{color:#fff}
