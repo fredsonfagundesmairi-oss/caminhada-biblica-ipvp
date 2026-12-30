@@ -1067,3 +1067,12 @@ html[data-tema="escuro"] .atalho-leitura{color:#ffffff}
   html[data-tema="escuro"] .voltar-topo,html[data-tema="escuro"] .mini-audio{
     background:#1c1c1e url('fundo-escuro-cartao.png') 0 0/48px 48px repeat}
 }
+
+/* Estudos: materiais para baixar */
+.estudo-card{display:flex;gap:.9rem;align-items:flex-start;background:#fbf5e6 url('fundo-creme.png') 0 0/48px 48px repeat;border:1px solid var(--borda);border-radius:16px;padding:.9rem}
+.estudo-card img{width:92px;border-radius:10px;box-shadow:0 4px 12px rgba(20,40,60,.25)}
+.estudo-card h3{margin:.1rem 0 .4rem;color:var(--navy)}
+.estudo-card p{margin:.3rem 0}
+.estudo-meta{font-size:.85rem;color:#54687c}
+.estudo-baixar{display:inline-block;margin-top:.5rem;text-decoration:none;padding:.65rem 1rem;border-radius:999px;font-weight:700}
+html[data-tema="escuro"] .estudo-card{background:#1c1c1e}

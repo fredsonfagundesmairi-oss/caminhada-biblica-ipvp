@@ -905,9 +905,9 @@ $('#instalar').onclick=async()=>{
 // A CADA atualização publicada, troque "versao" e liste os itens novos —
 // quem já usava o app vê a telinha uma vez, ao abrir a versão nova.
 const NOVIDADES_ATUALIZACAO={
-  versao:'20261226-estatuto-ipb',
+  versao:'20261230-estudos',
   itens:[
-    'Estatuto da Igreja Presbiteriana do Brasil nos Documentos confessionais: texto completo, artigo por artigo, com busca.'
+    'Novo campo Estudos: materiais para baixar durante o ano.','Departamento Infantil: Super Kit Ministério Infantil 2027, 52 aulas bíblicas completas para baixar.'
   ]
 };
 (function mostrarNovidadesAtualizacao(){
@@ -1173,7 +1173,7 @@ function carregarHinos(){
     }),
     typeof HYMN_VIDEOS!=='undefined'?Promise.resolve():new Promise(res=>{
       const s=document.createElement('script');
-      s.src='hymn-videos.js?v=20261226-estatuto-ipb';
+      s.src='hymn-videos.js?v=20261230-estudos';
       s.onload=res; s.onerror=res; document.head.appendChild(s);
     })
   ]).then(()=>{preencherTemasHino();})
@@ -1319,6 +1319,7 @@ const BLOCOS=[
   ['hinario','🎵','Hinário Novo Cântico'],
   ['radio-louvores','🎧','Podcasts e Rádio IPB'],
   ['confessionais','📜','Documentos confessionais'],
+  ['estudos','📚','Estudos'],
   ['memorizar','🧠','Versículo para memorizar'],
   ['reflexao','💬','Reflexão do dia'],
   ['aniversariantes','🎂','Aniversariantes do mês'],
@@ -1584,7 +1585,7 @@ function carregarConfessionais(){
   if(window.CONFESSIONAIS)return Promise.resolve(window.CONFESSIONAIS);
   if(!_confCarregando)_confCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='confessionais.js?v=20261226-estatuto-ipb';
+    s.src='confessionais.js?v=20261230-estudos';
     s.onload=()=>res(window.CONFESSIONAIS);
     s.onerror=()=>rej(new Error('Não foi possível carregar os documentos. Confira a internet e tente de novo.'));
     document.head.appendChild(s);
