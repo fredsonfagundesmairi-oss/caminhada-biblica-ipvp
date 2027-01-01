@@ -905,7 +905,7 @@ $('#instalar').onclick=async()=>{
 // A CADA atualização publicada, troque "versao" e liste os itens novos —
 // quem já usava o app vê a telinha uma vez, ao abrir a versão nova.
 const NOVIDADES_ATUALIZACAO={
-  versao:'20270101-lideranca',
+  versao:'20270101-lideranca2',
   itens:[
     'Nova seção Liderança IPVP 2027, com foto, nomes e cargos.','Conselho, Tesouraria, Diáconos, Sociedades Internas, Música, Mídia, Departamento Infantil e EBD.'
   ]
@@ -1173,7 +1173,7 @@ function carregarHinos(){
     }),
     typeof HYMN_VIDEOS!=='undefined'?Promise.resolve():new Promise(res=>{
       const s=document.createElement('script');
-      s.src='hymn-videos.js?v=20270101-lideranca';
+      s.src='hymn-videos.js?v=20270101-lideranca2';
       s.onload=res; s.onerror=res; document.head.appendChild(s);
     })
   ]).then(()=>{preencherTemasHino();})
@@ -1585,7 +1585,7 @@ function carregarConfessionais(){
   if(window.CONFESSIONAIS)return Promise.resolve(window.CONFESSIONAIS);
   if(!_confCarregando)_confCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='confessionais.js?v=20270101-lideranca';
+    s.src='confessionais.js?v=20270101-lideranca2';
     s.onload=()=>res(window.CONFESSIONAIS);
     s.onerror=()=>rej(new Error('Não foi possível carregar os documentos. Confira a internet e tente de novo.'));
     document.head.appendChild(s);
