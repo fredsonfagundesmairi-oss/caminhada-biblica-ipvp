@@ -248,6 +248,7 @@ async function showDay(dateStr){
   if(typeof renderMemorizar==='function')renderMemorizar();
 }
 function atualizarResumoLeitura(){
+  if(typeof planoEscolhido==='function'&&planoEscolhido()!=='anual')return;
   const d=ANNUAL.find(x=>x.date===currentDate); if(!d)return;
   const [ano,mes,dia]=currentDate.split('-').map(Number);
   const semana=new Date(ano,mes-1,dia).toLocaleDateString('pt-BR',{weekday:'long'});
@@ -660,6 +661,88 @@ function pararLeituraAudio(){_playerDia.parar();}
 function pararAudioLivre(){_playerLivre.parar();}
 
 
+
+// ---------- Plano escolhido (card inicial) ----------
+function planoEscolhido(){
+  const escolhido=store.get('plano-escolhido',null);
+  if(escolhido==='anual'||ALTPLANS.some(p=>p.id===escolhido))return escolhido;
+  // quem já lia o plano anual antes desta mudança continua nele
+  return store.get('lidos:anual',[]).length?'anual':null;
+}
+function planoConcluido(id){
+  if(id==='anual')return store.get('lidos:anual',[]).length>=365;
+  const plan=ALTPLANS.find(p=>p.id===id);
+  return !!plan&&store.get('lidos:'+id,[]).length>=plan.days;
+}
+function abrirPlanos(){
+  renderPlans();
+  if(typeof abrirBloco==='function')abrirBloco('planos',true);
+  const el=document.getElementById('planos');
+  if(el)el.scrollIntoView({behavior:'smooth'});
+}
+function atualizarCardInicial(){
+  const eyebrow=$('#card-plano-eyebrow'), titulo=$('#card-plano-titulo'),
+        resumo=$('#leitura-resumo'), progresso=$('#leitura-progresso-resumo'),
+        acao=$('#card-plano-acao'), seq=$('#leitura-sequencia');
+  if(!eyebrow||!titulo||!resumo||!acao)return;
+  const escolhido=planoEscolhido();
+  if(!escolhido){
+    eyebrow.textContent='📖 SEU PLANO DE LEITURA';
+    titulo.textContent='SEU PLANO COMEÇA AQUI';
+    resumo.textContent='Escolha como quer ler a Bíblia: em 1 ano ou outro plano';
+    if(progresso)progresso.textContent='';
+    if(seq)seq.textContent='';
+    acao.textContent='Toque para escolher seu plano';
+    return;
+  }
+  if(planoConcluido(escolhido)){
+    eyebrow.textContent='🏅 PLANO CONCLUÍDO';
+    titulo.textContent='PARABÉNS! ESCOLHA UM NOVO PLANO';
+    resumo.textContent='Você terminou seu plano. Toque para escolher outro e recomeçar.';
+    if(progresso)progresso.textContent='';
+    if(seq)seq.textContent='';
+    acao.textContent='Escolher novo plano';
+    return;
+  }
+  if(escolhido==='anual'){
+    eyebrow.textContent='📖 LEITURA BÍBLICA EM 1 ANO';
+    titulo.textContent='COMECE AGORA SUA LEITURA DIÁRIA AQUI';
+    acao.textContent='Toque para começar';
+    atualizarResumoLeitura();
+    return;
+  }
+  const plan=ALTPLANS.find(p=>p.id===escolhido);
+  const dia=store.get('dia:'+plan.id,1), lidos=store.get('lidos:'+plan.id,[]).length;
+  eyebrow.textContent='📖 SEU PLANO ESCOLHIDO';
+  titulo.textContent=plan.title.toUpperCase();
+  resumo.textContent=`Dia ${dia} de ${plan.days}`;
+  if(progresso)progresso.textContent=`${lidos} de ${plan.days} dias lidos (${Math.round(lidos/plan.days*100)}%)`;
+  if(seq)seq.textContent='';
+  acao.textContent='Toque para continuar sua leitura';
+}
+function escolherPlano(id){
+  store.set('plano-escolhido',id);
+  atualizarCardInicial(); renderPlans();
+  if(id==='anual'){abrirLeitura();$('#hoje').scrollIntoView({behavior:'smooth'});}
+  else{
+    if(typeof abrirBloco==='function')abrirBloco('planos',true);
+    showPlanDay(id,store.get('dia:'+id,1),true);
+  }
+}
+function pararPlanoAtual(){
+  // para o plano do card inicial; o progresso fica guardado no aparelho
+  store.set('plano-escolhido',null);
+  atualizarCardInicial();
+  abrirPlanos();
+}
+function abrirCardInicial(){
+  const escolhido=planoEscolhido();
+  if(!escolhido||planoConcluido(escolhido)){abrirPlanos();return;}
+  if(escolhido==='anual'){abrirLeitura();return;}
+  if(typeof abrirBloco==='function')abrirBloco('planos',true);
+  showPlanDay(escolhido,store.get('dia:'+escolhido,1),true);
+}
+
 // ---------- Outros planos ----------
 const planCache={};
 async function planPortions(plan){
@@ -691,15 +774,15 @@ async function planPortions(plan){
   planCache[plan.id]=portions; return portions;
 }
 function renderPlans(){
-  const lidosAnual=store.get('lidos:anual',[]).length;
+  const lidosAnual=store.get('lidos:anual',[]).length; const escolhido=planoEscolhido();
   const diaAtual=(ANNUAL.find(d=>d.date===currentDate)||ANNUAL[0]).day;
   const anual=`<div class="plano-anual">
-    <span class="plano-rotulo">📖 Plano principal</span>
+    <span class="plano-rotulo">📖 Primeiro plano${escolhido==='anual'?' · ✓ escolhido':''}</span>
     <h3>Leitura bíblica anual 2027</h3>
     <p>Antigo e Novo Testamento todos os dias, do Gênesis ao Apocalipse.</p>
     ${_barraProgresso(lidosAnual,365)}
     <p class="plano-meta">Dia ${diaAtual} de 365 · ${lidosAnual} dias lidos (${Math.round(lidosAnual/365*100)}%)</p>
-    <button class="grande primario" id="abrir-plano-anual" type="button">Abrir a leitura de hoje</button></div>`;
+    <button class="grande primario" id="abrir-plano-anual" type="button">${escolhido==='anual'?'✓ Plano escolhido — abrir a leitura de hoje':'Escolher leitura bíblica em 1 ano'}</button></div>`;
   // planos em andamento sobem na lista, os demais mantêm a ordem
   const ordenados=[...ALTPLANS].sort((a,b)=>{
     const la=store.get('lidos:'+a.id,[]).length, lb=store.get('lidos:'+b.id,[]).length;
@@ -709,14 +792,14 @@ function renderPlans(){
   $('#lista-planos').innerHTML=anual+ordenados.map(p=>{
     const read=store.get('lidos:'+p.id,[]);
     const andamento=read.length>0&&read.length<p.days;
-    return `<div class="plano"><h3>${esc(p.title)} ${andamento?'<span class="plano-andamento">em andamento</span>':''}</h3><p>${esc(p.description)}</p>
+    return `<div class="plano"><h3>${esc(p.title)} ${escolhido===p.id?'<span class="plano-andamento">✓ escolhido</span>':andamento?'<span class="plano-andamento">em andamento</span>':''}</h3><p>${esc(p.description)}</p>
     ${_barraProgresso(read.length,p.days)}
     <p class="plano-meta"><strong>${p.days} dias</strong> · ${esc(p.books[0])} a ${esc(p.books[p.books.length-1])} · ${read.length} dias lidos (${Math.round(read.length/p.days*100)}%)</p>
-    <button class="grande primario" data-plano="${p.id}" type="button">${andamento?'Continuar este plano':'Abrir este plano'}</button></div>`;
+    <button class="grande primario" data-plano="${p.id}" type="button">${escolhido===p.id?'✓ Plano escolhido — continuar leitura':andamento?'Escolher e continuar este plano':'Escolher este plano'}</button></div>`;
   }).join('');
-  $$('#lista-planos [data-plano]').forEach(b=>b.onclick=()=>showPlanDay(b.dataset.plano,store.get('dia:'+b.dataset.plano,1)));
+  $$('#lista-planos [data-plano]').forEach(b=>b.onclick=()=>escolherPlano(b.dataset.plano));
   const btnAnual=$('#abrir-plano-anual');
-  if(btnAnual)btnAnual.onclick=()=>{abrirLeitura();$('#hoje').scrollIntoView({behavior:'smooth'});};
+  if(btnAnual)btnAnual.onclick=()=>escolherPlano('anual');
 }
 async function showPlanDay(id,dayNum,aberto){
   const plan=ALTPLANS.find(p=>p.id===id);
@@ -751,18 +834,20 @@ async function showPlanDay(id,dayNum,aberto){
       <button id="plano-li" class="primario" type="button">${done?'✓ Lido — desmarcar':'✓ Li hoje'}</button>
       <button id="plano-seguinte" type="button">Dia seguinte →</button>
       <button id="plano-fechar" type="button">Fechar leitura</button>
-      <button id="plano-voltar" type="button">Voltar ao plano anual</button>
+      <button id="plano-trocar" type="button">Trocar de plano</button>
+      <button id="plano-parar" type="button">Parar este plano e escolher outro</button>
     </div>`;
     box.innerHTML=html; bindVerses();
     $('#plano-anterior').onclick=()=>showPlanDay(id,dayNum-1,true);
     $('#plano-seguinte').onclick=()=>showPlanDay(id,dayNum+1,true);
     $('#plano-fechar').onclick=()=>showPlanDay(id,dayNum,false);
-    $('#plano-voltar').onclick=()=>{$('#hoje').scrollIntoView({behavior:'smooth'});};
+    $('#plano-trocar').onclick=()=>abrirPlanos();
+    $('#plano-parar').onclick=()=>pararPlanoAtual();
     $('#plano-li').onclick=()=>{
       let r=store.get('lidos:'+id,[]);
       const marcando=!r.includes(dayNum);
       r=marcando?[...r,dayNum]:r.filter(d=>d!==dayNum);
-      store.set('lidos:'+id,r); renderPlans();
+      store.set('lidos:'+id,r); renderPlans(); atualizarCardInicial(); if(marcando&&planoConcluido(id)){alert('🏅 Parabéns! Você concluiu este plano. Escolha um novo plano para recomeçar.');pararPlanoAtual();return;}
       showPlanDay(id,dayNum,!marcando); // marcou "Li hoje": recolhe
     };
   }catch(e){box.innerHTML=`<p>${esc(e.message)}</p>`;}
@@ -958,7 +1043,7 @@ $('#instalar').onclick=async()=>{
 // A CADA atualização publicada, troque "versao" e liste os itens novos —
 // quem já usava o app vê a telinha uma vez, ao abrir a versão nova.
 const NOVIDADES_ATUALIZACAO={
-  versao:'20270102-barra-fixa',
+  versao:'20270102-escolha-plano',
   itens:[
     'Ao compartilhar a leitura do dia, a mensagem agora traz a referência bíblica do dia.','Também inclui o resumo da leitura, os motivos de oração e o convite para baixar o aplicativo e ler também.'
   ]
@@ -1117,7 +1202,7 @@ $$('[data-fechar]').forEach(b=>b.onclick=()=>{
 });
 $$('[data-abrir]').forEach(b=>b.onclick=()=>{
   const alvo=b.dataset.abrir;
-  if(alvo==='leitura'){abrirLeitura();return;}
+  if(alvo==='leitura'){abrirCardInicial();return;}
   document.getElementById(alvo+'-aberto').hidden=false;
   document.getElementById(alvo+'-fechado').hidden=true;
 });
@@ -1226,7 +1311,7 @@ function carregarHinos(){
     }),
     typeof HYMN_VIDEOS!=='undefined'?Promise.resolve():new Promise(res=>{
       const s=document.createElement('script');
-      s.src='hymn-videos.js?v=20270102-barra-fixa';
+      s.src='hymn-videos.js?v=20270102-escolha-plano';
       s.onload=res; s.onerror=res; document.head.appendChild(s);
     })
   ]).then(()=>{preencherTemasHino();})
@@ -1514,7 +1599,13 @@ function celebrarLeitura(read){
       if(!e||e.name!=='AbortError')alert('Não foi possível preparar o compartilhamento. Confira a internet e tente de novo.');
     }finally{btn.disabled=false;btn.textContent='Compartilhar leitura no WhatsApp';}
   };
-  atualizarSequencia();
+  atualizarSequencia(); atualizarCardInicial();
+  if(read.length>=365){
+    const btn=document.createElement('button');btn.type='button';btn.className='primario';
+    btn.textContent='🏅 Plano concluído — escolher novo plano';
+    btn.onclick=()=>pararPlanoAtual();
+    box.querySelector('.celebracao-acoes').appendChild(btn);
+  }
 }
 
 // ---------- Versículo para memorizar da semana ----------
@@ -1648,7 +1739,7 @@ function carregarConfessionais(){
   if(window.CONFESSIONAIS)return Promise.resolve(window.CONFESSIONAIS);
   if(!_confCarregando)_confCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='confessionais.js?v=20270102-barra-fixa';
+    s.src='confessionais.js?v=20270102-escolha-plano';
     s.onload=()=>res(window.CONFESSIONAIS);
     s.onerror=()=>rej(new Error('Não foi possível carregar os documentos. Confira a internet e tente de novo.'));
     document.head.appendChild(s);
@@ -1850,7 +1941,10 @@ if(_btnSalvar)_btnSalvar.onclick=()=>{
 };
 const _btnVerSalvos=$('#ver-salvos');
 if(_btnVerSalvos)_btnVerSalvos.onclick=()=>{renderSalvos();abrirBloco('salvos',true);};
-renderMinhaCaminhada(); renderSalvos();
+renderMinhaCaminhada(); renderSalvos(); atualizarCardInicial();
+const _trocarAnual=$('#trocar-plano-anual'), _pararAnual=$('#parar-plano-anual');
+if(_trocarAnual)_trocarAnual.onclick=()=>abrirPlanos();
+if(_pararAnual)_pararAnual.onclick=()=>{voltarUm('leitura');pararPlanoAtual();};
 // progresso muda ao marcar leitura: atualiza cartões sem recarregar
 const _liHoje=$('#li-hoje');
 if(_liHoje)_liHoje.addEventListener('click',()=>setTimeout(()=>{renderMinhaCaminhada();renderPlans();},60));
