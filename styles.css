@@ -1076,3 +1076,25 @@ html[data-tema="escuro"] .atalho-leitura{color:#ffffff}
 .estudo-meta{font-size:.85rem;color:#54687c}
 .estudo-baixar{display:inline-block;margin-top:.5rem;text-decoration:none;padding:.65rem 1rem;border-radius:999px;font-weight:700}
 html[data-tema="escuro"] .estudo-card{background:#1c1c1e}
+
+/* Correção barra inferior iPhone 2027-01-02: fixa embaixo ao rolar.
+   Sem transform/backdrop-filter na barra (causavam deslocamento/atraso
+   no Safari/PWA ao rolar); vidro mantido por fundo translúcido opaco. */
+.nav-inferior{
+  left:.5rem;right:.5rem;margin-left:auto;margin-right:auto;
+  transform:none;-webkit-transform:none;
+  bottom:calc(.55rem + env(safe-area-inset-bottom));
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  background:linear-gradient(135deg,rgba(255,255,255,.88),rgba(255,255,255,.72) 55%,rgba(255,255,255,.84));
+}
+html[data-tema="escuro"] .nav-inferior{
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  background:linear-gradient(135deg,rgba(28,28,30,.92),rgba(28,28,30,.82) 55%,rgba(28,28,30,.90));
+}
+.voltar-topo,.atalho-leitura{
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  background:linear-gradient(135deg,rgba(255,255,255,.90),rgba(255,255,255,.76) 55%,rgba(255,255,255,.86));
+}
+html[data-tema="escuro"] .voltar-topo,html[data-tema="escuro"] .atalho-leitura{
+  background:linear-gradient(135deg,rgba(28,28,30,.94),rgba(28,28,30,.85) 55%,rgba(28,28,30,.92));
+}

@@ -1,13 +1,13 @@
 'use strict';
-// Service worker da Caminhada Bíblica — versão 20270102-compartilhar-leitura
+// Service worker da Caminhada Bíblica — versão 20270102-barra-fixa
 // Ao publicar uma versão nova: troque a quebra de cache (?v=) nos arquivos E
 // esta linha de versão. O navegador percebe o sw.js novo, instala em segundo
 // plano, fica esperando, e o app avisa "Nova versão disponível" — ou
 // aplica sozinho ao fechar/reabrir, sem prender ninguém na versão velha.
-const VERSAO='20270102-compartilhar-leitura';
+const VERSAO='20270102-barra-fixa';
 const CACHE='caminhada-'+VERSAO;
 const CACHE_CAPITULOS='caminhada-capitulos-v1'; // capítulos já lidos ficam guardados
-const ESSENCIAIS=["./", "index.html", "styles.css?v=20270102-compartilhar-leitura", "data.js?v=20270102-compartilhar-leitura", "series-expositivas.js?v=20270102-compartilhar-leitura", "hymn-videos.js?v=20270102-compartilhar-leitura", "app.js?v=20270102-compartilhar-leitura", "manifest.webmanifest", "app-icon-192.png", "app-icon-512.png", "app-icon-180.png", "foto-principal.jpg", "fundo-areia.png", "fundo-cartao.png", "fundo-creme.png", "fundo-interno.png", "fundo-pagina.png", "fundo-verde.png", "fundo-vidro.png", "fundo-vidro-leve.png", "fundo-vidro-escuro.png", "fundo-escuro-pagina.png", "fundo-escuro-cartao.png", "fundo-escuro-interno.png", "fundo-escuro-destaque.png", "fundo-vidro-preto.png", "fundo-vidro-preto-leve.png", "icone-ampulheta.png", "icone-gmail.png", "icone-hotmail.png", "icone-instagram.png", "icone-localizacao.png", "icone-menu.png", "icone-oracao.png", "icone-seta-topo.png", "icone-whatsapp.png", "logo-ipvp-branca.png", "fotos/lideranca-ipvp-2027.jpg?v=20270102-compartilhar-leitura"];
+const ESSENCIAIS=["./", "index.html", "styles.css?v=20270102-barra-fixa", "data.js?v=20270102-barra-fixa", "series-expositivas.js?v=20270102-barra-fixa", "hymn-videos.js?v=20270102-barra-fixa", "app.js?v=20270102-barra-fixa", "manifest.webmanifest", "app-icon-192.png", "app-icon-512.png", "app-icon-180.png", "foto-principal.jpg", "fundo-areia.png", "fundo-cartao.png", "fundo-creme.png", "fundo-interno.png", "fundo-pagina.png", "fundo-verde.png", "fundo-vidro.png", "fundo-vidro-leve.png", "fundo-vidro-escuro.png", "fundo-escuro-pagina.png", "fundo-escuro-cartao.png", "fundo-escuro-interno.png", "fundo-escuro-destaque.png", "fundo-vidro-preto.png", "fundo-vidro-preto-leve.png", "icone-ampulheta.png", "icone-gmail.png", "icone-hotmail.png", "icone-instagram.png", "icone-localizacao.png", "icone-menu.png", "icone-oracao.png", "icone-seta-topo.png", "icone-whatsapp.png", "logo-ipvp-branca.png", "fotos/lideranca-ipvp-2027.jpg?v=20270102-barra-fixa"];
 
 self.addEventListener('install',e=>{
   e.waitUntil((async()=>{

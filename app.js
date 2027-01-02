@@ -958,7 +958,7 @@ $('#instalar').onclick=async()=>{
 // A CADA atualização publicada, troque "versao" e liste os itens novos —
 // quem já usava o app vê a telinha uma vez, ao abrir a versão nova.
 const NOVIDADES_ATUALIZACAO={
-  versao:'20270102-compartilhar-leitura',
+  versao:'20270102-barra-fixa',
   itens:[
     'Ao compartilhar a leitura do dia, a mensagem agora traz a referência bíblica do dia.','Também inclui o resumo da leitura, os motivos de oração e o convite para baixar o aplicativo e ler também.'
   ]
@@ -1226,7 +1226,7 @@ function carregarHinos(){
     }),
     typeof HYMN_VIDEOS!=='undefined'?Promise.resolve():new Promise(res=>{
       const s=document.createElement('script');
-      s.src='hymn-videos.js?v=20270102-compartilhar-leitura';
+      s.src='hymn-videos.js?v=20270102-barra-fixa';
       s.onload=res; s.onerror=res; document.head.appendChild(s);
     })
   ]).then(()=>{preencherTemasHino();})
@@ -1648,7 +1648,7 @@ function carregarConfessionais(){
   if(window.CONFESSIONAIS)return Promise.resolve(window.CONFESSIONAIS);
   if(!_confCarregando)_confCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='confessionais.js?v=20270102-compartilhar-leitura';
+    s.src='confessionais.js?v=20270102-barra-fixa';
     s.onload=()=>res(window.CONFESSIONAIS);
     s.onerror=()=>rej(new Error('Não foi possível carregar os documentos. Confira a internet e tente de novo.'));
     document.head.appendChild(s);
