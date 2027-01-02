@@ -1055,13 +1055,14 @@ $('#instalar').onclick=async()=>{
 // A CADA atualização publicada, troque "versao" e liste os itens novos —
 // quem já usava o app vê a telinha uma vez, ao abrir a versão nova.
 const NOVIDADES_ATUALIZACAO={
-  versao:'20270102-leitura-completa',
+  versao:'20270102-leitura-completa2',
   itens:[
     'Planos com capa, descrição e barrinha de progresso: toque no cartão inteiro para escolher.',
     'Faixa de dias 1, 2, 3… com bolinha para marcar lido e referências do dia.',
     'Leitura seguida por capítulos, setas para virar a página e play grande flutuante.',
     'Botão de volume abre voz, velocidade e temporizador; destaque de versículo com cores salvo no celular.',
-    'Referências paralelas/cruzadas em janelinha e versículo do dia às 6h para ativar nas notificações.'
+    'Referências paralelas/cruzadas em janelinha e versículo do dia às 6h para ativar nas notificações.',
+    'Barra inferior corrigida: ícones livres do brilho branco e fixa ao rolar.'
   ]
 };
 (function mostrarNovidadesAtualizacao(){
@@ -1327,7 +1328,7 @@ function carregarHinos(){
     }),
     typeof HYMN_VIDEOS!=='undefined'?Promise.resolve():new Promise(res=>{
       const s=document.createElement('script');
-      s.src='hymn-videos.js?v=20270102-leitura-completa';
+      s.src='hymn-videos.js?v=20270102-leitura-completa2';
       s.onload=res; s.onerror=res; document.head.appendChild(s);
     })
   ]).then(()=>{preencherTemasHino();})
@@ -1755,7 +1756,7 @@ function carregarConfessionais(){
   if(window.CONFESSIONAIS)return Promise.resolve(window.CONFESSIONAIS);
   if(!_confCarregando)_confCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='confessionais.js?v=20270102-leitura-completa';
+    s.src='confessionais.js?v=20270102-leitura-completa2';
     s.onload=()=>res(window.CONFESSIONAIS);
     s.onerror=()=>rej(new Error('Não foi possível carregar os documentos. Confira a internet e tente de novo.'));
     document.head.appendChild(s);

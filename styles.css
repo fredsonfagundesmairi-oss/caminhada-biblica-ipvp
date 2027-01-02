@@ -1091,6 +1091,14 @@ html[data-tema="escuro"] .nav-inferior{
   -webkit-backdrop-filter:none;backdrop-filter:none;
   background:linear-gradient(135deg,rgba(28,28,30,.92),rgba(28,28,30,.82) 55%,rgba(28,28,30,.90));
 }
+/* Brilho superior discreto e atrás dos botões/ícones (20270102-leitura-completa2) */
+.nav-inferior::before{
+  z-index:0;height:18%;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0));
+}
+html[data-tema="escuro"] .nav-inferior::before{
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0));
+}
 .voltar-topo,.atalho-leitura{
   -webkit-backdrop-filter:none;backdrop-filter:none;
   background:linear-gradient(135deg,rgba(255,255,255,.90),rgba(255,255,255,.76) 55%,rgba(255,255,255,.86));
