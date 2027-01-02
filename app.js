@@ -258,8 +258,8 @@ function atualizarResumoLeitura(){
   $('#leitura-progresso-resumo').textContent=`${lidos} de 365 dias lidos (${Math.round(lidos/365*100)}%)`;
   if(typeof atualizarSequencia==='function')atualizarSequencia();
 }
-function abrirLeitura(){if(typeof _navAtivo==='function')_navAtivo('plano');const a=$('#leitura-aberta');a.hidden=false;$('#leitura-fechada').hidden=true;const v=$('#visao-anual'),l=$('#anual-leitura');if(v)v.hidden=false;if(l)l.hidden=true;window._leituraAbertaTipo=null;if(typeof renderVisaoAnual==='function')renderVisaoAnual();if(typeof atualizarControlesLeitura==='function')atualizarControlesLeitura();registrarVoltar('leitura');}
-function comecarLeituraAnual(){if(typeof _navAtivo==='function')_navAtivo('plano');const v=$('#visao-anual'),l=$('#anual-leitura');if(v)v.hidden=true;if(l)l.hidden=false;window._leituraAbertaTipo='anual';window._contextoAtual='anual';if(typeof atualizarControlesLeitura==='function')atualizarControlesLeitura();const c=$('#conteudo-dia');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});}
+function abrirLeitura(){if(typeof _navAtivo==='function')_navAtivo('plano',true);const a=$('#leitura-aberta');a.hidden=false;$('#leitura-fechada').hidden=true;const v=$('#visao-anual'),l=$('#anual-leitura');if(v)v.hidden=false;if(l)l.hidden=true;window._leituraAbertaTipo=null;if(typeof renderVisaoAnual==='function')renderVisaoAnual();if(typeof atualizarControlesLeitura==='function')atualizarControlesLeitura();registrarVoltar('leitura');}
+function comecarLeituraAnual(){if(typeof _navAtivo==='function')_navAtivo('plano',true);const v=$('#visao-anual'),l=$('#anual-leitura');if(v)v.hidden=true;if(l)l.hidden=false;window._leituraAbertaTipo='anual';window._contextoAtual='anual';if(typeof atualizarControlesLeitura==='function')atualizarControlesLeitura();const c=$('#conteudo-dia');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});}
 function recolherLeitura(){$('#leitura-aberta').hidden=true;$('#leitura-fechada').hidden=false;window._leituraAbertaTipo=null;atualizarResumoLeitura();if(typeof atualizarControlesLeitura==='function')atualizarControlesLeitura();}
 function updateAnnualProgress(){
   const read=store.get('lidos:anual',[]);
@@ -676,7 +676,7 @@ function planoConcluido(id){
   return !!plan&&store.get('lidos:'+id,[]).length>=plan.days;
 }
 function abrirPlanos(){
-  if(typeof _navAtivo==='function')_navAtivo('plano');
+  if(typeof _navAtivo==='function')_navAtivo('plano',true);
   renderPlans();
   if(typeof abrirBloco==='function')abrirBloco('planos',true);
   const el=document.getElementById('planos');
@@ -808,7 +808,7 @@ function renderPlans(){
   if(btnAnual)btnAnual.onclick=()=>escolherPlano('anual');
 }
 async function showPlanDay(id,dayNum,aberto){
-  if(typeof _navAtivo==='function')_navAtivo('plano');
+  if(typeof _navAtivo==='function')_navAtivo('plano',true);
   const plan=ALTPLANS.find(p=>p.id===id); window._planoAtual=id; window._planoDiaAtual=Math.min(Math.max(dayNum,1),plan.days); if(typeof pararAudioPlano==='function')pararAudioPlano();
   dayNum=Math.min(Math.max(dayNum,1),plan.days);
   store.set('dia:'+id,dayNum);
@@ -1051,12 +1051,13 @@ $('#instalar').onclick=async()=>{
 // A CADA atualização publicada, troque "versao" e liste os itens novos —
 // quem já usava o app vê a telinha uma vez, ao abrir a versão nova.
 const NOVIDADES_ATUALIZACAO={
-  versao:'20270102-leitura-refinada2',
+  versao:'20270102-leitura-refinada3',
   itens:[
     'Leitura mais limpa e elegante: sem player na tela inicial nem na visão do plano.',
     'Visão do plano com capa, dias compactos e botão Começar a leitura.',
     'Na leitura, só um botão discreto de play/pausa e setinhas; na Bíblia, setas e play como você pediu.',
-    'Texto bíblico maior e mais espaçado; áudio só no painel do botão de volume.'
+    'Texto bíblico maior e mais espaçado; áudio só no painel do botão de volume.',
+    'Capas dos planos com a foto da igreja bem visível e barra inferior marcando a aba na hora do toque.'
   ]
 };
 (function mostrarNovidadesAtualizacao(){
@@ -1324,7 +1325,7 @@ function carregarHinos(){
     }),
     typeof HYMN_VIDEOS!=='undefined'?Promise.resolve():new Promise(res=>{
       const s=document.createElement('script');
-      s.src='hymn-videos.js?v=20270102-leitura-refinada2';
+      s.src='hymn-videos.js?v=20270102-leitura-refinada3';
       s.onload=res; s.onerror=res; document.head.appendChild(s);
     })
   ]).then(()=>{preencherTemasHino();})
@@ -1498,6 +1499,8 @@ function abrirBloco(id,rolar){
   s.querySelector('.bloco-corpo').hidden=false;
   s.querySelector('.bloco-cabeca').setAttribute('aria-expanded','true');
   if(id==='hinario'){$('#hinario-aberto').hidden=false;$('#hinario-fechado').hidden=true;carregarHinos().catch(()=>{});}
+  const _navDoBloco={planos:'plano',livre:'biblia',hinario:'hinario','radio-louvores':'radio'}[id];
+  if(_navDoBloco&&typeof marcarNav==='function')marcarNav(_navDoBloco);
   if(rolar)s.scrollIntoView({behavior:'smooth'});
   return true;
 }
@@ -1752,7 +1755,7 @@ function carregarConfessionais(){
   if(window.CONFESSIONAIS)return Promise.resolve(window.CONFESSIONAIS);
   if(!_confCarregando)_confCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='confessionais.js?v=20270102-leitura-refinada2';
+    s.src='confessionais.js?v=20270102-leitura-refinada3';
     s.onload=()=>res(window.CONFESSIONAIS);
     s.onerror=()=>rej(new Error('Não foi possível carregar os documentos. Confira a internet e tente de novo.'));
     document.head.appendChild(s);
@@ -1969,15 +1972,19 @@ document.addEventListener('click',e=>{
   if(cabSalvos)renderSalvos();
 });
 // Barra flutuante inferior: Início · Plano · Bíblia · Hinário · Busca
-function _navAtivo(nome){
+function _navAtivo(nome,manual){
+  // toque/função de abrir manda na marcação; o observador de rolagem não
+  // pode reverter nos instantes seguintes (era o atraso Plano→Bíblia/Início)
+  if(manual)window._navManualAte=Date.now()+1500;
   $$('#nav-inferior [data-nav]').forEach(b=>b.classList.toggle('ativo',b.dataset.nav===nome));
 }
+function marcarNav(nome){_navAtivo(nome,true);}
 // Delegação no document: funciona mesmo se a barra for movida no HTML
 // (a causa do defeito era a barra estar DEPOIS dos <script>: o onclick
 // era ligado numa lista vazia e nenhum toque respondia).
 document.addEventListener('click',e=>{
   const b=e.target.closest('#nav-inferior [data-nav]'); if(!b)return;
-  const alvo=b.dataset.nav; _navAtivo(alvo);
+  const alvo=b.dataset.nav; marcarNav(alvo);
   if(alvo==='inicio')window.scrollTo({top:0,behavior:'smooth'});
   else if(alvo==='plano'){window._leituraAbertaTipo=null;renderPlans();abrirBloco('planos',true);if(typeof atualizarControlesLeitura==='function')atualizarControlesLeitura();}
   else if(alvo==='biblia'){window._livreAberta=true;window._leituraAbertaTipo='livre';window._contextoAtual='livre';abrirBloco('livre',true);if(typeof atualizarControlesLeitura==='function')setTimeout(atualizarControlesLeitura,350);}
@@ -1993,6 +2000,7 @@ document.addEventListener('click',e=>{
 if('IntersectionObserver' in window){
   const mapa={hoje:'inicio',planos:'plano',livre:'biblia',hinario:'hinario','radio-louvores':'radio'};
   const obs=new IntersectionObserver(entradas=>{
+    if(Date.now()<(window._navManualAte||0))return;
     for(const e of entradas)if(e.isIntersecting&&mapa[e.target.id]){
       if(document.getElementById('planos')?.classList.contains('aberto')||!document.getElementById('leitura-aberta')?.hidden)_navAtivo('plano');
       else if(document.getElementById('livre')?.classList.contains('aberto'))_navAtivo('biblia');

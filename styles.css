@@ -1480,7 +1480,7 @@ html[data-tema="escuro"] #data-btn{background:#2c2c2e!important;color:#f5f5f7}
 #anual-leitura>.fechar-bloco{display:block;margin:0 auto;color:#6e6e73}
 #anual-leitura .barra-leitura{background:none!important;border:none!important;box-shadow:none!important}
 
-/* polimento 20270102-leitura-refinada2 */
+/* polimento 20270102-leitura-refinada3 */
 .ref-check{width:28px!important;height:28px!important;min-width:28px!important;max-width:28px!important;min-height:28px!important;max-height:28px!important;flex:0 0 28px!important;aspect-ratio:1/1!important;border-radius:50%!important;padding:0!important;display:grid!important;place-items:center;line-height:1!important}
 .plano-cartao .plano-info{gap:.18rem}
 .plano-cartao .plano-desc{color:#6e6e73;font-size:.95rem;line-height:1.38}
@@ -1489,3 +1489,13 @@ html[data-tema="escuro"] #data-btn{background:#2c2c2e!important;color:#f5f5f7}
 .plano-cartao .plano-acao{margin-top:.35rem}
 html[data-tema="escuro"] .plano-cartao .plano-desc,html[data-tema="escuro"] .plano-cartao .plano-meta{color:#aeaeb2!important}
 html[data-tema="escuro"] .plano-cartao .barra-progresso{background:#2c2c2e}
+
+/* correção 20270102-leitura-refinada3: foto da capa visível + cache-bust */
+.plano-capa,.visao-capa{background-size:cover!important;background-repeat:no-repeat!important}
+.plano-capa strong,.visao-capa strong,.plano-capa small,.visao-capa small{text-shadow:0 1px 10px rgba(0,0,0,.65)}
+.capa-anual,.capa-cronologica,.capa-cronologica-1ano,.capa-biblia-cronologica-1-ano,.capa-antigo-testamento-cronologico-9-meses{background-image:linear-gradient(90deg,rgba(10,35,50,.74) 0%,rgba(10,35,50,.38) 46%,rgba(10,35,50,.02) 80%),url('foto-principal.jpg?v=20270102-leitura-refinada3')!important;background-position:center 35%!important}
+.capa-evangelhos,.capa-evangelhos-30dias,.capa-evangelhos-1-mes{background-image:linear-gradient(90deg,rgba(8,45,35,.74) 0%,rgba(8,45,35,.38) 46%,rgba(8,45,35,.02) 80%),url('fotos/lideranca-ipvp-2027.jpg?v=20270102-leitura-refinada3')!important;background-position:center 25%!important}
+.capa-salmos,.capa-salmos-31dias,.capa-salmos-e-proverbios{background-image:linear-gradient(90deg,rgba(15,35,70,.74) 0%,rgba(15,35,70,.38) 46%,rgba(15,35,70,.02) 80%),url('fotos/saf-diretoria-2027.jpg?v=20270102-leitura-refinada3')!important;background-position:center 25%!important}
+.capa-nt,.capa-nt-90dias,.capa-novo-testamento-cronologico-3-meses,.capa-novo-testamento-3-meses{background-image:linear-gradient(90deg,rgba(60,35,10,.74) 0%,rgba(60,35,10,.38) 46%,rgba(60,35,10,.02) 80%),url('fotos/conselho-fredson.jpg?v=20270102-leitura-refinada3')!important;background-position:center 20%!important}
+.capa-livros-profeticos{background-image:linear-gradient(90deg,rgba(45,25,55,.74) 0%,rgba(45,25,55,.38) 46%,rgba(45,25,55,.02) 80%),url('fotos/conselho-elique.jpg?v=20270102-leitura-refinada3')!important;background-position:center 20%!important}
+.capa-pentateuco{background-image:linear-gradient(90deg,rgba(70,45,15,.74) 0%,rgba(70,45,15,.38) 46%,rgba(70,45,15,.02) 80%),url('fotos/conselho-adevaldo.jpg?v=20270102-leitura-refinada3')!important;background-position:center 20%!important}
