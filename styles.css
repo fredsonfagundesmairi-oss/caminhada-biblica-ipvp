@@ -1225,3 +1225,267 @@ html[data-tema="escuro"] .palavras-jesus{color:#ff8a80}
   .plano-capa{flex-basis:68px}.plano-capa>span{font-size:1.6rem}
   .controles-leitura{gap:.7rem}#leitura-play{width:64px;height:64px;min-height:64px}
 }
+
+/* ===== Leitura refinada 2027-01-02 — elegância das referências ===== */
+:root{--fonte:26px;--altura-nav:calc(58px + env(safe-area-inset-bottom))}
+main{padding-bottom:calc(var(--altura-nav) + 5.5rem)}
+body.controles-leitura-visiveis main{padding-bottom:calc(var(--altura-nav) + 8rem)}
+/* home: sem play */
+.comece-play{display:none!important}
+.comece-iniciar{display:flex;align-items:center;gap:.4rem}
+/* seções de leitura planas, sem card pesado */
+#planos,#livre,#leitura-aberta{background:#fff url('fundo-cartao.png') 0 0/48px 48px repeat;border:none;border-radius:0;box-shadow:none;color:#1c1c1e}
+#planos{padding:1.2rem 1rem 1.6rem}
+#livre{padding:.4rem 1.15rem 2rem}
+#planos h2{font-family:var(--sans);font-size:1.35rem;font-weight:800;color:#1c1c1e;margin:.2rem 0 .1rem}
+.planos-intro{font-family:var(--sans);color:#6e6e73;font-size:.95rem;margin:0 0 1rem}
+/* lista de planos: linhas limpas com capa larga */
+.plano-cartao{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #e5e5ea;border-radius:0;box-shadow:none;padding:0 0 1.1rem;margin:0 0 1.1rem;cursor:pointer;color:#1c1c1e;font-family:var(--sans)}
+.plano-capa{display:flex;flex-direction:column;justify-content:flex-end;gap:.15rem;height:118px;border-radius:12px;padding:1rem;color:#fff;background:linear-gradient(135deg,#0d3b4c,#17707f);margin-bottom:.7rem}
+.plano-capa strong{font-family:var(--serif);font-size:1.45rem;line-height:1.15}
+.plano-capa small{font-size:.72rem;font-weight:800;letter-spacing:.16em;opacity:.85}
+.capa-anual{background:linear-gradient(135deg,#123a5c,#0f5563)}
+.capa-cronologica-1ano{background:linear-gradient(135deg,#3d2c5a,#6d5aa8)}
+.capa-nt-90dias{background:linear-gradient(135deg,#6b3a1f,#b57f14)}
+.capa-evangelhos-30dias{background:linear-gradient(135deg,#14532d,#1d6a63)}
+.capa-salmos-31dias{background:linear-gradient(135deg,#1e3a5f,#2f6da3)}
+.plano-titulo{display:block;font-size:1.12rem;font-weight:800;line-height:1.25}
+.plano-desc{display:block;color:#6e6e73;font-size:.92rem;line-height:1.4;margin-top:.2rem}
+.plano-meta{display:block;color:#6e6e73;font-size:.82rem;margin-top:.35rem}
+.plano-progresso{display:block;height:3px;background:#e5e5ea;border-radius:99px;margin-top:.55rem;overflow:hidden}
+.plano-progresso i{display:block;height:100%;background:#17707f}
+.plano-acao{display:inline-block;margin-top:.6rem;font-weight:700;font-size:.92rem;color:#0f5563}
+/* visão geral do plano */
+.visao-plano{font-family:var(--sans);color:#1c1c1e;padding:.2rem 0 1rem}
+.visao-topo{display:flex;align-items:center;justify-content:space-between;font-size:1rem;font-weight:600;padding:.35rem 0 .7rem}
+.topo-btn{background:none;border:none;color:inherit;font-size:1.5rem;line-height:1;width:40px;height:40px;cursor:pointer;padding:0}
+.visao-capa{display:flex;flex-direction:column;justify-content:flex-end;gap:.2rem;min-height:168px;border-radius:14px;padding:1.2rem;color:#fff;background:linear-gradient(135deg,#0d3b4c,#17707f);margin-bottom:1rem}
+.visao-capa strong{font-family:var(--serif);font-size:1.9rem;line-height:1.12}
+.visao-capa small{font-size:.85rem;opacity:.88}
+.faixa-dias{display:flex;gap:.55rem;overflow-x:auto;padding:.15rem .1rem .8rem;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.faixa-dias::-webkit-scrollbar{display:none}
+.dia-chip{position:relative;flex:0 0 68px;width:68px;height:68px;border:1.5px solid #d1d1d6;border-radius:12px;background:#fff;color:#1c1c1e;font-family:var(--sans);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;padding:0}
+.dia-chip strong{font-size:1.35rem;line-height:1;font-weight:700}
+.dia-chip small{font-size:.72rem;color:#6e6e73}
+.dia-chip.atual{border-color:#0f5563;box-shadow:inset 0 0 0 1px #0f5563}
+.dia-chip.atual small{background:#0f5563;color:#fff;border-radius:99px;padding:.05rem .45rem}
+.dia-check{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;background:#0f5563;color:#fff;font-size:.72rem;line-height:20px;text-align:center}
+.visao-dia{display:flex;align-items:center;gap:.7rem;margin:.4rem 0 .2rem}
+.visao-dia h3{font-size:1.35rem;margin:0;color:#1c1c1e}
+.selo-em-dia{background:#e6f4f1;color:#0f5563;font-weight:800;font-size:.82rem;border-radius:99px;padding:.25rem .7rem}
+.visao-refs{list-style:none;margin:.4rem 0 1.2rem;padding:0}
+.visao-refs li{display:flex;align-items:center;gap:.85rem;padding:.72rem 0;border-bottom:1px solid #ececf0;font-size:1.05rem}
+.ref-check{flex:0 0 30px;width:30px;height:30px;border-radius:50%;border:2px solid #c7c7cc;background:#fff;color:#fff;font-size:.95rem;cursor:pointer;padding:0;line-height:1}
+.ref-check.lido{background:#0f5563;border-color:#0f5563}
+.pilula-principal{display:block;width:min(340px,100%);margin:0 auto;background:#0f5563;color:#fff;border:none;border-radius:999px;padding:.95rem 1.4rem;font-family:var(--sans);font-size:1.05rem;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(15,85,99,.28)}
+/* configurações do plano */
+.config-plano{border-top:1px solid #e5e5ea;margin:.6rem 0 1.1rem;padding-top:.4rem;font-family:var(--sans)}
+.config-linha{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:none;border-bottom:1px solid #ececf0;padding:.85rem 0;font-size:1rem;color:inherit;cursor:pointer;font-family:var(--sans)}
+.toggle{width:50px;height:30px;border-radius:99px;background:#d1d1d6;position:relative;flex:0 0 50px}
+.toggle i{position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s}
+.toggle.ligado{background:#17707f}.toggle.ligado i{left:22px}
+.config-progresso{padding:.9rem 0;border-bottom:1px solid #ececf0}
+.config-progresso strong{font-size:1.02rem}
+.config-datas{display:flex;justify-content:space-between;gap:1rem;color:#6e6e73;font-size:.85rem;margin:.55rem 0}
+.config-datas b{color:#1c1c1e}
+.barra-progresso-fina{height:4px;background:#e5e5ea;border-radius:99px;overflow:hidden}
+.barra-progresso-fina i{display:block;height:100%;background:#17707f}
+.config-progresso p{color:#6e6e73;font-size:.9rem}
+.config-acoes{display:flex;flex-direction:column;align-items:flex-start;gap:.2rem;padding:.7rem 0}
+.config-acoes button{background:none;border:none;font-family:var(--sans);font-size:1rem;padding:.55rem 0;cursor:pointer;color:#0f5563;font-weight:600}
+.config-acoes .parar-plano{color:#c81e1e}
+/* topo da leitura */
+.leitura-topo,.barra-leitura{display:flex;align-items:center;gap:.5rem;font-family:var(--sans);padding:.45rem 0 .8rem;border:none;background:none;box-shadow:none;color:#1c1c1e}
+.leitura-topo .topo-dia{font-weight:800;font-size:1rem;white-space:nowrap}
+.leitura-topo .topo-ref{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6e6e73;font-size:.92rem}
+#livre-ref{flex:0 1 auto;background:#f2f2f7;border:none;border-radius:999px;padding:.5rem .95rem;font-family:var(--sans);font-size:1rem;font-weight:700;color:#1c1c1e;cursor:pointer;white-space:nowrap}
+#livre-ref span{color:#aeaeb2;font-weight:400}
+.barra-icones{margin-left:auto;display:flex;align-items:center;gap:.15rem}
+.barra-volume{background:none;border:none;width:42px;height:42px;border-radius:50%;cursor:pointer;color:#1c1c1e;font-size:1.35rem;display:grid;place-items:center;padding:0}
+.barra-volume svg{width:24px;height:24px;fill:currentColor}
+#livre-ferramentas{border-bottom:1px solid #ececf0;padding:.4rem 0 1rem;margin-bottom:.6rem;font-family:var(--sans)}
+#livre-ferramentas .controles{display:flex;gap:.5rem}
+#livre-ferramentas select,#livre-ferramentas input{font-size:1rem;padding:.65rem .8rem;border:1.5px solid #d1d1d6;border-radius:12px;background:#fff;color:#1c1c1e}
+.fonte-controles{display:flex;align-items:center;gap:.6rem;margin-top:.7rem;color:#6e6e73}
+.fonte-controles button{border:1.5px solid #d1d1d6;background:#fff;border-radius:99px;padding:.4rem .9rem;font-family:var(--sans);font-weight:700;cursor:pointer;color:#1c1c1e}
+.leitura-topo-titulo{font-family:var(--sans);font-size:1rem;font-weight:700;color:#6e6e73;margin:.2rem 0 0}
+.barra-leitura .barra-dia{font-family:var(--sans);font-size:1rem}
+.barra-leitura button:not(.barra-volume){background:none;border:none;font-size:1.5rem;color:#1c1c1e;cursor:pointer;width:40px;height:40px}
+#anual-leitura .controles-leitura-fonte{display:none}
+/* texto bíblico grande e limpo */
+.porcao{margin:0 0 1.6rem}
+.porcao h3{font-family:var(--sans);font-size:1.05rem;line-height:1.25;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#8e8e93;margin:1.1rem 0 .55rem}
+#conteudo-livre .porcao>h3{display:none}
+.porcao h4{font-family:var(--sans);font-size:1.5rem;font-weight:800;color:#1c1c1e;margin:1.2rem 0 .5rem}
+.paralelas{font-family:var(--sans);color:#1c1c1e;margin:.9rem 0 .75rem}
+.paralelas strong{display:block;font-size:1.8rem;line-height:1.18;font-weight:800;margin-bottom:.25rem}
+.paralelas span{font-size:1.45rem;font-weight:700;line-height:1.3}
+.paralelas button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:pointer;text-decoration:none}
+.versiculo{display:inline;font-family:var(--serif);font-size:var(--fonte);line-height:1.45;color:#1c1c1e;padding:0;border-radius:4px;cursor:pointer}
+.versiculo .n{font-family:var(--sans);font-size:.52em;font-weight:700;color:#8e8e93;vertical-align:super;line-height:0;margin:0 .18em 0 .05em}
+.palavras-jesus{color:#c0394b}
+.versiculo.selecionado{background:rgba(227,172,74,.35)}
+.versiculo.lendo{background:rgba(23,112,127,.16)}
+.versiculo.marca-amarelo{background:rgba(255,213,79,.55)}
+.versiculo.marca-verde{background:rgba(129,199,132,.5)}
+.versiculo.marca-azul{background:rgba(100,181,246,.5)}
+.versiculo.marca-rosa{background:rgba(244,143,177,.5)}
+.ref-inline{font-family:var(--sans);font-size:.62em;font-weight:700;color:#0f5563;background:none;border:none;cursor:pointer;padding:0 .1em;vertical-align:super}
+details.reflexao{border-top:1px solid #ececf0;margin-top:1.4rem;padding-top:.8rem;font-family:var(--sans)}
+details.reflexao summary{font-weight:700;color:#0f5563;cursor:pointer;font-size:1rem}
+.leitura-fim{margin:1.6rem 0 .6rem}
+.fechar-bloco,.controles-planos button{background:none;border:none;color:#6e6e73;font-family:var(--sans);font-size:.95rem;cursor:pointer;padding:.6rem 0}
+/* controles flutuantes discretos */
+#controles-leitura{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--altura-nav) + .7rem);z-index:60;display:flex;align-items:center;gap:.9rem;background:none;border:none;box-shadow:none;padding:0;width:auto}
+#controles-leitura[hidden]{display:none!important}
+#controles-leitura button{border:none;cursor:pointer;display:grid;place-items:center;padding:0;color:#1c1c1e;background:rgba(255,255,255,.88);box-shadow:0 4px 16px rgba(0,0,0,.18);border-radius:50%}
+#leitura-anterior,#leitura-seguinte{width:40px;height:40px;font-size:1.45rem}
+#leitura-play{width:60px;height:60px}
+#leitura-play svg{width:28px;height:28px;fill:currentColor}
+#controles-leitura[data-tipo="anual"],#controles-leitura[data-tipo="plano"]{left:auto;right:max(.9rem,calc(50% - 228px));transform:none;gap:.55rem}
+#controles-leitura[data-tipo="anual"] #leitura-play,#controles-leitura[data-tipo="plano"] #leitura-play{width:58px;height:58px;background:#0f5563;color:#fff}
+#controles-leitura[data-tipo="anual"] #leitura-anterior,#controles-leitura[data-tipo="anual"] #leitura-seguinte,
+#controles-leitura[data-tipo="plano"] #leitura-anterior,#controles-leitura[data-tipo="plano"] #leitura-seguinte{width:36px;height:36px;font-size:1.25rem}
+body.painel-audio-aberto #controles-leitura{display:none!important}
+#voltar-topo,#atalho-leitura{z-index:55}
+body.controles-leitura-visiveis #voltar-topo,body.controles-leitura-visiveis #atalho-leitura{display:none!important}
+/* player: só painel inferior */
+.player{display:none!important}
+.player.painel-aberto{display:block!important;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--altura-nav) + .6rem);width:min(440px,calc(100% - 1.2rem));z-index:70;background:rgba(28,28,30,.94);color:#fff;border-radius:20px;padding:1rem 1.1rem .9rem;box-shadow:0 14px 36px rgba(0,0,0,.35);font-family:var(--sans)}
+.player.painel-aberto .player-cabeca{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.player.painel-aberto .player-cabeca strong{font-size:.95rem;font-weight:700;margin:0;color:#fff}
+.player.painel-aberto .player-botoes{display:flex;align-items:center;justify-content:center;gap:1.4rem}
+.player.painel-aberto .player-botoes button{background:none;border:none;color:#fff;cursor:pointer;font-size:1.5rem;width:48px;height:48px;display:grid;place-items:center}
+.player.painel-aberto .player-play{width:64px!important;height:64px!important;border-radius:50%;background:#fff!important;color:#1c1c1e!important}
+.player.painel-aberto .player-play svg{width:30px;height:30px;fill:currentColor}
+.player.painel-aberto .player-linha{display:flex;align-items:center;gap:.6rem;margin:.8rem 0 .2rem;font-size:.8rem;color:#c7c7cc}
+.player.painel-aberto .player-trilha{flex:1;height:4px;background:#48484a;border-radius:99px;position:relative;cursor:pointer}
+.player.painel-aberto .player-feito{height:100%;width:0;background:#e3ac4a;border-radius:99px}
+.player.painel-aberto .player-bolinha{position:absolute;top:50%;left:0;width:14px;height:14px;border-radius:50%;background:#fff;transform:translate(-50%,-50%)}
+.player.painel-aberto .player-nav svg,.player.painel-aberto .player-lado svg{width:26px;height:26px;fill:currentColor}
+.player.painel-aberto .player-lado{font-size:.95rem!important;font-weight:700;width:auto!important;min-width:44px}
+.player.painel-aberto select{background:#3a3a3c;color:#fff;border:none;border-radius:8px;padding:.35rem .45rem;font-family:var(--sans);max-width:150px}
+.player.painel-aberto .player-esconder{background:none;border:none;color:#fff;font-family:var(--sans);font-size:.88rem;cursor:pointer;padding:.4rem}
+.player.painel-aberto .player-voz,.player.painel-aberto .player-extra{display:flex;align-items:center;gap:.5rem;justify-content:center;margin-top:.5rem;font-size:.85rem;color:#e5e5ea}
+.player.painel-aberto .audio-msg{color:#ffd60a;font-size:.85rem;text-align:center}
+/* barra inferior compacta e opaca */
+#nav-inferior{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(480px,100%);height:var(--altura-nav);z-index:65;background:#fff url('fundo-cartao.png') 0 0/48px 48px repeat;border-top:1px solid #e5e5ea;box-shadow:0 -4px 18px rgba(0,0,0,.08);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+#nav-inferior button{flex:1;background:none;border:none;font-family:var(--sans);font-size:.68rem;font-weight:600;color:#6e6e73;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.12rem;padding:.3rem 0}
+#nav-inferior button.ativo{color:#0f5563}
+#nav-inferior svg,#nav-inferior img{width:23px;height:23px}
+/* popup referência */
+.ref-caixa{background:#fff;color:#1c1c1e;border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.28);font-family:var(--sans)}
+.ref-caixa .versiculo{font-size:1.25rem}
+/* escuro preto/grafite */
+html[data-tema="escuro"] #planos,html[data-tema="escuro"] #livre,html[data-tema="escuro"] #leitura-aberta{background:#000 url('fundo-escuro-pagina.png') 0 0/48px 48px repeat;color:#f5f5f7}
+html[data-tema="escuro"] #planos h2,html[data-tema="escuro"] .plano-cartao,html[data-tema="escuro"] .visao-plano,
+html[data-tema="escuro"] .visao-dia h3,html[data-tema="escuro"] .porcao h3,html[data-tema="escuro"] .paralelas,
+html[data-tema="escuro"] .versiculo,html[data-tema="escuro"] .leitura-topo,html[data-tema="escuro"] .barra-leitura,
+html[data-tema="escuro"] .barra-volume,html[data-tema="escuro"] .config-datas b{color:#f5f5f7}
+html[data-tema="escuro"] .planos-intro,html[data-tema="escuro"] .plano-desc,html[data-tema="escuro"] .plano-meta,
+html[data-tema="escuro"] .dia-chip small,html[data-tema="escuro"] .config-datas,html[data-tema="escuro"] .config-progresso p,
+html[data-tema="escuro"] .leitura-topo .topo-ref{color:#aeaeb2}
+html[data-tema="escuro"] .plano-cartao,html[data-tema="escuro"] .visao-refs li,html[data-tema="escuro"] .config-plano,
+html[data-tema="escuro"] .config-linha,html[data-tema="escuro"] .config-progresso,html[data-tema="escuro"] details.reflexao,
+html[data-tema="escuro"] #livre-ferramentas{border-color:#2c2c2e}
+html[data-tema="escuro"] .dia-chip{background:#1c1c1e;border-color:#3a3a3c;color:#f5f5f7}
+html[data-tema="escuro"] .dia-chip.atual{border-color:#4fc3d9;box-shadow:inset 0 0 0 1px #4fc3d9}
+html[data-tema="escuro"] .dia-chip.atual small{background:#4fc3d9;color:#000}
+html[data-tema="escuro"] .dia-check,html[data-tema="escuro"] .ref-check.lido{background:#4fc3d9;border-color:#4fc3d9;color:#000}
+html[data-tema="escuro"] .ref-check{background:#000;border-color:#48484a}
+html[data-tema="escuro"] .selo-em-dia{background:#123a42;color:#7dd3e8}
+html[data-tema="escuro"] #livre-ref{background:#2c2c2e;color:#f5f5f7}
+html[data-tema="escuro"] #livre-ferramentas select,html[data-tema="escuro"] #livre-ferramentas input,
+html[data-tema="escuro"] .fonte-controles button{background:#1c1c1e;color:#f5f5f7;border-color:#3a3a3c}
+html[data-tema="escuro"] .palavras-jesus{color:#ff8fa3}
+html[data-tema="escuro"] .versiculo.lendo{background:rgba(79,195,217,.22)}
+html[data-tema="escuro"] #controles-leitura button{background:rgba(44,44,46,.92);color:#fff}
+html[data-tema="escuro"] #controles-leitura[data-tipo="anual"] #leitura-play,
+html[data-tema="escuro"] #controles-leitura[data-tipo="plano"] #leitura-play{background:#4fc3d9;color:#000}
+html[data-tema="escuro"] #nav-inferior{background:#000 url('fundo-escuro-pagina.png') 0 0/48px 48px repeat;border-top-color:#2c2c2e}
+html[data-tema="escuro"] #nav-inferior button{color:#aeaeb2}
+html[data-tema="escuro"] #nav-inferior button.ativo{color:#4fc3d9}
+html[data-tema="escuro"] .ref-caixa{background:#1c1c1e;color:#f5f5f7}
+html[data-tema="escuro"] .barra-progresso-fina,html[data-tema="escuro"] .plano-progresso{background:#2c2c2e}
+/* fonte do chat (pedido de Fredson): sans limpa em todo o app refinado */
+:root{--sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--serif:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body,.versiculo,.porcao h3,.paralelas,.visao-capa strong,.plano-capa strong{font-family:var(--sans)}
+.versiculo{font-weight:400;letter-spacing:-.01em}
+/* bloco aberto de Plano/Bíblia: sem cabeçalho grande, direto ao conteúdo */
+#planos.aberto .bloco-cabeca,#livre.aberto .bloco-cabeca{display:none}
+#planos .bloco-corpo,#livre .bloco-corpo{background:none;border:none;box-shadow:none;padding:0}
+#planos.bloco,#livre.bloco{padding:0}
+#planos .bloco-corpo{padding:1.2rem 1rem 1.6rem}
+#livre .bloco-corpo{padding:.4rem 1.15rem 2rem}
+#planos .bloco-fechar,#livre .bloco-fechar{display:none}
+/* capas com fotos reais da IPVP + degradê */
+.plano-capa,.visao-capa{background-size:cover;background-position:center;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.capa-anual{background-image:linear-gradient(180deg,rgba(10,35,50,.12),rgba(10,35,50,.78)),url('foto-principal.jpg')}
+.capa-cronologica-1ano{background-image:linear-gradient(180deg,rgba(30,20,60,.18),rgba(30,20,60,.8)),url('foto-principal.jpg');background-position:center 30%}
+.capa-nt-90dias{background-image:linear-gradient(180deg,rgba(60,35,10,.15),rgba(60,35,10,.8)),url('fotos/conselho-fredson.jpg')}
+.capa-evangelhos-30dias{background-image:linear-gradient(180deg,rgba(8,45,35,.12),rgba(8,45,35,.78)),url('fotos/lideranca-ipvp-2027.jpg')}
+.capa-salmos-31dias{background-image:linear-gradient(180deg,rgba(15,35,70,.15),rgba(15,35,70,.8)),url('fotos/saf-diretoria-2027.jpg')}
+/* degradê lateral nas capas com foto: texto sobre o lado escuro */
+.plano-capa,.visao-capa{align-items:flex-start;text-align:left}
+.plano-capa strong,.visao-capa strong{max-width:78%}
+.capa-anual{background-image:linear-gradient(90deg,rgba(10,35,50,.86) 0%,rgba(10,35,50,.55) 52%,rgba(10,35,50,.05) 100%),url('foto-principal.jpg')}
+.capa-cronologica,.capa-cronologica-1ano{background-image:linear-gradient(90deg,rgba(30,20,60,.88) 0%,rgba(30,20,60,.55) 52%,rgba(30,20,60,.05) 100%),url('foto-principal.jpg');background-position:center 30%}
+.capa-nt,.capa-nt-90dias{background-image:linear-gradient(90deg,rgba(60,35,10,.88) 0%,rgba(60,35,10,.55) 52%,rgba(60,35,10,.05) 100%),url('fotos/conselho-fredson.jpg')}
+.capa-evangelhos,.capa-evangelhos-30dias{background-image:linear-gradient(90deg,rgba(8,45,35,.88) 0%,rgba(8,45,35,.55) 52%,rgba(8,45,35,.05) 100%),url('fotos/lideranca-ipvp-2027.jpg')}
+.capa-salmos,.capa-salmos-31dias{background-image:linear-gradient(90deg,rgba(15,35,70,.88) 0%,rgba(15,35,70,.55) 52%,rgba(15,35,70,.05) 100%),url('fotos/saf-diretoria-2027.jpg')}
+.plano-acao{color:#0f5563!important}
+html[data-tema="escuro"] .plano-acao{color:#7dd3e8!important}
+/* barra inferior reta, sem corte */
+#nav-inferior{left:0;right:0;transform:none;width:100%;max-width:480px;margin:0 auto;border-radius:0}
+#nav-inferior button{min-width:0;font-size:.62rem}
+#nav-inferior small{white-space:nowrap}
+/* atalhos discretos fora da leitura */
+#atalho-leitura{display:none!important}
+#voltar-topo{width:44px;height:44px;opacity:.92}
+#livre-ref{background:#f2f2f7!important;border-radius:999px!important;box-shadow:none!important}
+html[data-tema="escuro"] #livre-ref{background:#2c2c2e!important}
+.capa-biblia-cronologica-1-ano,.capa-antigo-testamento-cronologico-9-meses{background-image:linear-gradient(90deg,rgba(30,20,60,.88) 0%,rgba(30,20,60,.55) 52%,rgba(30,20,60,.05) 100%),url('foto-principal.jpg');background-position:center 30%}
+.capa-novo-testamento-cronologico-3-meses,.capa-novo-testamento-3-meses{background-image:linear-gradient(90deg,rgba(60,35,10,.88) 0%,rgba(60,35,10,.55) 52%,rgba(60,35,10,.05) 100%),url('fotos/conselho-fredson.jpg')}
+.capa-evangelhos-1-mes{background-image:linear-gradient(90deg,rgba(8,45,35,.88) 0%,rgba(8,45,35,.55) 52%,rgba(8,45,35,.05) 100%),url('fotos/lideranca-ipvp-2027.jpg')}
+.capa-salmos-e-proverbios{background-image:linear-gradient(90deg,rgba(15,35,70,.88) 0%,rgba(15,35,70,.55) 52%,rgba(15,35,70,.05) 100%),url('fotos/saf-diretoria-2027.jpg')}
+.capa-livros-profeticos{background-image:linear-gradient(90deg,rgba(45,25,55,.88) 0%,rgba(45,25,55,.55) 52%,rgba(45,25,55,.05) 100%),url('fotos/conselho-elique.jpg')}
+.capa-pentateuco{background-image:linear-gradient(90deg,rgba(70,45,15,.88) 0%,rgba(70,45,15,.55) 52%,rgba(70,45,15,.05) 100%),url('fotos/conselho-adevaldo.jpg')}
+#livre-ref{width:auto!important;height:auto!important;font-size:1rem!important;padding:.55rem 1rem!important}
+.paralelas{background:none!important;border:none!important;padding:0!important;box-shadow:none!important}
+.paralelas .ref-link{background:none!important;box-shadow:none!important;padding:0!important;color:inherit!important}
+.ref-simbolo{font-size:.55em;vertical-align:super;color:#8e8e93!important}
+.ref-check{width:30px!important;height:30px!important;min-width:30px;aspect-ratio:1;flex:0 0 30px!important}
+#controles-leitura button{aspect-ratio:1}
+#leitura-anterior,#leitura-seguinte{width:40px!important;height:40px!important}
+#leitura-play{width:60px!important;height:60px!important}
+#controles-leitura[data-tipo="anual"] #leitura-play,#controles-leitura[data-tipo="plano"] #leitura-play{width:58px!important;height:58px!important}
+#controles-leitura[data-tipo="anual"] #leitura-anterior,#controles-leitura[data-tipo="anual"] #leitura-seguinte,
+#controles-leitura[data-tipo="plano"] #leitura-anterior,#controles-leitura[data-tipo="plano"] #leitura-seguinte{width:36px!important;height:36px!important}
+#leitura-anterior,#leitura-seguinte,#leitura-play{min-height:0!important}
+.ref-simbolo{min-width:0!important;min-height:0!important}
+.paralelas .ref-link{min-height:0!important;text-decoration:none!important}
+.topo-btn,.barra-volume{min-height:0!important;min-width:0!important}
+.ref-fechar{width:40px!important;height:40px!important;min-height:0!important;border-radius:50%}
+.ref-check{min-height:0!important}
+#anual-leitura .barra-leitura{gap:.25rem}
+#anual-leitura .barra-btn{width:38px!important;height:38px!important;min-height:0!important;font-size:1.4rem;background:none;border:none;cursor:pointer;color:inherit}
+#data-btn{width:auto!important;height:auto!important;min-height:0!important;background:#f2f2f7!important;border:none;border-radius:999px;padding:.5rem .9rem;font-family:var(--sans);font-size:.98rem;font-weight:700;color:#1c1c1e;cursor:pointer}
+html[data-tema="escuro"] #data-btn{background:#2c2c2e!important;color:#f5f5f7}
+.data-oculta{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.barra-fonte{margin-left:auto;display:flex;gap:.15rem}
+.barra-fonte button{width:auto!important;height:38px!important;min-height:0!important;background:none;border:none;font-family:var(--sans);font-size:1rem;font-weight:700;cursor:pointer;color:inherit;padding:0 .45rem}
+.barra-fechar{width:38px!important;height:38px!important;min-height:0!important;background:none;border:none;font-size:1.3rem;cursor:pointer;color:inherit}
+#li-hoje{display:block;width:min(340px,100%);margin:1.4rem auto .6rem;background:#0f5563!important;color:#fff!important;border:none;border-radius:999px;padding:.95rem 1.4rem;font-family:var(--sans);font-size:1.05rem;font-weight:700;text-align:center;box-shadow:0 6px 18px rgba(15,85,99,.28)}
+#anual-leitura .controles{display:none}
+#anual-leitura>.fechar-bloco{display:block;margin:0 auto;color:#6e6e73}
+#anual-leitura .barra-leitura{background:none!important;border:none!important;box-shadow:none!important}
+
+/* polimento 20270102-leitura-refinada2 */
+.ref-check{width:28px!important;height:28px!important;min-width:28px!important;max-width:28px!important;min-height:28px!important;max-height:28px!important;flex:0 0 28px!important;aspect-ratio:1/1!important;border-radius:50%!important;padding:0!important;display:grid!important;place-items:center;line-height:1!important}
+.plano-cartao .plano-info{gap:.18rem}
+.plano-cartao .plano-desc{color:#6e6e73;font-size:.95rem;line-height:1.38}
+.plano-cartao .barra-progresso{height:3px;margin:.45rem 0 .1rem;background:#e5e5ea}
+.plano-cartao .plano-meta{color:#6e6e73!important;font-size:.84rem;margin-top:.15rem}
+.plano-cartao .plano-acao{margin-top:.35rem}
+html[data-tema="escuro"] .plano-cartao .plano-desc,html[data-tema="escuro"] .plano-cartao .plano-meta{color:#aeaeb2!important}
+html[data-tema="escuro"] .plano-cartao .barra-progresso{background:#2c2c2e}

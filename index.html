@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Caminhada IPVP">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=20270102-leitura-completa2">
+<link rel="stylesheet" href="styles.css?v=20270102-leitura-refinada2">
 </head>
 <body>
 <div class="faixa-logo">
@@ -32,47 +32,35 @@
     <section id="hoje" class="secao leitura-destaque">
       <div id="leitura-fechada">
         <button class="comece-leitura" data-abrir="leitura" type="button">
-          <span class="comece-eyebrow" id="card-plano-eyebrow">📖 SEU PLANO DE LEITURA</span>
+          <span class="comece-eyebrow" id="card-plano-eyebrow">SEU PLANO DE LEITURA</span>
           <strong id="card-plano-titulo">SEU PLANO COMEÇA AQUI</strong>
           <small id="leitura-resumo">Escolha como quer ler a Bíblia: em 1 ano ou outro plano</small>
           <small id="leitura-progresso-resumo" class="comece-progresso"></small>
           <small id="leitura-sequencia" class="comece-sequencia"></small>
-          <span class="comece-iniciar"><span class="comece-play" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"/></svg></span><span class="comece-iniciar-texto" id="card-plano-acao">Toque para escolher seu plano</span></span>
+          <span class="comece-iniciar"><span class="comece-iniciar-texto" id="card-plano-acao">Toque para escolher seu plano</span><span aria-hidden="true">›</span></span>
         </button>
         <div id="retomada" class="retomada" hidden></div>
         <div id="celebracao" class="celebracao" hidden></div>
       </div>
       <div id="leitura-aberta" hidden>
-        <h2 id="titulo-dia">Leitura do dia</h2>
+        <div id="visao-anual"></div>
+        <div id="anual-leitura" hidden>
+        <h2 id="titulo-dia" class="leitura-topo-titulo">Leitura do dia</h2>
         <div class="barra-leitura">
-          <button id="dia-anterior" class="barra-btn" type="button" aria-label="Dia anterior">‹ Ontem</button>
+          <button id="dia-anterior" class="barra-btn" type="button" aria-label="Dia anterior" aria-label="Dia anterior">‹</button>
           <button id="data-btn" class="barra-data" type="button" aria-label="Escolher a data"><span id="data-curta">1 de jan.</span></button>
           <input id="data" class="data-oculta" type="date" min="2027-01-01" max="2027-12-31" aria-label="Escolher a data" tabindex="-1">
-          <button id="dia-seguinte" class="barra-btn" type="button" aria-label="Dia seguinte">Amanhã ›</button>
-          <button id="volume-dia" class="barra-volume" type="button" aria-label="Ouvir e opções de voz">🔊</button><span class="barra-fonte"><button id="fonte-menor" type="button" aria-label="Diminuir a letra">A−</button><button id="fonte-maior" type="button" aria-label="Aumentar a letra">A+</button></span>
+          <button id="dia-seguinte" class="barra-btn" type="button" aria-label="Dia seguinte" aria-label="Dia seguinte">›</button>
+          <button id="volume-dia" class="barra-volume" type="button" aria-label="Ouvir e opções de voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a3.5 3.5 0 0 0-2-3.2v6.4a3.5 3.5 0 0 0 2-3.2zm-2-7.6v2.1a6 6 0 0 1 0 11v2.1a8 8 0 0 0 0-15.2z"/></svg></button><span class="barra-fonte"><button id="fonte-menor" type="button" aria-label="Diminuir a letra">A−</button><button id="fonte-maior" type="button" aria-label="Aumentar a letra">A+</button></span>
           <button class="barra-fechar fechar-bloco" data-fechar="leitura" type="button" aria-label="Fechar leitura">×</button>
         </div>
-        <div class="player" aria-label="Ouvir a leitura">
-          <div class="player-cabeca"><strong id="player-dia-titulo">Ouvir a leitura</strong><button class="player-esconder" data-esconder-player="player-dia" type="button">Esconder controles</button></div>
-          <div class="player-linha"><span class="player-tempo" id="player-dia-tempo">0:00</span><div class="player-trilha" id="player-dia-trilha" role="slider" aria-label="Progresso da leitura em voz alta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="player-feito" id="player-dia-feito"></div><div class="player-bolinha" id="player-dia-bolinha"></div></div><span class="player-tempo" id="player-dia-total">0:00</span></div>
-          <div class="player-botoes">
-            <button class="player-lado" id="player-dia-velocidade" type="button" aria-label="Velocidade da leitura">1×</button>
-            <button class="player-nav" id="player-dia-anterior" type="button" aria-label="Voltar um trecho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
-            <button class="player-play" id="player-dia-play" type="button" aria-label="Ouvir a leitura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
-            <button class="player-nav" id="player-dia-seguinte" type="button" aria-label="Avançar um trecho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
-            <button class="player-lado" id="player-dia-parar" type="button" aria-label="Parar a leitura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg></button>
-          </div>
-          <div class="player-voz"><label for="player-dia-voz">🎙️ Voz</label><select id="player-dia-voz" aria-label="Escolher a voz da leitura"></select></div>
-          <div class="player-extra"><label>⏲ Temporizador <select id="player-dia-timer" aria-label="Temporizador para pausar"><option value="0">Desligado</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select></label></div>
-          <p id="player-dia-voz-nota" class="player-voz-nota" hidden></p>
-          <p id="player-dia-msg" class="audio-msg" hidden></p>
-        </div>
-        <div id="faixa-dias-anual" class="faixa-dias" aria-label="Dias do plano anual"></div>
-        <p id="progresso-anual" class="progresso"></p>
+        <div id="faixa-dias-anual" class="faixa-dias" hidden aria-label="Dias do plano anual"></div>
+        <p id="progresso-anual" class="progresso" hidden></p>
         <div id="conteudo-dia"><p>Carregando a leitura…</p></div>
         <button id="li-hoje" class="grande primario" type="button">✓ Li hoje</button>
         <div class="controles"><button id="trocar-plano-anual" type="button">Trocar de plano</button><button id="parar-plano-anual" type="button">Parar este plano e escolher outro</button></div>
         <button class="fechar-bloco" data-fechar="leitura" type="button">Fechar leitura</button>
+        </div>
       </div>
     </section>
     <nav class="acoes">
@@ -223,59 +211,25 @@
 
   <section id="planos" class="secao">
     <h2>Planos de leitura</h2>
-    <p>Escolha o plano que combina com você. O primeiro é a leitura bíblica em 1 ano; abaixo, os demais planos. O plano escolhido fica no card inicial nas próximas aberturas.</p>
+    <p class="planos-intro">Escolha como quer ler a Bíblia.</p>
     <div id="lista-planos"></div>
-    <div class="barra-leitura barra-plano"><strong>🎧 Ouvir este plano</strong><button id="volume-plano" class="barra-volume" type="button" aria-label="Ouvir e opções de voz do plano">🔊</button></div>
-    <div class="player" aria-label="Ouvir a leitura do plano">
-          <div class="player-cabeca"><strong id="player-plano-titulo">Ouvir a leitura do plano</strong><button class="player-esconder" data-esconder-player="player-plano" type="button">Esconder controles</button></div>
-          <div class="player-linha"><span class="player-tempo" id="player-plano-tempo">0:00</span><div class="player-trilha" id="player-plano-trilha" role="slider" aria-label="Progresso da leitura em voz alta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="player-feito" id="player-plano-feito"></div><div class="player-bolinha" id="player-plano-bolinha"></div></div><span class="player-tempo" id="player-plano-total">0:00</span></div>
-          <div class="player-botoes">
-            <button class="player-lado" id="player-plano-velocidade" type="button" aria-label="Velocidade da leitura">1×</button>
-            <button class="player-nav" id="player-plano-anterior" type="button" aria-label="Voltar um trecho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
-            <button class="player-play" id="player-plano-play" type="button" aria-label="Ouvir a leitura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
-            <button class="player-nav" id="player-plano-seguinte" type="button" aria-label="Avançar um trecho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
-            <button class="player-lado" id="player-plano-parar" type="button" aria-label="Parar a leitura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg></button>
-          </div>
-          <div class="player-voz"><label for="player-plano-voz">🎙️ Voz</label><select id="player-plano-voz" aria-label="Escolher a voz da leitura"></select></div>
-          <div class="player-extra"><label>⏲ Temporizador <select id="player-plano-timer" aria-label="Temporizador para pausar"><option value="0">Desligado</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select></label></div>
-          <p id="player-plano-voz-nota" class="player-voz-nota" hidden></p>
-          <p id="player-plano-msg" class="audio-msg" hidden></p>
-        </div>
     <div id="conteudo-plano"></div>
   </section>
 
-  <section id="livre" class="secao">
-    <h2>Bíblia para leitura</h2>
-    <p>Leia qualquer livro e capítulo, independente dos planos.</p>
-    <form id="busca-form" class="busca">
-      <input id="busca" type="search" placeholder="Ex.: João 3.16" aria-label="Buscar por referência">
-      <button class="primario" type="submit">Buscar</button>
-    </form>
-    <div class="controles">
-      <select id="livro" aria-label="Escolher o livro"></select>
-      <select id="capitulo" aria-label="Escolher o capítulo"></select>
+  <section id="livre" class="secao secao-biblia">
+    <div class="barra-leitura barra-livre"><button id="livre-ref" type="button" aria-label="Escolher livro e capítulo">Bíblia <span>|</span> BLIVRE</button><span class="barra-icones"><button id="volume-livre" class="barra-volume" type="button" aria-label="Ouvir e opções de voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a3.5 3.5 0 0 0-2-3.2v6.4a3.5 3.5 0 0 0 2-3.2zm-2-7.6v2.1a6 6 0 0 1 0 11v2.1a8 8 0 0 0 0-15.2z"/></svg></button><button id="busca-livre-btn" class="barra-volume" type="button" aria-label="Buscar referência"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8L20 21.5 21.5 20zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg></button><button id="livre-mais" class="barra-volume" type="button" aria-label="Mais opções da Bíblia">…</button></span></div>
+    <div id="livre-ferramentas" hidden>
+      <form id="busca-form" class="busca">
+        <input id="busca" type="search" placeholder="Ex.: João 3.16" aria-label="Buscar por referência">
+        <button class="primario" type="submit">Buscar</button>
+      </form>
+      <div class="controles">
+        <select id="livro" aria-label="Escolher o livro"></select>
+        <select id="capitulo" aria-label="Escolher o capítulo"></select>
+      </div>
+      <div class="fonte-controles"><span>Tamanho da letra</span><button id="fonte-menos-livre" type="button" aria-label="Diminuir a letra">A−</button><button id="fonte-mais-livre" type="button" aria-label="Aumentar a letra">A+</button></div>
     </div>
-    <div class="barra-leitura barra-livre"><strong>📖 Bíblia para leitura livre</strong><button id="volume-livre" class="barra-volume" type="button" aria-label="Ouvir e opções de voz">🔊</button></div>
-    <div class="player" aria-label="Ouvir a leitura">
-          <div class="player-cabeca"><strong id="player-livre-titulo">Ouvir a leitura</strong><button class="player-esconder" data-esconder-player="player-livre" type="button">Esconder controles</button></div>
-          <div class="player-linha"><span class="player-tempo" id="player-livre-tempo">0:00</span><div class="player-trilha" id="player-livre-trilha" role="slider" aria-label="Progresso da leitura em voz alta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="player-feito" id="player-livre-feito"></div><div class="player-bolinha" id="player-livre-bolinha"></div></div><span class="player-tempo" id="player-livre-total">0:00</span></div>
-          <div class="player-botoes">
-            <button class="player-lado" id="player-livre-velocidade" type="button" aria-label="Velocidade da leitura">1×</button>
-            <button class="player-nav" id="player-livre-anterior" type="button" aria-label="Voltar um trecho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
-            <button class="player-play" id="player-livre-play" type="button" aria-label="Ouvir a leitura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
-            <button class="player-nav" id="player-livre-seguinte" type="button" aria-label="Avançar um trecho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
-            <button class="player-lado" id="player-livre-parar" type="button" aria-label="Parar a leitura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg></button>
-          </div>
-          <div class="player-voz"><label for="player-livre-voz">🎙️ Voz</label><select id="player-livre-voz" aria-label="Escolher a voz da leitura"></select></div>
-          <div class="player-extra"><label>⏲ Temporizador <select id="player-livre-timer" aria-label="Temporizador para pausar"><option value="0">Desligado</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select></label></div>
-          <p id="player-livre-voz-nota" class="player-voz-nota" hidden></p>
-          <p id="player-livre-msg" class="audio-msg" hidden></p>
-        </div>
     <div id="conteudo-livre"><p>Escolha um livro para começar.</p></div>
-    <div class="controles">
-      <button id="cap-anterior" type="button">← Capítulo anterior</button>
-      <button id="cap-seguinte" type="button">Capítulo seguinte →</button>
-    </div>
   </section>
 
 
@@ -367,7 +321,7 @@
   <section id="lideranca-2027" class="secao">
     <h2>Liderança IPVP 2027</h2>
     <p>Estes são os irmãos que estão à frente da Igreja Presbiteriana de Várzea do Poço, servindo ao Senhor e à igreja em 2027.</p>
-    <figure><img src="fotos/lideranca-ipvp-2027.jpg?v=20270102-leitura-completa2" alt="Liderança da IPVP em 2027" loading="lazy" style="width:100%;border-radius:16px"><figcaption>Liderança IPVP 2027</figcaption></figure>
+    <figure><img src="fotos/lideranca-ipvp-2027.jpg?v=20270102-leitura-refinada2" alt="Liderança da IPVP em 2027" loading="lazy" style="width:100%;border-radius:16px"><figcaption>Liderança IPVP 2027</figcaption></figure>
     <details><summary><strong>Ver nomes e cargos</strong></summary>
     <h3>1. Conselho da IPVP</h3>
     <p>Pr. Fredson Fagundes Cerqueira — presidente</p>
@@ -508,7 +462,7 @@
 <div id="barra-compartilhar" class="barra" hidden>
   <span id="selecionados"></span>
   <span class="destaque-cores" aria-label="Destacar versículo com cor"><span>Destacar:</span><button type="button" class="cor-destaque" data-cor="amarelo" aria-label="Destacar em amarelo"></button><button type="button" class="cor-destaque" data-cor="verde" aria-label="Destacar em verde"></button><button type="button" class="cor-destaque" data-cor="azul" aria-label="Destacar em azul"></button><button type="button" class="cor-destaque" data-cor="rosa" aria-label="Destacar em rosa"></button><button type="button" id="remover-destaque">Sem cor</button></span>
-  <button id="salvar" type="button">🔖 Salvar</button>
+  <button id="salvar" type="button">Salvar</button>
   <button id="ver-salvos" type="button">Ver salvos</button>
   <button id="compartilhar" type="button">Compartilhar</button>
   <button id="copiar" type="button">Copiar texto</button>
@@ -527,6 +481,51 @@
   <p class="credito">Vídeos dos hinos: canal Hinário Novo Cântico no YouTube, por miniatura/link e reprodução incorporada. Vídeos de exposição dos livros: Augustus Nicodemus (canal oficial / PIPR) e Hernandes Dias Lopes (IPP / Luz para o Caminho), apenas por link para o YouTube.</p>
 </footer>
 
+        <div class="player" aria-label="Ouvir a leitura">
+          <div class="player-cabeca"><strong id="player-dia-titulo">Ouvir a leitura</strong><button class="player-esconder" data-esconder-player="player-dia" type="button">Esconder Controles</button></div>
+          <div class="player-linha"><span class="player-tempo" id="player-dia-tempo">0:00</span><div class="player-trilha" id="player-dia-trilha" role="slider" aria-label="Progresso da leitura em voz alta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="player-feito" id="player-dia-feito"></div><div class="player-bolinha" id="player-dia-bolinha"></div></div><span class="player-tempo" id="player-dia-total">0:00</span></div>
+          <div class="player-botoes">
+            <button class="player-lado" id="player-dia-velocidade" type="button" aria-label="Velocidade da leitura">1×</button>
+            <button class="player-nav" id="player-dia-anterior" type="button" aria-label="Voltar um trecho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+            <button class="player-play" id="player-dia-play" type="button" aria-label="Ouvir a leitura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+            <button class="player-nav" id="player-dia-seguinte" type="button" aria-label="Avançar um trecho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+            <button class="player-lado" id="player-dia-parar" type="button" aria-label="Parar a leitura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg></button>
+          </div>
+          <div class="player-voz"><label for="player-dia-voz">Voz</label><select id="player-dia-voz" aria-label="Escolher a voz da leitura"></select></div>
+          <div class="player-extra"><label>Temporizador <select id="player-dia-timer" aria-label="Temporizador para pausar"><option value="0">Desligado</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select></label></div>
+          <p id="player-dia-voz-nota" class="player-voz-nota" hidden></p>
+          <p id="player-dia-msg" class="audio-msg" hidden></p>
+        </div>
+    <div class="player" aria-label="Ouvir a leitura do plano">
+          <div class="player-cabeca"><strong id="player-plano-titulo">Ouvir a leitura do plano</strong><button class="player-esconder" data-esconder-player="player-plano" type="button">Esconder Controles</button></div>
+          <div class="player-linha"><span class="player-tempo" id="player-plano-tempo">0:00</span><div class="player-trilha" id="player-plano-trilha" role="slider" aria-label="Progresso da leitura em voz alta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="player-feito" id="player-plano-feito"></div><div class="player-bolinha" id="player-plano-bolinha"></div></div><span class="player-tempo" id="player-plano-total">0:00</span></div>
+          <div class="player-botoes">
+            <button class="player-lado" id="player-plano-velocidade" type="button" aria-label="Velocidade da leitura">1×</button>
+            <button class="player-nav" id="player-plano-anterior" type="button" aria-label="Voltar um trecho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+            <button class="player-play" id="player-plano-play" type="button" aria-label="Ouvir a leitura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+            <button class="player-nav" id="player-plano-seguinte" type="button" aria-label="Avançar um trecho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+            <button class="player-lado" id="player-plano-parar" type="button" aria-label="Parar a leitura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg></button>
+          </div>
+          <div class="player-voz"><label for="player-plano-voz">Voz</label><select id="player-plano-voz" aria-label="Escolher a voz da leitura"></select></div>
+          <div class="player-extra"><label>Temporizador <select id="player-plano-timer" aria-label="Temporizador para pausar"><option value="0">Desligado</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select></label></div>
+          <p id="player-plano-voz-nota" class="player-voz-nota" hidden></p>
+          <p id="player-plano-msg" class="audio-msg" hidden></p>
+        </div>
+    <div class="player" aria-label="Ouvir a leitura">
+          <div class="player-cabeca"><strong id="player-livre-titulo">Ouvir a leitura</strong><button class="player-esconder" data-esconder-player="player-livre" type="button">Esconder Controles</button></div>
+          <div class="player-linha"><span class="player-tempo" id="player-livre-tempo">0:00</span><div class="player-trilha" id="player-livre-trilha" role="slider" aria-label="Progresso da leitura em voz alta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="player-feito" id="player-livre-feito"></div><div class="player-bolinha" id="player-livre-bolinha"></div></div><span class="player-tempo" id="player-livre-total">0:00</span></div>
+          <div class="player-botoes">
+            <button class="player-lado" id="player-livre-velocidade" type="button" aria-label="Velocidade da leitura">1×</button>
+            <button class="player-nav" id="player-livre-anterior" type="button" aria-label="Voltar um trecho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+            <button class="player-play" id="player-livre-play" type="button" aria-label="Ouvir a leitura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+            <button class="player-nav" id="player-livre-seguinte" type="button" aria-label="Avançar um trecho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+            <button class="player-lado" id="player-livre-parar" type="button" aria-label="Parar a leitura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg></button>
+          </div>
+          <div class="player-voz"><label for="player-livre-voz">Voz</label><select id="player-livre-voz" aria-label="Escolher a voz da leitura"></select></div>
+          <div class="player-extra"><label>Temporizador <select id="player-livre-timer" aria-label="Temporizador para pausar"><option value="0">Desligado</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select></label></div>
+          <p id="player-livre-voz-nota" class="player-voz-nota" hidden></p>
+          <p id="player-livre-msg" class="audio-msg" hidden></p>
+        </div>
 <div id="controles-leitura" class="controles-leitura" hidden aria-label="Controles da leitura">
   <button id="leitura-anterior" type="button" aria-label="Capítulo ou dia anterior">‹</button>
   <button id="leitura-play" type="button" aria-label="Ouvir ou pausar a leitura">▶</button>
@@ -547,8 +546,8 @@
   <button type="button" data-nav="radio" aria-label="Podcasts e Rádio IPB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm-6.2-3.8a8 8 0 0 1 12.4 0l-1.5 1.5a6 6 0 0 0-9.4 0zm2.8 2.8a4.5 4.5 0 0 1 6.8 0L14 11.4a2.7 2.7 0 0 0-4 0zM4 18.5h16V21H4z"/></svg><small>Ouvir</small></button>
   <button type="button" id="compartilhar-app-barra" aria-label="Compartilhar o aplicativo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.1c-.8 0-1.5.3-2 .8L8.9 12.7a3.3 3.3 0 0 0 0-1.4l7-4.1a2.9 2.9 0 1 0-.9-1.7l-7 4.1a3 3 0 1 0 0 4.8l7.1 4.2a2.9 2.9 0 1 0 3-2.5z"/></svg><small>Compartilhar</small></button>
 </nav>
-<script src="data.js?v=20270102-leitura-completa2"></script>
-<script src="series-expositivas.js?v=20270102-leitura-completa2"></script>
-<script src="app.js?v=20270102-leitura-completa2"></script>
+<script src="data.js?v=20270102-leitura-refinada2"></script>
+<script src="series-expositivas.js?v=20270102-leitura-refinada2"></script>
+<script src="app.js?v=20270102-leitura-refinada2"></script>
 </body>
 </html>
