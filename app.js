@@ -81,6 +81,59 @@ function explanation(bookNames){
   const temas=[...new Set(bookNames)].map(n=>{const b=bookByName(n);return b?`<strong>${esc(n)}</strong> fala de ${esc(b.theme)}`:'';}).filter(Boolean).join('; ');
   return `<div class="explicacao"><h3>Explicação breve</h3><p>${temas}. Toda a Escritura aponta para Cristo: é nele que Deus cumpre suas promessas e nos dá vida nova pela graça. Guarde uma verdade desta leitura no coração e viva-a hoje com alguém: perdoe, agradeça, sirva ou compartilhe uma palavra de esperança.</p></div>`;
 }
+
+function explanationText(bookNames){
+  const temas=[...new Set(bookNames)].map(n=>{const b=bookByName(n);return b?`${n} fala de ${b.theme}`:'';}).filter(Boolean).join('; ');
+  return `${temas}. Toda a Escritura aponta para Cristo: é nele que Deus cumpre suas promessas e nos dá vida nova pela graça. Guarde uma verdade desta leitura no coração e viva-a hoje com alguém: perdoe, agradeça, sirva ou compartilhe uma palavra de esperança.`;
+}
+function prayerText(dateStr,bookNames){
+  const b=bookByName(bookNames[0]);
+  const linhas=[
+    '1. Agradeça a Deus pela sua Palavra e pelo que ela revela de Cristo nesta leitura.',
+    `2. Ore para viver hoje o que leu${b?`, lembrando de ${b.theme}`:''}.`,
+    '3. Ore pela IPVP, pelas famílias da igreja e por quem ainda não conhece Jesus.'
+  ];
+  const [,mes,dia]=dateStr.split('-').map(Number);
+  for(const a of BIRTHDAYS.filter(x=>x.day===dia&&x.month===mes)){
+    linhas.push(`🎂 Ore por ${a.name}${a.pastor?', pastor da nossa igreja,':''} que faz aniversário hoje, agradeça a Deus pela vida ${a.pastor?'dele':'dessa pessoa'} e mande uma mensagem de parabéns.`);
+  }
+  for(const s of SPECIAL.filter(x=>x.date===dateStr))linhas.push(`📌 ${s.title} — ${s.text}`);
+  return linhas.join('\n');
+}
+async function rangeText(book,c1,v1,c2,v2){
+  let texto='';
+  for(let c=c1;c<=c2;c++){
+    const verses=await chapter(book.nr,c);
+    const ini=c===c1?v1:1, fim=c===c2&&v2?v2:verses.length;
+    if(c2>c1)texto+=`\n${book.name} ${c}\n`;
+    for(const v of verses)if(v.verse>=ini&&v.verse<=fim)texto+=`${v.verse} ${v.text.trim()}\n`;
+  }
+  return texto.trim();
+}
+async function portionText(ref){
+  const partes=ref.split(' a ');
+  if(partes.length===2){
+    const a=parseRef(partes[0]), b=parseRef(partes[1]);
+    if(a&&b&&a.book.nr<b.book.nr){
+      let texto=`${ref}\n`+await rangeText(a.book,a.c1,a.v1,a.book.chapters,null);
+      for(let nr=a.book.nr+1;nr<b.book.nr;nr++){
+        const livro=BOOKS.find(x=>x.nr===nr);
+        texto+=`\n\n${livro.name}\n`+await rangeText(livro,1,1,livro.chapters,null);
+      }
+      texto+=`\n\n`+await rangeText(b.book,1,1,b.c2,b.v2);
+      return texto;
+    }
+  }
+  const p=parseRef(ref);
+  return p?`${ref}\n`+await rangeText(p.book,p.c1,p.v1,p.c2,p.v2):ref;
+}
+async function mensagemLeituraDia(read,seq){
+  const day=ANNUAL.find(d=>d.date===currentDate)||ANNUAL[0];
+  const [ano,mes,dia]=currentDate.split('-').map(Number);
+  const semana=new Date(ano,mes-1,dia).toLocaleDateString('pt-BR',{weekday:'long'});
+  return `✅ Fiz a leitura bíblica de hoje na Caminhada Bíblica IPVP 2027! Já são ${read.length} dia(s) de leitura${seq>=2?` e ${seq} dias seguidos`:''}.\n\n📖 LEITURA DO DIA — ${semana}, ${dia} de ${MESES[mes-1]} de 2027\n${day.atReference} · ${day.ntReference}\n\n📝 RESUMO DA LEITURA\n${explanationText(day.bookNames)}\n\n🙏 MOTIVOS DE ORAÇÃO\n${prayerText(currentDate,day.bookNames)}\n\n📲 Baixe o aplicativo da IPVP e leia também. Venha caminhar conosco pela Bíblia em 2027!\nhttps://is.gd/ipvp2027app`;
+}
+
 function prayerHtml(dateStr,bookNames){
   const b=bookByName(bookNames[0]);
   let html=`<div class="motivos"><h3>3 motivos de oração</h3><ol>
@@ -905,9 +958,9 @@ $('#instalar').onclick=async()=>{
 // A CADA atualização publicada, troque "versao" e liste os itens novos —
 // quem já usava o app vê a telinha uma vez, ao abrir a versão nova.
 const NOVIDADES_ATUALIZACAO={
-  versao:'20270101-lideranca2',
+  versao:'20270102-compartilhar-leitura',
   itens:[
-    'Nova seção Liderança IPVP 2027, com foto, nomes e cargos.','Conselho, Tesouraria, Diáconos, Sociedades Internas, Música, Mídia, Departamento Infantil e EBD.'
+    'Ao compartilhar a leitura do dia, a mensagem agora traz a referência bíblica do dia.','Também inclui o resumo da leitura, os motivos de oração e o convite para baixar o aplicativo e ler também.'
   ]
 };
 (function mostrarNovidadesAtualizacao(){
@@ -1173,7 +1226,7 @@ function carregarHinos(){
     }),
     typeof HYMN_VIDEOS!=='undefined'?Promise.resolve():new Promise(res=>{
       const s=document.createElement('script');
-      s.src='hymn-videos.js?v=20270101-lideranca2';
+      s.src='hymn-videos.js?v=20270102-compartilhar-leitura';
       s.onload=res; s.onerror=res; document.head.appendChild(s);
     })
   ]).then(()=>{preencherTemasHino();})
@@ -1440,17 +1493,27 @@ function celebrarLeitura(read){
   const marco=MARCOS.includes(read.length)?read.length:null;
   const msg=marco?`🏅 Marco alcançado: ${marco} dias de leitura! Glória a Deus pela sua constância!`
                  :ENCORAJAMENTOS[read.length%ENCORAJAMENTOS.length];
-  const texto=`✅ Fiz a leitura bíblica de hoje na Caminhada Bíblica IPVP 2027! Já são ${read.length} dia(s) de leitura${seq>=2?` e ${seq} dias seguidos`:''}. Venha caminhar conosco!\n\n${ASSINATURA}`;
+
   const box=$('#celebracao');
   box.hidden=false;
   box.innerHTML=`<p class="celebracao-msg">${esc(msg)}</p>
     <p class="celebracao-progresso">${read.length} de 365 dias lidos (${Math.round(read.length/365*100)}%)${seq>=2?` · 🔥 ${seq} dias seguidos`:''}</p>
     <div class="controles celebracao-acoes">
-      <a class="botao primario" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(texto)}">Compartilhar conquista no WhatsApp</a>
+      <button id="celebracao-compartilhar" class="primario" type="button">Compartilhar leitura no WhatsApp</button>
       <button id="celebracao-fechar" type="button">Fechar</button>
     </div>`;
   box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
   $('#celebracao-fechar').onclick=()=>{box.hidden=true;};
+  $('#celebracao-compartilhar').onclick=async()=>{
+    const btn=$('#celebracao-compartilhar'); btn.disabled=true; btn.textContent='Preparando mensagem…';
+    try{
+      const texto=await mensagemLeituraDia(read,seq);
+      if(navigator.share){await navigator.share({title:'Caminhada Bíblica IPVP 2027',text:texto});}
+      else window.open('https://wa.me/?text='+encodeURIComponent(texto),'_blank','noopener');
+    }catch(e){
+      if(!e||e.name!=='AbortError')alert('Não foi possível preparar o compartilhamento. Confira a internet e tente de novo.');
+    }finally{btn.disabled=false;btn.textContent='Compartilhar leitura no WhatsApp';}
+  };
   atualizarSequencia();
 }
 
@@ -1585,7 +1648,7 @@ function carregarConfessionais(){
   if(window.CONFESSIONAIS)return Promise.resolve(window.CONFESSIONAIS);
   if(!_confCarregando)_confCarregando=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='confessionais.js?v=20270101-lideranca2';
+    s.src='confessionais.js?v=20270102-compartilhar-leitura';
     s.onload=()=>res(window.CONFESSIONAIS);
     s.onerror=()=>rej(new Error('Não foi possível carregar os documentos. Confira a internet e tente de novo.'));
     document.head.appendChild(s);
