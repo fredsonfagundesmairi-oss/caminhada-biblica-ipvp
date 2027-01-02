@@ -1,13 +1,13 @@
 'use strict';
-// Service worker da Caminhada Bíblica — versão 20270102-escolha-plano
+// Service worker da Caminhada Bíblica — versão 20270102-leitura-completa
 // Ao publicar uma versão nova: troque a quebra de cache (?v=) nos arquivos E
 // esta linha de versão. O navegador percebe o sw.js novo, instala em segundo
 // plano, fica esperando, e o app avisa "Nova versão disponível" — ou
 // aplica sozinho ao fechar/reabrir, sem prender ninguém na versão velha.
-const VERSAO='20270102-escolha-plano';
+const VERSAO='20270102-leitura-completa';
 const CACHE='caminhada-'+VERSAO;
 const CACHE_CAPITULOS='caminhada-capitulos-v1'; // capítulos já lidos ficam guardados
-const ESSENCIAIS=["./", "index.html", "styles.css?v=20270102-escolha-plano", "data.js?v=20270102-escolha-plano", "series-expositivas.js?v=20270102-escolha-plano", "hymn-videos.js?v=20270102-escolha-plano", "app.js?v=20270102-escolha-plano", "manifest.webmanifest", "app-icon-192.png", "app-icon-512.png", "app-icon-180.png", "foto-principal.jpg", "fundo-areia.png", "fundo-cartao.png", "fundo-creme.png", "fundo-interno.png", "fundo-pagina.png", "fundo-verde.png", "fundo-vidro.png", "fundo-vidro-leve.png", "fundo-vidro-escuro.png", "fundo-escuro-pagina.png", "fundo-escuro-cartao.png", "fundo-escuro-interno.png", "fundo-escuro-destaque.png", "fundo-vidro-preto.png", "fundo-vidro-preto-leve.png", "icone-ampulheta.png", "icone-gmail.png", "icone-hotmail.png", "icone-instagram.png", "icone-localizacao.png", "icone-menu.png", "icone-oracao.png", "icone-seta-topo.png", "icone-whatsapp.png", "logo-ipvp-branca.png", "fotos/lideranca-ipvp-2027.jpg?v=20270102-escolha-plano"];
+const ESSENCIAIS=["./", "index.html", "styles.css?v=20270102-leitura-completa", "data.js?v=20270102-leitura-completa", "series-expositivas.js?v=20270102-leitura-completa", "hymn-videos.js?v=20270102-leitura-completa", "app.js?v=20270102-leitura-completa", "manifest.webmanifest", "app-icon-192.png", "app-icon-512.png", "app-icon-180.png", "foto-principal.jpg", "fundo-areia.png", "fundo-cartao.png", "fundo-creme.png", "fundo-interno.png", "fundo-pagina.png", "fundo-verde.png", "fundo-vidro.png", "fundo-vidro-leve.png", "fundo-vidro-escuro.png", "fundo-escuro-pagina.png", "fundo-escuro-cartao.png", "fundo-escuro-interno.png", "fundo-escuro-destaque.png", "fundo-vidro-preto.png", "fundo-vidro-preto-leve.png", "icone-ampulheta.png", "icone-gmail.png", "icone-hotmail.png", "icone-instagram.png", "icone-localizacao.png", "icone-menu.png", "icone-oracao.png", "icone-seta-topo.png", "icone-whatsapp.png", "logo-ipvp-branca.png", "fotos/lideranca-ipvp-2027.jpg?v=20270102-leitura-completa"];
 
 self.addEventListener('install',e=>{
   e.waitUntil((async()=>{
@@ -77,4 +77,49 @@ self.addEventListener('fetch',e=>{
     return;
   }
   if(url.hostname==='i.ytimg.com')e.respondWith(cacheEAtualiza(req));
+});
+
+// ---- Versículo do dia às 6h (opt-in no app) + clique abre a leitura ----
+const VERSICULOS_DIA=['Salmos 118.24','Mateus 6.33','João 14.6','Filipenses 4.13','Romanos 8.28','Salmos 46.1','Isaías 41.10','Provérbios 3.5','João 3.16','Hebreus 11.1','Salmos 19.14','Mateus 11.28','Romanos 15.13','Salmos 121.1-2','Josué 1.9','2 Coríntios 4.16','Lamentações 3.22-23','Salmos 23.1','João 8.12','Gálatas 5.22-23','Efésios 2.8','Salmos 90.12','Mateus 5.16','Romanos 12.2','Salmos 37.5','Isaías 40.31','João 15.5','Filipenses 4.6-7','Salmos 34.8','1 Coríntios 16.14','Apocalipse 21.5'];
+function versiculoDoDia(){
+  const agora=new Date(); const ini=new Date(agora.getFullYear(),0,0);
+  const dia=Math.floor((agora-ini)/86400000);
+  return VERSICULOS_DIA[dia%VERSICULOS_DIA.length];
+}
+async function mostrarVersiculoDia(){
+  const ref=versiculoDoDia();
+  await self.registration.showNotification('📖 Versículo do dia — '+ref,{
+    body:'Bom dia! Leia o versículo e continue seu plano de leitura na Caminhada Bíblica IPVP.',
+    icon:'app-icon-192.png',badge:'app-icon-192.png',tag:'versiculo-dia',renotify:false,
+    data:{url:'./#hoje'}
+  });
+}
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  const destino=(e.notification.data&&e.notification.data.url)||'./#hoje';
+  e.waitUntil((async()=>{
+    const janelas=await clients.matchAll({type:'window',includeUncontrolled:true});
+    for(const j of janelas){ if('focus' in j){ j.focus(); if('navigate' in j)try{await j.navigate(destino);}catch(_){} return; } }
+    if(clients.openWindow)await clients.openWindow(destino);
+  })());
+});
+self.addEventListener('push',e=>{
+  let dados={}; try{dados=e.data?e.data.json():{};}catch(_){}
+  e.waitUntil(self.registration.showNotification(dados.title||('📖 Versículo do dia — '+versiculoDoDia()),{
+    body:dados.body||'Bom dia! Continue seu plano de leitura na Caminhada Bíblica IPVP.',
+    icon:'app-icon-192.png',badge:'app-icon-192.png',tag:'versiculo-dia',data:{url:dados.url||'./#hoje'}
+  }));
+});
+self.addEventListener('periodicsync',e=>{
+  if(e.tag==='versiculo-dia')e.waitUntil((async()=>{
+    const agora=new Date(); if(agora.getHours()<6)return;
+    const cache=await caches.open('caminhada-notificacoes');
+    const chave='mostrado-'+agora.toISOString().slice(0,10);
+    if(await cache.match(chave))return;
+    await mostrarVersiculoDia();
+    await cache.put(chave,new Response('1'));
+  })());
+});
+self.addEventListener('message',e=>{
+  if(e.data&&e.data.type==='VERSICULO_DIA_AGORA')e.waitUntil(mostrarVersiculoDia());
 });

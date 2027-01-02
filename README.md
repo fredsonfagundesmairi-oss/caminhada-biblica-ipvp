@@ -16,7 +16,7 @@ Versão do site **fora do Muse, sem a barra do Muse**, pronta para publicar.
 - Explicação breve apontando para Cristo, 3 motivos de oração, aniversariantes
   (73, incluindo o Pr. Fredson em 10/02) e datas importantes da IPB nos motivos
 - Destaque e compartilhamento de versículos (texto, WhatsApp e cartão em imagem),
-  sempre com a assinatura do projeto e o link is.gd/ipvp2027
+  sempre com a assinatura do projeto e o link is.gd/ipvp2027app
 - Progresso e "Li hoje" guardados no aparelho de cada pessoa, lembrete de leitura
   para a agenda do celular, letra ajustável e modo escuro
 - Visual atual aprovado em 24/12/2026: logo oficial da IPVP em branco sobre faixa
@@ -85,3 +85,44 @@ Versão do site **fora do Muse, sem a barra do Muse**, pronta para publicar.
   conforme a edição em e-book de novocantico.com.br, publicada com permissão do
   Conselho de Hinologia, Hinódia e Música da IPB. Os hinos 378 e 401–403, ausentes
   nessa edição, vieram do site atual da IPVP.
+
+## Leitura completa (02/01/2027, versão 20270102-leitura-completa)
+
+- Planos em cartões visuais com capa própria em CSS (sem copiar capas de outro
+  aplicativo), descrição, barrinha de progresso e toque no cartão inteiro.
+  Plano anual em 1 ano primeiro; escolha salva, trocar/parar e novo plano ao
+  concluir preservados.
+- Faixa de dias 1, 2, 3… rolável, com referências do dia e bolinha ✓/○ para
+  marcar/desmarcar lido sem apagar o restante do progresso.
+- Dia aberto com todos os textos/capítulos em sequência contínua; setas
+  flutuantes ‹ ▶ › e gesto lateral viram porção/capítulo e, no fim, o dia;
+  na Bíblia livre, capítulo anterior/próximo.
+- Áudio com um play/pausa; botão 🔊 abre painel inferior translúcido com
+  título, voltar/avançar trecho, progresso/tempo estimado, velocidades
+  0,75/1/1,25/1,5/2, voz em português do aparelho (salva), temporizador e
+  esconder controles. A voz é a do aparelho: sem voz natural instalada, o
+  site não promete voz humana.
+- Destaques coloridos (amarelo/verde/azul/rosa) salvos no próprio aparelho
+  (`destaques-versiculos` no localStorage), reaplicados ao reabrir, com
+  remover/trocar cor; selecionar/compartilhar/salvar preservados.
+- Referências paralelas sob título e símbolo de referência cruzada abrem
+  janelinha inferior com o versículo e referências clicáveis; tocar numa
+  referência abre o texto dela (Bíblia Livre) sem sair da leitura; tocar
+  fora ou no × fecha. Estrutura preparada para dataset aberto licenciado
+  (OpenBible.info CC BY; UBS Parallel Passage Database CC BY-SA 4.0, com
+  crédito no rodapé). Nesta rodada, o download direto dos datasets completos
+  falhou na ferramenta de leitura e o conteúdo clonado foi barrado por
+  verificação de segurança de execução; por isso só exemplos conferidos das
+  capturas de Fredson estão exibidos — importar o dataset completo por livro
+  continua pendente, sem inventar referências.
+- Palavras de Jesus em vermelho: estrutura CSS pronta (`.palavras-jesus`),
+  mas NÃO ativada sem marcação licenciada confiável compatível com a Bíblia
+  Livre (ex.: USFM `\wj` da BLIVRE). Não pintar por adivinhação.
+- Notificação do versículo do dia às 6h: opt-in com botão grande, permissão
+  do aparelho obrigatória, `notificationclick` abre a leitura, versículo
+  determinístico por dia, Periodic Background Sync onde suportado e
+  conferência/agendamento local com o app aberto. Push diário confiável com
+  o app fechado em todos os aparelhos (especialmente iPhone) exige servidor
+  de push com assinaturas/VAPID e agendamento — não criado nesta rodada, sem
+  conta nova e sem coletar dados. Não afirmar que todos os instalados
+  receberão automaticamente; o lembrete da agenda continua como alternativa.
